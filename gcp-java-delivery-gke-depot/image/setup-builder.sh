@@ -7,6 +7,9 @@
 # Uses `depot` from PATH if present, otherwise installs a pinned, checksum
 # verified release into .depot/bin (or $DEPOT_INSTALL_DIR).
 set -euo pipefail
+# install_depot runs in a command substitution, where bash clears -e unless
+# this is set. Without it a failed download or checksum would still install.
+shopt -s inherit_errexit
 
 : "${DEPOT_TOKEN:?DEPOT_TOKEN is not set. Add it to the ESC environment of this stack.}"
 : "${DEPOT_PROJECT_ID:?DEPOT_PROJECT_ID is not set.}"
