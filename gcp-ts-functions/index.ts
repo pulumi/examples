@@ -3,7 +3,7 @@
 import * as gcp from "@pulumi/gcp";
 
 const greeting = new gcp.cloudfunctions.HttpCallbackFunction("greeting", {
-    runtime: "nodejs20", // https://cloud.google.com/functions/docs/concepts/exec#runtimes
+    runtime: "nodejs22", // https://cloud.google.com/functions/docs/concepts/exec#runtimes
     callback: (req: any, res: any) => {
         res.send(`Greetings from ${req.body.name || "Google Cloud Functions"}!`);
     },
