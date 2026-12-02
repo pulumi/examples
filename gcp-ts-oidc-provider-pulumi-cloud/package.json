@@ -2,13 +2,13 @@
     "name": "gcp-ts-oidc-provider-pulumi-cloud",
     "main": "index.ts",
     "devDependencies": {
-        "@types/node": "^18",
+        "@types/node": "^20",
         "typescript": "^5.0.0"
     },
     "dependencies": {
-        "@pulumi/gcp": "^10.0.0",
-        "@pulumi/pulumi": "^3.113.0",
-        "@pulumi/pulumiservice": "^0.36.0",
+        "@pulumi/gcp": "^10.5.0",
+        "@pulumi/pulumi": "^3.278.0",
+        "@pulumi/pulumiservice": "^1.10.1",
         "@pulumi/random": "^4.18.0"
     }
 }

@@ -1,5 +1,5 @@
 name: gcp-ts-oidc-provider-pulumi-cloud
-description: Enables Pulumi Cloud to authenticate with an OIDC provider in Google Cloud
+description: Short-lived Google Cloud credentials for Pulumi ESC environments through OIDC, limited to your Pulumi organization and one environment per service account
 runtime:
   name: nodejs
   options:
@@ -10,13 +10,13 @@ config:
       pulumi:template: typescript
 
 template:
-  description: GCP OIDC setup for Pulumi ESC
+  description: Google Cloud OIDC credentials for Pulumi ESC
   config:
     gcp:project:
-      description: The name of your GCP project
+      description: The Google Cloud project ID that holds the workload identity pool and service accounts
     escEnvProject:
-      description: The name of the ESC project in which to place a generated environment.
+      description: The ESC project in which to create the generated environments
       default: gcp
-    escEnvName:
-      description: The name of the ESC environment to generate.
-      default: gcp-oidc-admin
+    tokenLifetime:
+      description: How long the credentials last, up to 12h. Over 1h needs permission to set org policies.
+      default: 1h
