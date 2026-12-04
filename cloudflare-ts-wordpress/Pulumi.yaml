@@ -1,0 +1,18 @@
+name: cloudflare-ts-wordpress
+runtime: nodejs
+description: A WordPress site on Docker, served through Cloudflare with a Tunnel, cache rules, and WAF rules
+template:
+  config:
+    accountId:
+      description: The Cloudflare account ID that owns the tunnel
+    zoneId:
+      description: The Cloudflare zone ID of the domain
+    hostname:
+      description: The full hostname for the site, in that zone (for example blog.example.com)
+    adminUser:
+      description: The user name of the WordPress administrator, used only for the first installation
+    adminEmail:
+      description: The email address of the WordPress administrator, used only for the first installation
+    siteTitle:
+      description: The title of the WordPress site, used only for the first installation
+      default: My WordPress site
