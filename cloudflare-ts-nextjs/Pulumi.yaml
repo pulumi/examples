@@ -1,6 +1,6 @@
 name: cloudflare-ts-nextjs
 runtime: nodejs
-description: A Next.js app built with vinext and deployed to Cloudflare Workers
+description: Deploy a Next.js app to Cloudflare Workers with Pulumi, built with vinext (beta)
 template:
   config:
     accountId:

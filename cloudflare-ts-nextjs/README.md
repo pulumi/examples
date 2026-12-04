@@ -1,20 +1,20 @@
 [![Deploy this example with Pulumi](https://www.pulumi.com/images/deploy-with-pulumi/dark.svg)](https://app.pulumi.com/new?template=https://github.com/pulumi/examples/blob/master/cloudflare-ts-nextjs/README.md#gh-light-mode-only)
 [![Deploy this example with Pulumi](https://get.pulumi.com/new/button-light.svg)](https://app.pulumi.com/new?template=https://github.com/pulumi/examples/blob/master/cloudflare-ts-nextjs/README.md#gh-dark-mode-only)
 
-# Next.js on Cloudflare Workers
+# Deploy Next.js to Cloudflare Workers
 
-Builds a [Next.js](https://nextjs.org/) app with [vinext](https://vinext.dev/), Cloudflare's beta
+This example builds a [Next.js](https://nextjs.org/) app with [vinext](https://vinext.dev/), Cloudflare's beta
 reimplementation of the Next.js API on [Vite](https://vite.dev/), and deploys it to
 [Cloudflare Workers](https://developers.cloudflare.com/workers/). Pulumi creates every Cloudflare
 resource and uploads the build output itself, so there is no `wrangler deploy` or `cf deploy` step.
 
 Cloudflare [recommends vinext](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/)
 as the default way to run Next.js apps on Workers, so this example uses it. vinext is not the Next.js
-compiler, so your app can use a feature that vinext does not support yet. For that case, the
+compiler, so your app may use a feature that vinext does not support yet. For that case, the
 [OpenNext adapter](https://developers.cloudflare.com/workers/framework-guides/web-apps/opennext/)
 is the other documented path. This example does not cover it.
 
-The build tools that vinext uses for Cloudflare (the `cf` package and `@cloudflare/vite-plugin` 2)
+The build tools that vinext uses for Cloudflare (the `cf` package and version 2 of `@cloudflare/vite-plugin`)
 are release candidates. The program reads the layout of their build output (`.cloudflare/output/v1`),
 so a new release can change it. The demo app pins the versions that this example was tested with.
 
@@ -32,8 +32,8 @@ route. vinext supplies the Next.js API (`next/link`, for example), so the app ha
 
 ## Prerequisites
 
-1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/)
-1. [Install Node.js](https://www.pulumi.com/docs/intro/languages/javascript/) 22.23+, 24.22+, or
+1. [Install Pulumi](https://www.pulumi.com/docs/install/)
+1. [Install Node.js](https://nodejs.org/en/download) 22.23+, 24.22+, or
    26.12+ (the versions that the `cf` package supports).
 1. A Cloudflare account. The example uses Workers, static assets, and Workers KV, which the Workers
    Free plan includes.
@@ -103,7 +103,8 @@ route. vinext supplies the Next.js API (`next/link`, for example), so the app ha
     ```bash
     cd ../my-next-app
     npx vinext check
-    npx vinext init --platform=cloudflare --data-cache=kv --cdn-cache=data-cache --image-optimization=none
+    npx vinext init --platform=cloudflare --data-cache=kv \
+      --cdn-cache=data-cache --image-optimization=none
     cd -
     pulumi config set appPath ../my-next-app
     pulumi up
@@ -134,4 +135,5 @@ demo app or your own.
 
 - [vinext documentation](https://vinext.dev/docs)
 - [Infrastructure as code for Workers](https://developers.cloudflare.com/workers/platform/infrastructure-as-code/)
-- [Serverless Cloudflare Worker backed by a D1 database](https://github.com/pulumi/examples/tree/master/cloudflare-ts-serverless-d1)
+- [Serverless Cloudflare Worker backed by a D1 database](https://www.pulumi.com/dev/examples/cloudflare-ts-serverless-d1/)
+- [Pulumi Cloudflare provider](https://www.pulumi.com/registry/packages/cloudflare/)
