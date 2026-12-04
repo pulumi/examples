@@ -1,0 +1,16 @@
+name: cloudflare-ts-nextjs
+runtime: nodejs
+description: A Next.js app built with vinext and deployed to Cloudflare Workers
+template:
+  config:
+    accountId:
+      description: The Cloudflare account ID to deploy into
+    workerName:
+      description: The name of the Worker that runs the app
+      default: nextjs-app
+    appPath:
+      description: The directory of the Next.js app to build and deploy
+      default: demoapp
+    domain:
+      description: A hostname in one of the account's Cloudflare zones to serve the app on. Leave it empty to use workers.dev
+      default: ""
