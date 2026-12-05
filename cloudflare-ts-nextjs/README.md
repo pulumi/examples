@@ -32,8 +32,8 @@ route. vinext supplies the Next.js API (`next/link`, for example), so the app ha
 
 ## Prerequisites
 
-1. [Install Pulumi](https://www.pulumi.com/docs/install/)
-1. [Install Node.js](https://nodejs.org/en/download) 22.23+, 24.22+, or
+1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/)
+1. [Install Node.js](https://www.pulumi.com/docs/intro/languages/javascript/) 22.23+, 24.22+, or
    26.12+ (the versions that the `cf` package supports).
 1. A Cloudflare account. The example uses Workers, static assets, and Workers KV, which the Workers
    Free plan includes.
