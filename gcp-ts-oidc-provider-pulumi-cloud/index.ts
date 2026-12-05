@@ -15,9 +15,10 @@ const region = gcpConfig.get("region");
 // The projects the service accounts get roles on. Defaults to the host project.
 const targetProjects = config.getObject<string[]>("targetProjects") || [hostProject];
 
-// roles/owner is the only basic role that includes setIamPolicy, which a Pulumi
-// program needs to manage IAM on projects, service accounts, and other resources.
-const adminRoles = config.getObject<string[]>("adminRoles") || ["roles/owner"];
+// roles/editor can't grant roles. A Pulumi program that manages IAM on projects,
+// service accounts, or other resources needs setIamPolicy, and roles/owner is the
+// only basic role that includes it.
+const adminRoles = config.getObject<string[]>("adminRoles") || ["roles/editor"];
 const readOnlyRoles = config.getObject<string[]>("readOnlyRoles") || ["roles/viewer"];
 
 const escEnvOrg = config.get("escEnvOrg") || pulumi.getOrganization();

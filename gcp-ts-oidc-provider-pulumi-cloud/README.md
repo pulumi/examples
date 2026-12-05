@@ -8,7 +8,7 @@ This example sets up [Pulumi ESC](https://www.pulumi.com/docs/esc/) environments
 It creates:
 
 - A **workload identity pool** and an **OIDC provider** that accept tokens only from your Pulumi organization.
-- An **admin service account** with `roles/owner`, for Pulumi programs that manage infrastructure and IAM.
+- An **admin service account** with `roles/editor`, for Pulumi programs. Set `adminRoles` to `["roles/owner"]` if those programs manage IAM.
 - A **read-only service account** with `roles/viewer`, for Discovery scans and other tools that only read.
 - Two **ESC environments**, `<project>-admin` and `<project>-readonly`, each the only environment that can use its service account.
 - When `tokenLifetime` is longer than 1h, an **org policy** on the host project that lets the two service accounts' credentials last that long.
@@ -20,7 +20,7 @@ It creates:
 - Pulumi Discovery and other read-only tools get their own environment, whose service account can't change anything.
 - Cloud Audit Logs name the user and environment behind every change made with the credentials.
 - Roles are granted with `IAMMember` resources, so other stacks can add their own grants to the same service accounts.
-- The admin service account is an owner, because Pulumi programs that manage IAM need `setIamPolicy` permissions and `roles/owner` is the only basic role that has them.
+- The admin service account gets `roles/editor` by default, which can't grant roles. Pulumi programs that manage IAM need `setIamPolicy` permissions, and `roles/owner` is the only basic role that has them.
 
 For how the token exchange works, and why each of these matters, see [Configuring OpenID Connect for Google Cloud](https://www.pulumi.com/docs/esc/guides/configuring-oidc/gcp/).
 
@@ -107,7 +107,7 @@ To find the changes made through an environment, see [Audit logs](https://www.pu
 | `gcp:project` | (required) | The project that holds the workload identity pool and the service accounts. |
 | `gcp:region` | (none) | Also sets `gcp:region` in the generated environments. |
 | `targetProjects` | `[<gcp:project>]` | The projects the service accounts get roles on. |
-| `adminRoles` | `["roles/owner"]` | The admin service account's roles on each target project. |
+| `adminRoles` | `["roles/editor"]` | The admin service account's roles on each target project. Use `["roles/owner"]` for programs that manage IAM. |
 | `readOnlyRoles` | `["roles/viewer"]` | The read-only service account's roles on each target project. |
 | `escEnvOrg` | The stack's organization | The Pulumi organization whose environments can use the service accounts. |
 | `escEnvProject` | `gcp` | The ESC project for the generated environments. |
