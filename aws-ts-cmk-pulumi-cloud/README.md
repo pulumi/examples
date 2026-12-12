@@ -16,56 +16,49 @@ The program outputs the role ARN and key ARN, which you then add in Pulumi Cloud
 1. [Install Pulumi](https://www.pulumi.com/docs/install/)
 1. [Configure AWS credentials](https://www.pulumi.com/registry/packages/aws/installation-configuration/) for the account that will hold the key
 1. [Install Node.js](https://www.pulumi.com/docs/iac/languages-sdks/javascript/)
-1. A Pulumi Cloud organization on an edition that includes customer managed keys
+1. Admin access to a Pulumi Cloud organization on an edition that includes customer managed keys
 
 ## Deploying the example
 
-This example is also published as a template that you can copy with `pulumi new`:
-
-```bash
-pulumi login
-pulumi new https://github.com/pulumi/examples/aws-ts-cmk-pulumi-cloud --dir my-pulumi-cmk
-cd my-pulumi-cmk
-```
-
-1.  Create a stack in the Pulumi Cloud organization the key is for:
+1.  An AWS account can have only one identity provider for `https://api.pulumi.com/oidc`, so check whether the account already has one, for example from setting up [Pulumi ESC with AWS](https://www.pulumi.com/dev/examples/aws-ts-oidc-provider-pulumi-cloud/):
 
     ```bash
-    pulumi stack init <org-name>/dev
+    aws iam list-open-id-connect-providers
     ```
+
+    If it lists an ARN ending in `oidc-provider/api.pulumi.com/oidc`, the program has to use it.
+    `pulumi preview` doesn't catch this, and `pulumi up` fails with `EntityAlreadyExists` if the program tries to create a second one.
+
+1.  Create a project from this example, with its stack in the Pulumi Cloud organization the key is for:
+
+    ```bash
+    pulumi login
+    pulumi new https://github.com/pulumi/examples/aws-ts-cmk-pulumi-cloud --dir my-pulumi-cmk --stack <org-name>/dev
+    cd my-pulumi-cmk
+    ```
+
+    When `pulumi new` asks for `oidcProviderArn`, enter the existing provider's ARN, or leave it empty to create a provider.
+    To set it later, run `pulumi config set oidcProviderArn <arn>`.
+    When you use an existing provider, its audiences must include `aws:<org-name>`; the program checks.
 
     The key protects the organization the stack belongs to.
     To set up a key for a different organization, run `pulumi config set pulumiOrganization <org-name>`.
 
-1.  Set the AWS Region for the key:
+1.  Deploy the stack:
 
     ```bash
-    pulumi config set aws:region us-west-2
-    ```
-
-1.  An AWS account can have only one identity provider for `https://api.pulumi.com/oidc`.
-    If the account already has one, for example from setting up [Pulumi ESC with AWS](https://www.pulumi.com/dev/examples/aws-ts-oidc-provider-pulumi-cloud/), use it:
-
-    ```bash
-    aws iam list-open-id-connect-providers
-    pulumi config set oidcProviderArn arn:aws:iam::123456789012:oidc-provider/api.pulumi.com/oidc
-    ```
-
-    The provider's audiences must include `aws:<org-name>`.
-
-1.  Install dependencies and deploy:
-
-    ```bash
-    npm install
     pulumi up
     ```
 
-1.  In Pulumi Cloud, go to **Settings** > **Organization** > **Customer Managed Keys**, select **Add Customer Managed Key**, and enter the `roleArn` and `keyArn` outputs:
+1.  In Pulumi Cloud, go to **Settings** > **Organization** > **Customer Managed Keys**, select **Add customer-managed key**, select **AWS KMS**, and enter the `roleArn` and `keyArn` outputs:
 
     ```bash
     pulumi stack output roleArn
     pulumi stack output keyArn
     ```
+
+To replace the key later, create another stack in this project, such as `<org-name>/rotation`, and set its `oidcProviderArn` to the identity provider the first stack created or used.
+See [Rotate or stop using customer managed keys](https://www.pulumi.com/docs/administration/guides/customer-managed-keys/rotate-or-stop-using/).
 
 ## Cleaning up
 
@@ -75,6 +68,17 @@ Then remove the protection and destroy the stack:
 
 ```bash
 pulumi state unprotect --all
+pulumi destroy
+pulumi stack rm
+```
+
+If this stack created the identity provider and anything else still uses it, such as another key's stack or Pulumi ESC, don't destroy the provider.
+Destroy the role and its dependents, then take the provider out of the stack's state:
+
+```bash
+pulumi state unprotect --all
+pulumi destroy --target 'urn:pulumi:<stack>::<project>::aws:iam/role:Role::pulumi-cloud-cmk' --target-dependents
+pulumi state delete 'urn:pulumi:<stack>::<project>::aws:iam/openIdConnectProvider:OpenIdConnectProvider::pulumi-cloud-oidc'
 pulumi destroy
 pulumi stack rm
 ```

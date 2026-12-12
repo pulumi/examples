@@ -84,8 +84,10 @@ const key = new aws.kms.Key("pulumi-cloud-cmk", {
     protect: true,
 });
 
+// Includes the stack name so that a second key for the same organization, such as
+// a replacement during rotation, can live in the same account and Region.
 new aws.kms.Alias("pulumi-cloud-cmk", {
-    name: `alias/pulumi-cloud-${pulumiOrg}`,
+    name: `alias/pulumi-cloud-${pulumiOrg}-${pulumi.getStack()}`,
     targetKeyId: key.keyId,
 });
 
