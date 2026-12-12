@@ -110,7 +110,7 @@ For how the token exchange works, and why each of these matters, see [Configurin
 
 | Key | Default | Description |
 |-----|---------|-------------|
-| `aws:region` | (none) | Also sets `aws:region` and `AWS_REGION` in the generated environments. |
+| `aws:region` | Your AWS configuration's region | The region the AWS provider uses. The generated environments set it as `aws:region` and `AWS_REGION`. |
 | `createOidcProvider` | `false` | Whether to create the account's OIDC provider for the issuer. Set it in only one stack per account. |
 | `adminPolicyArns` | `["arn:aws:iam::aws:policy/AdministratorAccess"]` | The managed policies attached to the admin role. |
 | `readOnlyPolicyArns` | `["arn:aws:iam::aws:policy/ReadOnlyAccess"]` | The managed policies attached to the read-only role. |

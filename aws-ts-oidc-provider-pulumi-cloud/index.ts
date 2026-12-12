@@ -5,9 +5,6 @@ import * as pcloud from "@pulumi/pulumiservice";
 import * as pulumi from "@pulumi/pulumi";
 
 const config = new pulumi.Config();
-const awsConfig = new pulumi.Config("aws");
-
-const region = awsConfig.get("region");
 
 // AWS allows one OIDC provider per issuer URL in an account. Create it only in
 // the stack that owns it; every other stack looks it up.
@@ -36,6 +33,7 @@ if (sessionDurationSeconds < 3600 || sessionDurationSeconds > 12 * 3600) {
 }
 
 const accountId = aws.getCallerIdentityOutput().accountId;
+const region = aws.getRegionOutput().region;
 
 let oidcProviderArn: pulumi.Output<string>;
 if (createOidcProvider) {
@@ -100,12 +98,6 @@ const created = identities.map(identity => {
         });
     });
 
-    const regionConfig = region ? `
-  pulumiConfig:
-    aws:region: ${region}` : "";
-    const regionEnvVar = region ? `
-    AWS_REGION: ${region}` : "";
-
     const yaml = pulumi.interpolate`values:
   aws:
     login:
@@ -115,11 +107,14 @@ const created = identities.map(identity => {
           sessionName: pulumi-esc
           duration: ${sessionDuration}
           subjectAttributes:
-            - currentEnvironment.name${regionConfig}
+            - currentEnvironment.name
+  pulumiConfig:
+    aws:region: ${region}
   environmentVariables:
     AWS_ACCESS_KEY_ID: \${aws.login.accessKeyId}
     AWS_SECRET_ACCESS_KEY: \${aws.login.secretAccessKey}
-    AWS_SESSION_TOKEN: \${aws.login.sessionToken}${regionEnvVar}
+    AWS_SESSION_TOKEN: \${aws.login.sessionToken}
+    AWS_REGION: ${region}
 `;
 
     const environment = new pcloud.Environment(identity.name, {
