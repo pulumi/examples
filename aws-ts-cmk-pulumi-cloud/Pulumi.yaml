@@ -1,0 +1,13 @@
+name: ${PROJECT}
+description: ${DESCRIPTION}
+runtime: nodejs
+
+template:
+  description: AWS KMS customer managed key for Pulumi Cloud
+  config:
+    aws:region:
+      description: AWS Region for the KMS key
+      default: us-west-2
+    oidcProviderArn:
+      description: ARN of the account's existing api.pulumi.com/oidc identity provider. Leave empty to create one.
+      default: ""

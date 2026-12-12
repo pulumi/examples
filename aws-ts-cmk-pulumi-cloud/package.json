@@ -1,0 +1,12 @@
+{
+    "name": "aws-ts-cmk-pulumi-cloud",
+    "main": "index.ts",
+    "devDependencies": {
+        "@types/node": "22.13.14",
+        "typescript": "5.8.2"
+    },
+    "dependencies": {
+        "@pulumi/aws": "7.56.0",
+        "@pulumi/pulumi": "3.280.0"
+    }
+}
