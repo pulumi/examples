@@ -6,9 +6,9 @@ import * as pulumi from "@pulumi/pulumi";
 
 const config = new pulumi.Config();
 
-// AWS allows one OIDC provider per issuer URL in an account. Create it only in
-// the stack that owns it; every other stack looks it up.
-const createOidcProvider = config.getBoolean("createOidcProvider") ?? false;
+// AWS allows one OIDC provider per issuer URL in an account. In an account
+// that already has one, set createOidcProvider to false to look it up instead.
+const createOidcProvider = config.getBoolean("createOidcProvider") ?? true;
 
 // AdministratorAccess matches what `pulumi env setup aws` grants for Pulumi
 // programs. PowerUserAccess is enough for programs that don't manage IAM.
@@ -22,10 +22,10 @@ const issuer = config.get("issuer") || "https://api.pulumi.com/oidc";
 const issuerKey = issuer.replace(/^https:\/\//, "");
 const audience = `aws:${escEnvOrg}`;
 
-// An IAM role allows 1h sessions unless its maximum is raised, and a Pulumi
-// operation fails once its credentials expire. 2h matches aws-login's default.
-// Setting the role's maximum and the environment's duration from one value
-// keeps them in step.
+// At the time of writing, ESC's aws-login defaults to a 2h session, but an IAM
+// role allows only 1h unless its maximum session duration is raised. Setting
+// both from one value keeps them in step. A Pulumi operation fails once its
+// credentials expire, so raise this for operations that run longer.
 const sessionDuration = config.get("sessionDuration") || "2h";
 const sessionDurationSeconds = parseDuration(sessionDuration);
 if (sessionDurationSeconds < 3600 || sessionDurationSeconds > 12 * 3600) {

@@ -7,7 +7,7 @@ This example sets up [Pulumi ESC](https://www.pulumi.com/docs/esc/) environments
 
 It creates:
 
-- The account's **OIDC provider** for `https://api.pulumi.com/oidc`, if you set `createOidcProvider` to `true`. Otherwise it uses the one the account already has.
+- The account's **OIDC provider** for `https://api.pulumi.com/oidc`. If the account already has one, set `createOidcProvider` to `false`, and the example uses that one instead.
 - An **admin IAM role** with `AdministratorAccess`, for Pulumi programs. Set `adminPolicyArns` to grant something narrower.
 - A **read-only IAM role** with `ReadOnlyAccess`, for Discovery scans and other tools that only read.
 - Two **ESC environments**, `<account-id>-admin` and `<account-id>-readonly`, each the only environment that can assume its role.
@@ -19,23 +19,25 @@ It creates:
 - Pulumi Discovery and other read-only tools get their own environment, whose role can't change anything.
 - The role's maximum session duration and the environment's `duration` come from one setting, so they can't drift apart.
 
-AWS allows only one OIDC provider per issuer URL in an account, and the provider's list of audiences has no resource of its own. So only one stack should create the provider. Every other stack looks it up, and if the provider doesn't accept this organization's audience yet, `pulumi preview` fails with the `aws` command that adds it.
+AWS allows only one OIDC provider per issuer URL in an account, and the provider's list of audiences has no resource of its own. So only one stack should create the provider. Every other stack sets `createOidcProvider` to `false` and looks it up. If the provider doesn't accept this organization's audience yet, `pulumi preview` fails with the `aws` command that adds it.
 
 For how the token exchange works, and why each of these matters, see [Configuring OpenID Connect for AWS](https://www.pulumi.com/docs/esc/guides/configuring-oidc/aws/).
 
 ## Prerequisites
 
-1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/)
-1. [Configure AWS credentials](https://www.pulumi.com/docs/intro/cloud-providers/aws/setup/) that can create IAM roles, and, if you set `createOidcProvider`, OIDC providers.
-1. [Install Node.js](https://www.pulumi.com/docs/intro/languages/javascript/)
+- [The Pulumi CLI](https://www.pulumi.com/docs/install/), logged in to Pulumi Cloud
+- [Node.js](https://www.pulumi.com/docs/iac/languages-sdks/javascript/)
+- [AWS credentials](https://www.pulumi.com/registry/packages/aws/installation-configuration/) that can create IAM roles and, unless the account already has one, an OIDC provider
 
 ## Deploying the example
 
-1.  Create a new stack:
+1.  Create a project from the example:
 
     ```bash
-    pulumi stack init dev
+    pulumi new https://github.com/pulumi/examples/tree/master/aws-ts-oidc-provider-pulumi-cloud
     ```
+
+    It prompts for the AWS region and the ESC project for the generated environments.
 
 1.  Check whether the account already has an OIDC provider for Pulumi Cloud:
 
@@ -43,15 +45,10 @@ For how the token exchange works, and why each of these matters, see [Configurin
     aws iam list-open-id-connect-providers
     ```
 
-    If none of the ARNs ends in `oidc-provider/api.pulumi.com/oidc`, let this stack create it:
+    If one of the ARNs ends in `oidc-provider/api.pulumi.com/oidc`, use that provider instead of creating one, and make sure it accepts your organization's audience:
 
     ```bash
-    pulumi config set createOidcProvider true
-    ```
-
-    If one does, make sure it accepts your organization's audience:
-
-    ```bash
+    pulumi config set createOidcProvider false
     aws iam add-client-id-to-open-id-connect-provider \
       --open-id-connect-provider-arn arn:aws:iam::<account-id>:oidc-provider/api.pulumi.com/oidc \
       --client-id aws:<org>
@@ -67,12 +64,6 @@ For how the token exchange works, and why each of these matters, see [Configurin
 
     ```bash
     pulumi config set sessionDuration 4h
-    ```
-
-1.  Install dependencies:
-
-    ```bash
-    npm install
     ```
 
 1.  Deploy the stack:
@@ -111,7 +102,7 @@ For how the token exchange works, and why each of these matters, see [Configurin
 | Key | Default | Description |
 |-----|---------|-------------|
 | `aws:region` | Your AWS configuration's region | The region the AWS provider uses. The generated environments set it as `aws:region` and `AWS_REGION`. |
-| `createOidcProvider` | `false` | Whether to create the account's OIDC provider for the issuer. Set it in only one stack per account. |
+| `createOidcProvider` | `true` | Whether to create the account's OIDC provider for the issuer. Set it to `false` in every stack but the one that owns the provider. |
 | `adminPolicyArns` | `["arn:aws:iam::aws:policy/AdministratorAccess"]` | The managed policies attached to the admin role. |
 | `readOnlyPolicyArns` | `["arn:aws:iam::aws:policy/ReadOnlyAccess"]` | The managed policies attached to the read-only role. |
 | `escEnvOrg` | The stack's organization | The Pulumi organization whose environments can assume the roles. |

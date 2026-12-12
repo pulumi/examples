@@ -17,7 +17,7 @@ template:
       default: us-west-2
     createOidcProvider:
       description: Whether to create the account's OIDC provider for https://api.pulumi.com/oidc. Use false if the account already has one.
-      default: "false"
+      default: "true"
     escEnvProject:
       description: The ESC project in which to create the generated environments
       default: aws
