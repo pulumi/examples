@@ -1,16 +1,26 @@
-name: ${PROJECT}
-description: ${DESCRIPTION}
-runtime: nodejs
+name: aws-ts-oidc-provider-pulumi-cloud
+description: Short-lived AWS credentials for Pulumi ESC environments through OIDC, with one IAM role per environment
+runtime:
+  name: nodejs
+  options:
+    packagemanager: npm
+config:
+  pulumi:tags:
+    value:
+      pulumi:template: typescript
 
 template:
-  description: AWS OIDC setup for Pulumi ESC
+  description: AWS OIDC credentials for Pulumi ESC
   config:
     aws:region:
-      description: AWS Region
+      description: The AWS region the generated environments set for Pulumi programs and the AWS CLI
       default: us-west-2
-    escProject:
-      description: The name of the ESC project in which to place a generated environment.
+    createOidcProvider:
+      description: Whether to create the account's OIDC provider for https://api.pulumi.com/oidc. Use false if the account already has one.
+      default: "false"
+    escEnvProject:
+      description: The ESC project in which to create the generated environments
       default: aws
-    escEnvironmentName:
-      description: The name of the ESC environment to generate.
-      default: aws-oidc-admin
+    sessionDuration:
+      description: How long the credentials last, from 1h to 12h
+      default: 2h
