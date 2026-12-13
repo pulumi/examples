@@ -1,2 +1,2 @@
-django==5.2.17
+django==5.2.20
 mysqlclient==2.2.7
