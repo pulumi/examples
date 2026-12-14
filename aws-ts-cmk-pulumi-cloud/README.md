@@ -13,9 +13,9 @@ The program outputs the role ARN and key ARN, which you then add in Pulumi Cloud
 
 ## Prerequisites
 
-1. [Install Pulumi](https://www.pulumi.com/docs/install/)
-1. [Configure AWS credentials](https://www.pulumi.com/registry/packages/aws/installation-configuration/) for the account that will hold the key
-1. [Install Node.js](https://www.pulumi.com/docs/iac/languages-sdks/javascript/)
+1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/)
+1. [Configure AWS credentials](https://www.pulumi.com/docs/intro/cloud-providers/aws/setup/) for the account that will hold the key
+1. [Install Node.js](https://www.pulumi.com/docs/intro/languages/javascript/)
 1. Admin access to a Pulumi Cloud organization on an edition that includes customer managed keys
 
 ## Deploying the example

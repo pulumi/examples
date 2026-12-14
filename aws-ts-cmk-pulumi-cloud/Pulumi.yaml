@@ -11,3 +11,6 @@ template:
     oidcProviderArn:
       description: ARN of the account's existing api.pulumi.com/oidc identity provider. Leave empty to create one.
       default: ""
+    pulumiOrganization:
+      description: Pulumi Cloud organization that will use the key. Leave empty to use the stack's organization.
+      default: ""

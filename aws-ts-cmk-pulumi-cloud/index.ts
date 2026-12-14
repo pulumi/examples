@@ -6,7 +6,7 @@ const config = new pulumi.Config();
 
 // The Pulumi Cloud organization whose data the key protects. Defaults to the
 // organization this stack belongs to.
-const pulumiOrg = config.get("pulumiOrganization") ?? pulumi.getOrganization();
+const pulumiOrg = config.get("pulumiOrganization") || pulumi.getOrganization();
 const existingProviderArn = config.get("oidcProviderArn");
 
 const oidcIssuer = "api.pulumi.com/oidc";
@@ -22,7 +22,7 @@ if (existingProviderArn) {
         if (!p.clientIdLists.includes(audience)) {
             throw new Error(
                 `The identity provider ${p.arn} doesn't list the audience "${audience}". ` +
-                `Add it to the provider's audiences, then run this program again.`);
+                "Add it to the provider's audiences, then run this program again.");
         }
         return p.arn;
     });
@@ -85,9 +85,11 @@ const key = new aws.kms.Key("pulumi-cloud-cmk", {
 });
 
 // Includes the stack name so that a second key for the same organization, such as
-// a replacement during rotation, can live in the same account and Region.
+// a replacement during rotation, can live in the same account and Region. Alias
+// names allow only letters, digits, and ":/_-", and stack names can contain periods.
+const aliasSafe = (s: string) => s.replace(/[^a-zA-Z0-9_-]/g, "-");
 new aws.kms.Alias("pulumi-cloud-cmk", {
-    name: `alias/pulumi-cloud-${pulumiOrg}-${pulumi.getStack()}`,
+    name: `alias/pulumi-cloud-${aliasSafe(pulumiOrg)}-${aliasSafe(pulumi.getStack())}`,
     targetKeyId: key.keyId,
 });
 
