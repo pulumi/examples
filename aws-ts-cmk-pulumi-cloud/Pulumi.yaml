@@ -9,8 +9,7 @@ template:
       description: AWS Region for the KMS key
       default: us-west-2
     oidcProviderArn:
-      description: ARN of the account's existing api.pulumi.com/oidc identity provider. Leave empty to create one.
-      default: ""
+      description: ARN of the account's api.pulumi.com/oidc OIDC provider, whose audiences include aws:<org-name>
     pulumiOrganization:
       description: Pulumi Cloud organization that will use the key. Leave empty to use the stack's organization.
       default: ""
