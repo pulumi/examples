@@ -7,32 +7,24 @@ const config = new pulumi.Config();
 // The Pulumi Cloud organization whose data the key protects. Defaults to the
 // organization this stack belongs to.
 const pulumiOrg = config.get("pulumiOrganization") || pulumi.getOrganization();
-const existingProviderArn = config.get("oidcProviderArn");
+
+// The account's api.pulumi.com/oidc OIDC provider. It's shared by everything in the
+// account that trusts Pulumi OIDC tokens, such as Pulumi ESC and other keys' stacks,
+// so this program uses it rather than owning it.
+const oidcProviderArn = config.require("oidcProviderArn");
 
 const oidcIssuer = "api.pulumi.com/oidc";
 const audience = `aws:${pulumiOrg}`;
 const subject = `pulumi:cmk:pulumi.organization.login:${pulumiOrg}`;
 
-// An AWS account can have only one identity provider per issuer URL, so reuse
-// the account's provider (for example, one created for Pulumi ESC) when there is one.
-let providerArn: pulumi.Output<string>;
-if (existingProviderArn) {
-    const existing = aws.iam.getOpenIdConnectProviderOutput({ arn: existingProviderArn });
-    providerArn = existing.apply(p => {
-        if (!p.clientIdLists.includes(audience)) {
-            throw new Error(
-                `The identity provider ${p.arn} doesn't list the audience "${audience}". ` +
-                "Add it to the provider's audiences, then run this program again.");
-        }
-        return p.arn;
-    });
-} else {
-    const provider = new aws.iam.OpenIdConnectProvider("pulumi-cloud-oidc", {
-        url: `https://${oidcIssuer}`,
-        clientIdLists: [audience],
-    });
-    providerArn = provider.arn;
-}
+const providerArn = aws.iam.getOpenIdConnectProviderOutput({ arn: oidcProviderArn }).apply(p => {
+    if (!p.clientIdLists.includes(audience)) {
+        throw new Error(
+            `The OIDC provider ${p.arn} doesn't list the audience "${audience}". ` +
+            "Add it to the provider's audiences, then run this program again.");
+    }
+    return p.arn;
+});
 
 // The role trusts only the tokens Pulumi Cloud issues for this organization's
 // customer managed keys, so other Pulumi OIDC tokens for the same audience can't assume it.
