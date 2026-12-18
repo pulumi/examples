@@ -81,9 +81,9 @@ Every example is one of three types, and the README structure follows the type:
 - **Type A `Pulumi.yaml` must include a `template:` block** declaring the config the program reads: the cloud region/location plus any key read via `config.require/get` (mark secrets `secret: true`, no default). This backs the deploy button.
 - **Prerequisites list and the install step match the `runtime:`**: nodejs→`npm install`; python+virtualenv→`python3 -m venv venv` + `source venv/bin/activate` + `pip install -r requirements.txt`; python+poetry→`poetry install`; go→`go mod download`; dotnet/java→omit the install step (build happens on `pulumi up`); yaml/hcl→omit the language prereq line and install step.
 - **Use these canonical prerequisite links (exact URLs, link text in sentence case):**
-  - `[Install Pulumi](https://www.pulumi.com/docs/get-started/install/)`
-  - `[Configure <Cloud> credentials](https://www.pulumi.com/docs/intro/cloud-providers/<cloud>/setup/)` — `<cloud>` = `aws`/`azure`/`gcp`/`kubernetes`/`digitalocean`/etc.; write it as `[Configure AWS credentials]`, `[Configure Azure credentials]`, `[Configure GCP credentials]`, `[Configure Kubernetes]` (lowercase "credentials")
-  - Language: `[Install Node.js](https://www.pulumi.com/docs/intro/languages/javascript/)`, `[Install Python](https://www.pulumi.com/docs/intro/languages/python/)`, `[Install Go](https://www.pulumi.com/docs/intro/languages/go/)`, `[Install .NET](https://www.pulumi.com/docs/intro/languages/dotnet/)`, `[Install Java](https://www.pulumi.com/docs/intro/languages/java/)`
+  - `[Install Pulumi](https://www.pulumi.com/docs/install/)`
+  - `[Configure <Cloud> credentials](https://www.pulumi.com/registry/packages/<package>/installation-configuration/)` — `<package>` is the provider's Registry package: `aws`, `azure-native`, `gcp`, `kubernetes`, `digitalocean`, etc.; write it as `[Configure AWS credentials]`, `[Configure Azure credentials]`, `[Configure GCP credentials]`, `[Configure Kubernetes]` (lowercase "credentials")
+  - Language: `[Install Node.js](https://www.pulumi.com/docs/iac/languages-sdks/javascript/)`, `[Install Python](https://www.pulumi.com/docs/iac/languages-sdks/python/)`, `[Install Go](https://www.pulumi.com/docs/iac/languages-sdks/go/)`, `[Install .NET](https://www.pulumi.com/docs/iac/languages-sdks/dotnet/)`, `[Install Java](https://www.pulumi.com/docs/iac/languages-sdks/java/)`
   - Common extra tool: `[Install Docker](https://docs.docker.com/get-docker/)`
 - Full spec: `CONTRIBUTING.md` and `example-readme-template.md.txt`.
 

@@ -45,9 +45,9 @@ It creates:
 
 <!-- An ordered list of what to install/configure before deploying. -->
 
-1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/)
-1. [Configure AWS credentials](https://www.pulumi.com/docs/intro/cloud-providers/aws/setup/) <!-- swap for your provider: .../cloud-providers/<aws|azure|gcp|kubernetes|digitalocean>/setup/ -->
-1. [Install Node.js](https://www.pulumi.com/docs/intro/languages/javascript/) <!-- swap for your language: javascript (Node.js) | python | go | dotnet (.NET) | java; omit for yaml/hcl -->
+1. [Install Pulumi](https://www.pulumi.com/docs/install/)
+1. [Configure AWS credentials](https://www.pulumi.com/registry/packages/aws/installation-configuration/) <!-- swap for your provider's Registry package: .../packages/<aws|azure-native|gcp|kubernetes|digitalocean>/installation-configuration/ -->
+1. [Install Node.js](https://www.pulumi.com/docs/iac/languages-sdks/javascript/) <!-- swap for your language: javascript (Node.js) | python | go | dotnet (.NET) | java; omit for yaml/hcl -->
 
 ## Deploying the example
 
