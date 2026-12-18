@@ -20,7 +20,7 @@ const escEnvProject = config.get("escEnvProject") || "aws";
 // ESC gives environments in the "default" project a different OIDC audience
 // and subject, so the trust policies below wouldn't match them.
 if (escEnvProject === "default") {
-    throw new Error(`escEnvProject can't be "default": ESC uses a different OIDC audience and subject for that project, so the roles this example creates wouldn't trust it. Use another project name.`);
+    throw new Error("escEnvProject can't be \"default\": ESC uses a different OIDC audience and subject for that project, so the roles this example creates wouldn't trust it. Use another project name.");
 }
 const issuer = config.get("issuer") || "https://api.pulumi.com/oidc";
 // IAM condition keys name the provider by its URL without the scheme.
