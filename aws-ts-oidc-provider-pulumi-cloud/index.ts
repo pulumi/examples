@@ -17,6 +17,11 @@ const readOnlyPolicyArns = config.getObject<string[]>("readOnlyPolicyArns") || [
 
 const escEnvOrg = config.get("escEnvOrg") || pulumi.getOrganization();
 const escEnvProject = config.get("escEnvProject") || "aws";
+// ESC gives environments in the "default" project a different OIDC audience
+// and subject, so the trust policies below wouldn't match them.
+if (escEnvProject === "default") {
+    throw new Error(`escEnvProject can't be "default": ESC uses a different OIDC audience and subject for that project, so the roles this example creates wouldn't trust it. Use another project name.`);
+}
 const issuer = config.get("issuer") || "https://api.pulumi.com/oidc";
 // IAM condition keys name the provider by its URL without the scheme.
 const issuerKey = issuer.replace(/^https:\/\//, "");
@@ -37,10 +42,12 @@ const region = aws.getRegionOutput().region;
 
 let oidcProviderArn: pulumi.Output<string>;
 if (createOidcProvider) {
+    // Other stacks add their own audiences to this provider with the AWS CLI,
+    // so this stack sets only the first audience and never resets the list.
     oidcProviderArn = new aws.iam.OpenIdConnectProvider("pulumi-esc", {
         url: issuer,
         clientIdLists: [audience],
-    }).arn;
+    }, { ignoreChanges: ["clientIdLists"] }).arn;
 } else {
     // The provider's audiences are one list with no resource of its own, so this
     // stack can't add to it without overwriting other stacks' audiences.
@@ -55,14 +62,34 @@ if (createOidcProvider) {
     });
 }
 
+// ReadOnlyAccess also allows reading the data inside resources. Denying those
+// reads keeps the read-only environment to listing and describing the account's
+// infrastructure, which is all Pulumi needs to preview or discover it.
+const dataReadActions = [
+    "s3:GetObject",
+    "s3:GetObjectVersion",
+    "dynamodb:GetItem",
+    "dynamodb:BatchGetItem",
+    "dynamodb:Query",
+    "dynamodb:Scan",
+    "ssm:GetParameter",
+    "ssm:GetParameters",
+    "ssm:GetParametersByPath",
+    "ssm:GetParameterHistory",
+    "logs:GetLogEvents",
+    "logs:FilterLogEvents",
+    "secretsmanager:GetSecretValue",
+];
+
 interface Identity {
     name: string;
     policyArns: string[];
+    deniedActions?: string[];
 }
 
 const identities: Identity[] = [
     { name: "admin", policyArns: adminPolicyArns },
-    { name: "readonly", policyArns: readOnlyPolicyArns },
+    { name: "readonly", policyArns: readOnlyPolicyArns, deniedActions: dataReadActions },
 ];
 
 const created = identities.map(identity => {
@@ -97,6 +124,20 @@ const created = identities.map(identity => {
             policyArn,
         });
     });
+
+    if (identity.deniedActions) {
+        new aws.iam.RolePolicy(`pulumi-esc-${identity.name}-deny-data-reads`, {
+            role: role.name,
+            policy: JSON.stringify({
+                Version: "2012-10-17",
+                Statement: [{
+                    Effect: "Deny",
+                    Action: identity.deniedActions,
+                    Resource: "*",
+                }],
+            }),
+        });
+    }
 
     const yaml = pulumi.interpolate`values:
   aws:
