@@ -91,11 +91,13 @@ jobs:
           with:
             python-version: "3.14"
 
-        # Step 3: Install Make (already installed on Ubuntu, but explicit just in case)
+        # Step 3: Ensure Make is available (preinstalled on ubuntu-latest; only apt-install if missing)
         - name: Ensure Make is Installed
           run: |
-            sudo apt-get update
-            sudo apt-get install -y make
+            if ! command -v make >/dev/null 2>&1; then
+              sudo apt-get update
+              sudo apt-get install -y make
+            fi
 
         # Step 4: Run Makefile targets
         - name: Run Make Targets
