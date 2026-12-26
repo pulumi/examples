@@ -109,8 +109,7 @@ func main() {
 						VmSize: pulumi.String(perClusterConfig.nodeSize),
 					},
 				},
-				DnsPrefix:         pulumi.String(fmt.Sprintf("%s-kube", ctx.Stack())),
-				KubernetesVersion: pulumi.String("1.34.0"),
+				DnsPrefix: pulumi.String(fmt.Sprintf("%s-kube", ctx.Stack())),
 			})
 			if err != nil {
 				return err

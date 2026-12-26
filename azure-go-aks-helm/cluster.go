@@ -68,7 +68,7 @@ func buildCluster(ctx *pulumi.Context, cfg Config) (*ClusterInfo, error) {
 			},
 			DnsPrefix:         resourceGroup.Name,
 			EnableRBAC:        pulumi.Bool(true),
-			KubernetesVersion: pulumi.String(cfg.K8sVersion),
+			KubernetesVersion: cfg.K8sVersion,
 			LinuxProfile: cs.ContainerServiceLinuxProfileArgs{
 				AdminUsername: pulumi.String(cfg.AdminUserName),
 				Ssh: cs.ContainerServiceSshConfigurationArgs{

@@ -62,7 +62,7 @@ class MyCluster
             },
             DnsPrefix = resourceGroup.Name,
             EnableRBAC = true,
-            KubernetesVersion = cfg.K8SVersion,
+            KubernetesVersion = cfg.K8SVersion!,
             LinuxProfile = new ContainerServiceLinuxProfileArgs
             {
                 AdminUsername = cfg.AdminUserName,

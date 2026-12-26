@@ -7,8 +7,7 @@ template:
       description: The Azure region to deploy into
       default: westus2
     k8sVersion:
-      description: The Kubernetes version to use for the AKS cluster
-      default: "1.26.3"
+      description: The Kubernetes version to use for the AKS cluster (AKS uses its default version if unset)
     nodeCount:
       description: The number of nodes in the AKS cluster
       default: 2

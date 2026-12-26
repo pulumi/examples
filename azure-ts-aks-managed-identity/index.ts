@@ -21,7 +21,6 @@ const cluster = new azure_native.containerservice.ManagedCluster("cluster", {
         type: azure_native.containerservice.ResourceIdentityType.UserAssigned,
         userAssignedIdentities: [identity.id],
     },
-    kubernetesVersion: "1.26.3",
     dnsPrefix: "dns-prefix",
     enableRBAC: true,
     agentPoolProfiles: [{
