@@ -26,11 +26,29 @@ const virtualNetwork = new network.VirtualNetwork("server-network", {
 // Now allocate a public IP and assign it to our NIC.
 const publicIp = new network.PublicIPAddress("server-ip", {
     resourceGroupName,
-    publicIPAllocationMethod: network.IPAllocationMethod.Dynamic,
+    sku: { name: network.PublicIPAddressSkuName.Standard },
+    publicIPAllocationMethod: network.IPAllocationMethod.Static,
+});
+
+// A Standard public IP address is closed to inbound traffic, so open the port for HTTP.
+const securityGroup = new network.NetworkSecurityGroup("server-nsg", {
+    resourceGroupName,
+    securityRules: [{
+        name: "http",
+        protocol: network.SecurityRuleProtocol.Tcp,
+        sourcePortRange: "*",
+        sourceAddressPrefix: "Internet",
+        destinationPortRange: "80",
+        destinationAddressPrefix: "*",
+        access: network.SecurityRuleAccess.Allow,
+        priority: 100,
+        direction: network.SecurityRuleDirection.Inbound,
+    }],
 });
 
 const networkInterface = new network.NetworkInterface("server-nic", {
     resourceGroupName,
+    networkSecurityGroup: { id: securityGroup.id },
     ipConfigurations: [{
         name: "webserveripcfg",
         subnet: virtualNetwork.subnets.apply(subnet => subnet![0]),
@@ -40,8 +58,9 @@ const networkInterface = new network.NetworkInterface("server-nic", {
 });
 
 const initScript = `#!/bin/bash\n
+mkdir -p /srv/www && cd /srv/www
 echo "Hello, World!" > index.html
-nohup python -m SimpleHTTPServer 80 >/dev/null 2>&1 &`;
+nohup python3 -m http.server 80 >/dev/null 2>&1 &`;
 
 // Now create the VM, using the resource group and NIC allocated above.
 const vm = new compute.VirtualMachine("server-vm", {
@@ -50,7 +69,7 @@ const vm = new compute.VirtualMachine("server-vm", {
         networkInterfaces: [{ id: networkInterface.id }],
     },
     hardwareProfile: {
-        vmSize: compute.VirtualMachineSizeTypes.Standard_A1_v2,
+        vmSize: "Standard_B2ats_v2",
     },
     osProfile: {
         computerName: "hostname",
@@ -68,16 +87,12 @@ const vm = new compute.VirtualMachine("server-vm", {
         },
         imageReference: {
             publisher: "canonical",
-            offer: "UbuntuServer",
-            sku: "16.04-LTS",
+            offer: "ubuntu-24_04-lts",
+            sku: "server",
             version: "latest",
         },
     },
 });
 
-// The public IP address is not allocated until the VM is running, so wait for that
-// resource to create, and then lookup the IP address again to report its public IP.
-export const ipAddress = vm.id.apply(_ => network.getPublicIPAddressOutput({
-    resourceGroupName: resourceGroupName,
-    publicIpAddressName: publicIp.name,
-})).ipAddress;
+// Export the public IP address of the VM.
+export const ipAddress = publicIp.ipAddress;

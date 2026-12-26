@@ -44,14 +44,14 @@ This example deploys an Azure Virtual Machine and starts an HTTP server on it.
     ```
     Updating (azuredev):
 
-        Type                                      Name                         Status
-    +   pulumi:pulumi:Stack                       azure-py-webserver-azuredev  created
-    +   ├─ azure-native:core:ResourceGroup        server                       created
-    +   ├─ azure-native:network:VirtualNetwork    server-network               created
-    +   ├─ azure-native:network:PublicIp          server-ip                    created
-    +   ├─ azure-native:network:Subnet            server-subnet                created
-    +   ├─ azure-native:network:NetworkInterface  server-nic                   created
-    +   └─ azure-native:compute:VirtualMachine    server-vm                    created
+        Type                                          Name                         Status
+    +   pulumi:pulumi:Stack                           azure-py-webserver-azuredev  created
+    +   ├─ azure-native:resources:ResourceGroup       server                       created
+    +   ├─ azure-native:network:VirtualNetwork        server-network               created
+    +   ├─ azure-native:network:PublicIPAddress       server-ip                    created
+    +   ├─ azure-native:network:NetworkSecurityGroup  server-nsg                   created
+    +   ├─ azure-native:network:NetworkInterface      server-nic                   created
+    +   └─ azure-native:compute:VirtualMachine        server-vm                    created
 
     Outputs:
         public_ip: "137.117.15.111"

@@ -29,12 +29,35 @@ net = network.VirtualNetwork(
 public_ip = network.PublicIPAddress(
     "server-ip",
     resource_group_name=resource_group.name,
-    public_ip_allocation_method=network.IPAllocationMethod.DYNAMIC,
+    sku=network.PublicIPAddressSkuArgs(
+        name=network.PublicIPAddressSkuName.STANDARD,
+    ),
+    public_ip_allocation_method=network.IPAllocationMethod.STATIC,
+)
+
+# A Standard public IP address is closed to inbound traffic, so open the port for HTTP.
+security_group = network.NetworkSecurityGroup(
+    "server-nsg",
+    resource_group_name=resource_group.name,
+    security_rules=[
+        network.SecurityRuleArgs(
+            name="http",
+            protocol=network.SecurityRuleProtocol.TCP,
+            source_port_range="*",
+            source_address_prefix="Internet",
+            destination_port_range="80",
+            destination_address_prefix="*",
+            access=network.SecurityRuleAccess.ALLOW,
+            priority=100,
+            direction=network.SecurityRuleDirection.INBOUND,
+        )
+    ],
 )
 
 network_iface = network.NetworkInterface(
     "server-nic",
     resource_group_name=resource_group.name,
+    network_security_group=network.NetworkSecurityGroupArgs(id=security_group.id),
     ip_configurations=[
         network.NetworkInterfaceIPConfigurationArgs(
             name="webserveripcfg",
@@ -47,8 +70,9 @@ network_iface = network.NetworkInterface(
 
 init_script = """#!/bin/bash
 
+mkdir -p /srv/www && cd /srv/www
 echo "Hello, World!" > index.html
-nohup python -m SimpleHTTPServer 80 >/dev/null 2>&1 &"""
+nohup python3 -m http.server 80 >/dev/null 2>&1 &"""
 
 vm = compute.VirtualMachine(
     "server-vm",
@@ -59,7 +83,7 @@ vm = compute.VirtualMachine(
         ],
     ),
     hardware_profile=compute.HardwareProfileArgs(
-        vm_size=compute.VirtualMachineSizeTypes.STANDARD_A1_V2,
+        vm_size="Standard_B2ats_v2",
     ),
     os_profile=compute.OSProfileArgs(
         computer_name="hostname",
@@ -77,17 +101,11 @@ vm = compute.VirtualMachine(
         ),
         image_reference=compute.ImageReferenceArgs(
             publisher="canonical",
-            offer="UbuntuServer",
-            sku="16.04-LTS",
+            offer="ubuntu-24_04-lts",
+            sku="server",
             version="latest",
         ),
     ),
 )
 
-public_ip_addr = vm.id.apply(
-    lambda _: network.get_public_ip_address_output(
-        public_ip_address_name=public_ip.name, resource_group_name=resource_group.name
-    )
-)
-
-export("public_ip", public_ip_addr.ip_address)
+export("public_ip", public_ip.ip_address)
