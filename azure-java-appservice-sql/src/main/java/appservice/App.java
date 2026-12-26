@@ -149,7 +149,7 @@ public class App {
                 .sharedAccessExpiryTime("2030-01-01")
                 .resource(SignedResource.C)
                 .permissions(Permissions.R)
-                .canonicalizedResource(String.format("/blob/%s/%s", storageAccount, storageContainer))
+                .canonicalizedResource(Output.format("/blob/%s/%s", storageAccount, storageContainer))
                 .contentType("application/json")
                 .cacheControl("max-age=5")
                 .contentDisposition("inline")
