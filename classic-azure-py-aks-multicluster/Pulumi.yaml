@@ -13,5 +13,5 @@ template:
       description: The Azure Subscription to deploy into
     sshPublicKey:
       description: Your SSH public key (generate with `ssh-keygen -t rsa -f key.rsa`)
-    location:
+    azure:location:
       description: The location to use for the Azure Resource Group
