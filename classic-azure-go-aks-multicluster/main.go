@@ -44,7 +44,7 @@ func main() {
 		}
 
 		adSpArgs := azuread.ServicePrincipalArgs{
-			ApplicationId: adApp.ApplicationId,
+			ClientId: adApp.ClientId,
 		}
 		adSp, err := azuread.NewServicePrincipal(ctx, "aksSp", &adSpArgs)
 		if err != nil {
@@ -90,7 +90,7 @@ func main() {
 					},
 				},
 				ServicePrincipal: containerservice.KubernetesClusterServicePrincipalArgs{
-					ClientId:     adApp.ApplicationId,
+					ClientId:     adApp.ClientId,
 					ClientSecret: adSpPassword.Value,
 				},
 				// Per-cluster config arguments

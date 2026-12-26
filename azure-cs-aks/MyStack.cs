@@ -8,7 +8,6 @@ using Pulumi.AzureAD;
 using Pulumi.AzureNative.ContainerService;
 using Pulumi.AzureNative.ContainerService.Inputs;
 using Pulumi.AzureNative.Resources;
-using Pulumi.Random;
 using Pulumi.Tls;
 
 class MyStack : Stack
@@ -25,21 +24,13 @@ class MyStack : Stack
         });
         var adSp = new ServicePrincipal("aksSp", new ServicePrincipalArgs
         {
-            ApplicationId = adApp.ApplicationId
-        });
-
-        // Generate random password
-        var password = new RandomPassword("password", new RandomPasswordArgs
-        {
-            Length = 20,
-            Special = true
+            ClientId = adApp.ClientId
         });
 
         // Create the Service Principal Password
         var adSpPassword = new ServicePrincipalPassword("aksSpPassword", new ServicePrincipalPasswordArgs
         {
             ServicePrincipalId = adSp.Id,
-            Value = password.Result,
             EndDate = "2099-01-01T00:00:00Z"
         });
 
@@ -86,7 +77,7 @@ class MyStack : Stack
             NodeResourceGroup = $"MC_azure-cs_my_aks",
             ServicePrincipalProfile = new ManagedClusterServicePrincipalProfileArgs
             {
-                ClientId = adApp.ApplicationId,
+                ClientId = adApp.ClientId,
                 Secret = adSpPassword.Value
             }
         });

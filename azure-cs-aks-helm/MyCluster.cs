@@ -29,13 +29,12 @@ class MyCluster
 
         var adSp = new ServicePrincipal("service-principal", new ServicePrincipalArgs
         {
-            ApplicationId = adApp.ApplicationId
+            ClientId = adApp.ClientId
         });
 
         var adSpPassword = new ServicePrincipalPassword("sp-password", new ServicePrincipalPasswordArgs
         {
             ServicePrincipalId = adSp.Id,
-            Value = cfg.Password,
             EndDate = "2099-01-01T00:00:00Z"
         });
 
@@ -77,7 +76,7 @@ class MyCluster
             NodeResourceGroup = "node-resource-group",
             ServicePrincipalProfile = new ManagedClusterServicePrincipalProfileArgs
             {
-                ClientId = adApp.ApplicationId,
+                ClientId = adApp.ClientId,
                 Secret = adSpPassword.Value
             }
         });

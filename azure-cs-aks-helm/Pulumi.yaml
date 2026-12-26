@@ -17,8 +17,5 @@ template:
     adminUserName:
       description: The admin username for the cluster nodes
       default: testuser
-    password:
-      description: The admin password for the cluster nodes
-      secret: true
     sshPublicKey:
       description: The SSH public key for the cluster nodes

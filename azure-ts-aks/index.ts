@@ -2,7 +2,6 @@
 import * as azuread from "@pulumi/azuread";
 import * as containerservice from "@pulumi/azure-native/containerservice";
 import * as pulumi from "@pulumi/pulumi";
-import * as random from "@pulumi/random";
 import * as resources from "@pulumi/azure-native/resources";
 import * as tls from "@pulumi/tls";
 
@@ -14,7 +13,7 @@ const adApp = new azuread.Application("aks", {
     displayName: "aks",
 });
 const adSp = new azuread.ServicePrincipal("aksSp", {
-    applicationId: adApp.applicationId,
+    clientId: adApp.clientId,
 });
 
 // Create the Service Principal Password
@@ -56,7 +55,7 @@ const cluster = new containerservice.ManagedCluster(managedClusterName, {
     },
     nodeResourceGroup: `MC_azure-go_${managedClusterName}`,
     servicePrincipalProfile: {
-        clientId: adApp.applicationId,
+        clientId: adApp.clientId,
         secret: adSpPassword.value,
     },
 });

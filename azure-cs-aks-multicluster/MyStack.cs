@@ -47,12 +47,11 @@ class MyStack : Stack
         });
         var adSp = new ServicePrincipal("aksSp", new ServicePrincipalArgs
         {
-            ApplicationId = adApp.ApplicationId
+            ClientId = adApp.ClientId
         });
         var adSpPassword = new ServicePrincipalPassword("aksSpPassword", new ServicePrincipalPasswordArgs
         {
             ServicePrincipalId = adSp.Id,
-            Value = config.Require("password"),
             EndDate = "2099-01-01T00:00:00Z",
         });
 
@@ -80,7 +79,7 @@ class MyStack : Stack
                 },
                 ServicePrincipalProfile = new ManagedClusterServicePrincipalProfileArgs
                 {
-                    ClientId = adApp.ApplicationId,
+                    ClientId = adApp.ClientId,
                     Secret = adSpPassword.Value
                 },
 
