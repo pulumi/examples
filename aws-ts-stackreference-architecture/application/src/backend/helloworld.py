@@ -1,4 +1,4 @@
-from flask import Flask, request, render_template, jsonify
+from flask import Flask, jsonify
 import pg8000
 import random
 import os
@@ -45,16 +45,6 @@ def connect_to_internet():
         return "I CAN'T connect to " + hostname
 
 
-@app.route("/env-variables")
-def list_all_env_variables():
-    html = ""
-
-    for key in os.environ.keys():
-        html = html + "<p>" + key + ": " + os.environ[key] + "<p>"
-
-    return html
-
-
 @app.route("/public-ip")
 def get_my_public_ip():
     html = ""
@@ -66,18 +56,5 @@ def get_my_public_ip():
     return html
 
 
-@app.route("/killme")
-def kill_app():
-    shutdown_server()
-    return "<p>you have killed me :(<p><p>" + str(hash) + "<p>"
-
-
-def shutdown_server():
-    func = request.environ.get("werkzeug.server.shutdown")
-    if func is None:
-        raise RuntimeError("Not running with the Werkzeug Server")
-    func()
-
-
 if __name__ == "__main__":
-    app.run(debug=True, host="0.0.0.0", port=80)
+    app.run(host="0.0.0.0", port=80)
