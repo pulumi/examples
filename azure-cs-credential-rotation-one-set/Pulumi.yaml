@@ -12,9 +12,3 @@ template:
     secretName:
       description: The name of the secret stored in Key Vault
       default: sqlPassword
-    functionAppRepoURL:
-      description: The Git repository URL for the Azure Function app
-      default: https://github.com/Azure-Samples/KeyVault-Rotation-SQLPassword-Csharp.git
-    webAppRepoURL:
-      description: The Git repository URL for the web app
-      default: https://github.com/Azure-Samples/KeyVault-Rotation-SQLPassword-Csharp-WebApp.git
