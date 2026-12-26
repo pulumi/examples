@@ -10,12 +10,11 @@ const resourceGroup = new azure.core.ResourceGroup("keda-pulumi");
 // Create an AKS K8s cluster
 const aks = new AksCluster("keda-cluster", {
     resourceGroupName: resourceGroup.name,
-    kubernetesVersion: "1.26.3",
-    vmSize: "Standard_B2s",
+    vmSize: "Standard_D2s_v5",
     vmCount: 3,
 });
 
-// Deploy shared components of KEDA (container registry, kedacore/keda-edge Helm chart)
+// Deploy shared components of KEDA (container registry, KEDA Helm chart)
 const service = new KedaService("keda-edge", {
     resourceGroup,
     k8sProvider: aks.provider,
@@ -28,7 +27,7 @@ const storageAccount = new azure.storage.Account("kedapulumi", {
     accountReplicationType: "LRS",
 });
 const queue = new azure.storage.Queue("kedaqueue", {
-    storageAccountName: storageAccount.name,
+    storageAccountId: storageAccount.id,
 });
 
 // Deploy a Function App which subscribes to the Storage Queue
