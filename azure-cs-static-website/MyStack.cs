@@ -60,30 +60,64 @@ class MyStack : Stack
             Location = "global",
             Sku = new Cdn.Inputs.SkuArgs
             {
-                Name = Cdn.SkuName.Standard_Microsoft,
+                Name = Cdn.SkuName.Standard_AzureFrontDoor,
             },
         });
 
         var endpointOrigin = storageAccount.PrimaryEndpoints.Apply(pe => pe.Web.Replace("https://", "").Replace("/", ""));
 
-        var endpoint = new Cdn.Endpoint("endpoint", new Cdn.EndpointArgs
+        var endpoint = new Cdn.AFDEndpoint("endpoint", new Cdn.AFDEndpointArgs
         {
-            EndpointName = storageAccount.Name.Apply(sa => $"cdn-endpnt-{sa}"),
-            IsHttpAllowed = false,
-            IsHttpsAllowed = true,
-            OriginHostHeader = endpointOrigin,
-            Origins =
+            EnabledState = Cdn.EnabledState.Enabled,
+            Location = "global",
+            ProfileName = profile.Name,
+            ResourceGroupName = resourceGroup.Name,
+        });
+
+        var originGroup = new Cdn.AFDOriginGroup("originGroup", new Cdn.AFDOriginGroupArgs
+        {
+            LoadBalancingSettings = new Cdn.Inputs.LoadBalancingSettingsParametersArgs
             {
-                new Cdn.Inputs.DeepCreatedOriginArgs
-                {
-                    HostName = endpointOrigin,
-                    HttpsPort = 443,
-                    Name = "origin-storage-account",
-                },
+                SampleSize = 4,
+                SuccessfulSamplesRequired = 3,
             },
             ProfileName = profile.Name,
-            QueryStringCachingBehavior = Cdn.QueryStringCachingBehavior.NotSet,
             ResourceGroupName = resourceGroup.Name,
+        });
+
+        var origin = new Cdn.AFDOrigin("origin", new Cdn.AFDOriginArgs
+        {
+            HostName = endpointOrigin,
+            OriginGroupName = originGroup.Name,
+            OriginHostHeader = endpointOrigin,
+            Priority = 1,
+            ProfileName = profile.Name,
+            ResourceGroupName = resourceGroup.Name,
+            Weight = 1000,
+        });
+
+        var route = new Cdn.Route("route", new Cdn.RouteArgs
+        {
+            // Without this setting, Front Door does not cache.
+            CacheConfiguration = new Cdn.Inputs.AfdRouteCacheConfigurationArgs
+            {
+                QueryStringCachingBehavior = Cdn.AfdQueryStringCachingBehavior.IgnoreQueryString,
+            },
+            EndpointName = endpoint.Name,
+            ForwardingProtocol = Cdn.ForwardingProtocol.HttpsOnly,
+            LinkToDefaultDomain = Cdn.LinkToDefaultDomain.Enabled,
+            OriginGroup = new Cdn.Inputs.ResourceReferenceArgs
+            {
+                Id = originGroup.Id,
+            },
+            PatternsToMatch = { "/*" },
+            ProfileName = profile.Name,
+            ResourceGroupName = resourceGroup.Name,
+            SupportedProtocols = { Cdn.AFDEndpointProtocols.Https },
+        }, new CustomResourceOptions
+        {
+            // The origin group must not be empty when the route is created.
+            DependsOn = { origin },
         });
 
         // CDN endpoint to the website.
