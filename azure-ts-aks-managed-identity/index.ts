@@ -27,7 +27,7 @@ const cluster = new azure_native.containerservice.ManagedCluster("cluster", {
         name: "agentpool",
         mode: "System",
         count: 1,
-        vmSize: "Standard_A2_v2",
+        vmSize: "Standard_D2s_v5",
         osType: "Linux",
         osDiskSizeGB: 30,
         type: "VirtualMachineScaleSets",

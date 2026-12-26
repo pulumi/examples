@@ -64,7 +64,7 @@ class MyStack : Stack
                     OsDiskSizeGB = 30,
                     OsType = "Linux",
                     Type = "VirtualMachineScaleSets",
-                    VmSize = "Standard_DS2_v2",
+                    VmSize = "Standard_D2s_v5",
                 }
             },
             DnsPrefix = "AzureNativeprovider",

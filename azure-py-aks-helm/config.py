@@ -31,4 +31,4 @@ ssh_public_key = config.get("sshPublicKey") or generated_key_pair.public_key_ope
 node_count = config.get_int("nodeCount") or 2
 
 
-node_size = config.get("nodeSize") or "Standard_D2_v2"
+node_size = config.get("nodeSize") or "Standard_D2s_v5"

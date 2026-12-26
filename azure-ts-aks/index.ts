@@ -42,7 +42,7 @@ const cluster = new containerservice.ManagedCluster(managedClusterName, {
         osDiskSizeGB: 30,
         osType: "Linux",
         type: "VirtualMachineScaleSets",
-        vmSize: "Standard_DS2_v2",
+        vmSize: "Standard_D2s_v5",
     }],
     dnsPrefix: resourceGroup.name,
     enableRBAC: true,

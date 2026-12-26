@@ -24,13 +24,13 @@ aks_cluster_config = [
         "name": "east",
         "location": "eastus",
         "node_count": 2,
-        "node_size": "Standard_D2_v2",
+        "node_size": "Standard_D2s_v5",
     },
     {
         "name": "west",
         "location": "westus",
         "node_count": 2,
-        "node_size": "Standard_D2_v2",
+        "node_size": "Standard_D2s_v5",
     },
 ]
 

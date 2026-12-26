@@ -70,7 +70,7 @@ module Helpers =
             KubernetesClusterDefaultNodePoolArgs(
                 Name = input "aksagentpool",
                 NodeCount = input nodeCount,
-                VmSize = input "Standard_B2s",
+                VmSize = input "Standard_D2s_v5",
                 OsDiskSizeGb = input 30,
                 VnetSubnetId = io subnet.Id
             )

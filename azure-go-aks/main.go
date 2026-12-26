@@ -74,7 +74,7 @@ func main() {
 					Mode:         pulumi.String("System"),
 					OsDiskSizeGB: pulumi.Int(30),
 					Count:        pulumi.Int(3),
-					VmSize:       pulumi.String("Standard_DS2_v2"),
+					VmSize:       pulumi.String("Standard_D2s_v5"),
 					OsType:       pulumi.String("Linux"),
 				},
 			},

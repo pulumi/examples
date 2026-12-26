@@ -24,4 +24,4 @@ export const sshPublicKey = config.get("sshPublicKey") || generatedKeyPair.publi
 
 export const nodeCount = config.getNumber("nodeCount") || 2;
 
-export const nodeSize = config.get("nodeSize") || "Standard_D2_v2";
+export const nodeSize = config.get("nodeSize") || "Standard_D2s_v5";
