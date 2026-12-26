@@ -11,6 +11,7 @@ import { k8sCluster, k8sProvider } from "./cluster";
 // Create a MongoDB-flavored instance of CosmosDB.
 const cosmosdb = new azure.cosmosdb.Account("cosmosDb", {
     kind: "MongoDB",
+    mongoServerVersion: "7.0",
     resourceGroupName: config.resourceGroup.name,
     consistencyPolicy: {
         consistencyLevel: "BoundedStaleness",
@@ -35,19 +36,14 @@ const mongoConnStrings = new k8s.core.v1.Secret(
     { provider: k8sProvider },
 );
 
-// Boot up Node.js Helm chart example using CosmosDB in place of in-cluster MongoDB.
+// Boot up the Node.js Helm chart in ./node using CosmosDB in place of in-cluster MongoDB.
 const node = new k8s.helm.v3.Chart(
     "node",
     {
-        chart: "node",
-        version: "19.0.2",
-        fetchOpts: {
-            repo: "https://charts.bitnami.com/bitnami",
-        },
+        path: "./node",
         values: {
             serviceType: "LoadBalancer",
-            mongodb: { install: false },
-            externaldb: { ssl: true, secretName: "mongo-secrets" },
+            externaldb: { secretName: "mongo-secrets" },
         },
     },
     { providers: { kubernetes: k8sProvider }, dependsOn: mongoConnStrings },
@@ -57,3 +53,7 @@ const node = new k8s.helm.v3.Chart(
 // be accessed from the CLI, like: `pulumi stack output kubeconfig --show-secrets > kubeconfig.yaml`.
 export const kubeconfig = k8sCluster.kubeConfigRaw;
 export const cluster = k8sCluster.name;
+// This waits for the cluster, because the chart has no Service before the cluster exists.
+export const frontendAddress = k8sCluster.id.apply(() => node
+    .getResourceProperty("v1/Service", "default", "node", "status")
+    .apply(status => status.loadBalancer.ingress[0].ip));

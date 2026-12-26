@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+  namespace: {{ .Release.Namespace }}
+spec:
+  selector:
+    matchLabels:
+      app: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Release.Name }}
+      annotations:
+        # Replaces the pod when server.mjs changes.
+        checksum/server: {{ .Files.Get "server.mjs" | sha256sum }}
+    spec:
+      containers:
+        - name: node
+          image: node:24-alpine
+          workingDir: /app
+          command: ["sh", "-c", "npm install mongodb@7 && node server.mjs"]
+          envFrom:
+            - prefix: MONGO_
+              secretRef:
+                name: {{ .Values.externaldb.secretName }}
+          ports:
+            - containerPort: 8080
+          # The server listens only after it has connected to MongoDB.
+          readinessProbe:
+            tcpSocket:
+              port: 8080
+          volumeMounts:
+            - name: server
+              mountPath: /app/server.mjs
+              subPath: server.mjs
+      volumes:
+        - name: server
+          configMap:
+            name: {{ .Release.Name }}

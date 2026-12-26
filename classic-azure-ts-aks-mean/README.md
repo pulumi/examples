@@ -5,10 +5,8 @@
 
 Stands up an [Azure Kubernetes Service][aks] (AKS) cluster and a MongoDB-flavored instance of
 [CosmosDB][cosmos]. On top of the AKS cluster, we also deploy a [Helm][helm] Chart with a simple
-Node.js TODO app ([`bitnami/node`][bitnami-node]), swapping out the usual in-cluster MongoDB instance
+Node.js TODO app ([`node`](node)), swapping out the usual in-cluster MongoDB instance
 with our managed CosmosDB instance.
-
-This example deploys a Helm Chart from [Bitnami's Helm chart repository](https://github.com/bitnami/charts).
 
 ## Prerequisites
 
@@ -28,7 +26,6 @@ This example deploys a Helm Chart from [Bitnami's Helm chart repository](https:/
 
     ```bash
     pulumi config set azure:environment public
-    pulumi config set password --secret <your-cluster-password-here>
     pulumi config set azure:subscriptionId <YOUR_SUBSCRIPTION_ID>
     ssh-keygen -t rsa -f key.rsa
     pulumi config set sshPublicKey < key.rsa.pub
@@ -51,26 +48,28 @@ This example deploys a Helm Chart from [Bitnami's Helm chart repository](https:/
     Updating stack 'azure-mean'
     Performing changes:
 
-         Type                                         Name                   Status      Info
-     +   pulumi:pulumi:Stack                          azure-mean-azure-mean  created     1 warning
+         Type                                         Name                   Status
+     +   pulumi:pulumi:Stack                          azure-mean-azure-mean  created
      +   ├─ azure:core:ResourceGroup                  aks                    created
-     +   ├─ azure:ad:Application                      aks                    created
-     +   ├─ azure:ad:ServicePrincipal                 aksSp                  created
-     +   ├─ azure:ad:ServicePrincipalPassword         aksSpPassword          created
+     +   ├─ azuread:index:Application                 aks                    created
+     +   ├─ azuread:index:ServicePrincipal            aksSp                  created
+     +   ├─ azuread:index:ServicePrincipalPassword    aksSpPassword          created
      +   ├─ azure:cosmosdb:Account                    cosmosDb               created
      +   ├─ azure:containerservice:KubernetesCluster  aksCluster             created
      +   ├─ pulumi:providers:kubernetes               aksK8s                 created
-     +   ├─ kubernetes:core:Secret                    mongo-secrets          created
-     +   └─ kubernetes:helm.sh:Chart                  node                   created
-     +      ├─ kubernetes:core:Service                node-node              created
-     +      └─ kubernetes:extensions:Deployment       node-node              created
+     +   ├─ kubernetes:core/v1:Secret                 mongo-secrets          created
+     +   └─ kubernetes:helm.sh/v3:Chart               node                   created
+     +      ├─ kubernetes:core/v1:ConfigMap           default/node           created
+     +      ├─ kubernetes:core/v1:Service             default/node           created
+     +      └─ kubernetes:apps/v1:Deployment          default/node           created
 
     ---outputs:---
     cluster        : "aksclusterbfb9388b"
+    frontendAddress: "40.76.25.71"
     kubeconfig     : "[secret]"
 
-    info: 12 changes performed:
-        + 12 resources created
+    info: 13 changes performed:
+        + 13 resources created
     Update duration: 14m33.922322098s
 
     Permalink: https://app.pulumi.com/hausdorff/azure-mean/updates/1
@@ -78,14 +77,14 @@ This example deploys a Helm Chart from [Bitnami's Helm chart repository](https:/
 
     We can see here in the `---outputs:---` section that our Node.js app was allocated a public IP,
     in this case `40.76.25.71`. It is exported with a stack output variable, `frontendAddress`. We
-    can use `curl` and `grep` to retrieve the `<title>` of the site the proxy points at.
+    can use `curl` to add a TODO, and the app answers with all TODOs that it finds in CosmosDB.
 
     ```bash
-    curl -sL $(pulumi stack output frontendAddress) | grep "<title>"
+    curl -d "Buy milk" $(pulumi stack output frontendAddress)
     ```
 
     ```
-        <title>Node/Angular Todo App</title>>
+    ["Buy milk"]
     ```
 
 ## Cleaning up
@@ -101,7 +100,7 @@ pulumi stack rm
 
 One of the interesting aspects of this example is the way it demonstrates how easy it is to use
 Azure resources to configure Kubernetes resources, without the need for intermediate APIs such as
-[Open Service Broker for Azure](https://github.com/Azure/open-service-broker-azure). In particular, this example uses the connection strings exposed by the CosmosDB instance to configure the `bitnami/node` Helm Chart to connect to CosmosDB, instead of
+[Azure Service Operator](https://github.com/Azure/azure-service-operator). In particular, this example uses the connection strings exposed by the CosmosDB instance to configure the `node` Helm Chart to connect to CosmosDB, instead of
 creating and connecting to an in-cluster MongoDB instance.
 
 In `index.ts`, we see the MongoDB-flavored CosmosDB resource definition:
@@ -110,6 +109,7 @@ In `index.ts`, we see the MongoDB-flavored CosmosDB resource definition:
 // Create a MongoDB-flavored instance of CosmosDB.
 const cosmosdb = new azure.cosmosdb.Account("cosmosDb", {
     kind: "MongoDB",
+    mongoServerVersion: "7.0",
     resourceGroupName: config.resourceGroup.name,
     consistencyPolicy: {
         consistencyLevel: "BoundedStaleness",
@@ -117,7 +117,7 @@ const cosmosdb = new azure.cosmosdb.Account("cosmosDb", {
         maxStalenessPrefix: 100000,
     },
     offerType: "Standard",
-    enableAutomaticFailover: true,
+    automaticFailoverEnabled: true,
     geoLocations: [
         { location: config.location, failoverPriority: 0 },
         { location: config.failoverLocation, failoverPriority: 1 },
@@ -127,7 +127,7 @@ const cosmosdb = new azure.cosmosdb.Account("cosmosDb", {
 
 And then subsequently, in the same file, we see that we use this CosmosDB object to create a
 Kubernetes `Secret` containing the connection credentials, which is then consumed by the
-`bitnami/node` Helm chart to connect.
+`node` Helm chart to connect.
 
 ```javascript
 // Create secret from MongoDB connection string.
@@ -135,31 +135,25 @@ const mongoConnStrings = new k8s.core.v1.Secret(
     "mongo-secrets",
     {
         metadata: { name: "mongo-secrets" },
-        data: mongoHelpers.parseConnString(cosmosdb.connectionStrings),
+        data: mongoHelpers.parseConnString(cosmosdb.primaryMongodbConnectionString),
     },
     { provider: k8sProvider },
 );
 
-// Boot up Node.js Helm chart example using CosmosDB in place of in-cluster MongoDB.
+// Boot up the Node.js Helm chart in ./node using CosmosDB in place of in-cluster MongoDB.
 const node = new k8s.helm.v3.Chart(
     "node",
     {
-        chart: "node",
-        version: "19.0.2",
-        fetchOpts: {
-            repo: "https://charts.bitnami.com/bitnami",
-        },
+        path: "./node",
         values: {
             serviceType: "LoadBalancer",
-            mongodb: { install: false },
-            externaldb: { ssl: true, secretName: "mongo-secrets" },
+            externaldb: { secretName: "mongo-secrets" },
         },
     },
     { providers: { kubernetes: k8sProvider }, dependsOn: mongoConnStrings },
 );
 ```
 
-[bitnami-node]: https://artifacthub.io/packages/helm/bitnami/node/19.0.2/
 [aks]: https://azure.microsoft.com/en-us/services/kubernetes-service/
 [cosmos]: https://azure.microsoft.com/en-us/services/cosmos-db/
 [helm]: https://www.helm.sh/
