@@ -30,7 +30,7 @@ variables:
         cacheControl: max-age=5
         contentDisposition: inline
         contentEncoding: deflate
-      Return: serviceSasToken
+      return: serviceSasToken
 resources:
   appservicegroup:
     type: azure-native:resources:ResourceGroup
@@ -62,7 +62,7 @@ resources:
       containerName: ${container.name}
       type: 'Block'
       source:
-        Fn::FileArchive: ./www
+        fn::fileArchive: ./www
   workspace:
     type: azure-native:operationalinsights:Workspace
     properties:

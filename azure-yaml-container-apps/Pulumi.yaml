@@ -17,21 +17,21 @@ variables:
       arguments:
         resourceGroupName: ${resourceGroup.name}
         workspaceName: ${workspace.name}
-      Return: primarySharedKey
+      return: primarySharedKey
   adminUsername:
     fn::invoke:
       function: azure-native:containerregistry:listRegistryCredentials
       arguments:
         resourceGroupName: ${resourceGroup.name}
         registryName: ${registry.name}
-      Return: username
+      return: username
   adminPasswords:
     fn::invoke:
       function: azure-native:containerregistry:listRegistryCredentials
       arguments:
         resourceGroupName: ${resourceGroup.name}
         registryName: ${registry.name}
-      Return: passwords
+      return: passwords
 resources:
   resourceGroup:
     type: azure-native:resources:ResourceGroup
