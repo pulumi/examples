@@ -16,6 +16,9 @@ const storageAccount = new storage.StorageAccount("functionsa", {
     },
 });
 
+// The Functions runtime keeps its keys and the state of the triggers in the storage account
+const storageConnectionString = getConnectionString(resourceGroup, storageAccount);
+
 const plan = new web.AppServicePlan("windows-plan", {
     resourceGroupName: resourceGroup.name,
     sku: {
@@ -45,7 +48,7 @@ const dotnetApp = new web.WebApp("httpdotnet", {
     kind: "FunctionApp",
     siteConfig: {
         appSettings: [
-            { name: "runtime", value: "dotnet" },
+            { name: "AzureWebJobsStorage", value: storageConnectionString },
             { name: "FUNCTIONS_WORKER_RUNTIME", value: "dotnet" },
             { name: "WEBSITE_RUN_FROM_PACKAGE", value: dotnetBlobSignedURL },
             { name: "FUNCTIONS_EXTENSION_VERSION", value: "~3" },
@@ -68,12 +71,13 @@ const nodeApp = new web.WebApp("httpnode", {
     kind: "FunctionApp",
     siteConfig: {
         appSettings: [
-            { name: "runtime", value: "node" },
+            { name: "AzureWebJobsStorage", value: storageConnectionString },
             { name: "FUNCTIONS_WORKER_RUNTIME", value: "node" },
             { name: "WEBSITE_RUN_FROM_PACKAGE", value: nodeBlobSignedURL },
-            { name: "WEBSITE_NODE_DEFAULT_VERSION", value: "~12" },
-            { name: "FUNCTIONS_EXTENSION_VERSION", value: "~3" },
+            { name: "WEBSITE_NODE_DEFAULT_VERSION", value: "~24" },
+            { name: "FUNCTIONS_EXTENSION_VERSION", value: "~4" },
         ],
+        use32BitWorkerProcess: false, // Node.js 24 has no 32-bit version for Windows
     },
 });
 
@@ -92,11 +96,14 @@ const powershellApp = new web.WebApp("httppowershell", {
     kind: "FunctionApp",
     siteConfig: {
         appSettings: [
-            { name: "runtime", value: "powershell" },
+            { name: "AzureWebJobsStorage", value: storageConnectionString },
             { name: "FUNCTIONS_WORKER_RUNTIME", value: "powershell" },
             { name: "WEBSITE_RUN_FROM_PACKAGE", value: powershellBlobSignedURL },
-            { name: "FUNCTIONS_EXTENSION_VERSION", value: "~3" },
+            { name: "FUNCTIONS_EXTENSION_VERSION", value: "~4" },
         ],
+        powerShellVersion: "7.6",
+        netFrameworkVersion: "v10.0", // PowerShell 7.6 runs on .NET 10
+        use32BitWorkerProcess: false,
     },
 });
 
@@ -115,11 +122,12 @@ const javaApp = new web.WebApp("httpjava", {
     kind: "FunctionApp",
     siteConfig: {
         appSettings: [
-            { name: "runtime", value: "java" },
+            { name: "AzureWebJobsStorage", value: storageConnectionString },
             { name: "FUNCTIONS_WORKER_RUNTIME", value: "java" },
             { name: "WEBSITE_RUN_FROM_PACKAGE", value: javaBlobSignedURL },
-            { name: "FUNCTIONS_EXTENSION_VERSION", value: "~3" },
+            { name: "FUNCTIONS_EXTENSION_VERSION", value: "~4" },
         ],
+        javaVersion: "21",
     },
 });
 
@@ -149,14 +157,16 @@ const pythonBlobSignedURL = signedBlobReadUrl(pythonBlob, container, storageAcco
 const pythonApp = new web.WebApp("httppython", {
     resourceGroupName: resourceGroup.name,
     serverFarmId: linuxPlan.id,
-    kind: "FunctionApp",
+    kind: "functionapp,linux",
+    reserved: true,
     siteConfig: {
         appSettings: [
-            { name: "runtime", value: "python" },
+            { name: "AzureWebJobsStorage", value: storageConnectionString },
             { name: "FUNCTIONS_WORKER_RUNTIME", value: "python" },
             { name: "WEBSITE_RUN_FROM_PACKAGE", value: pythonBlobSignedURL },
-            { name: "FUNCTIONS_EXTENSION_VERSION", value: "~3" },
+            { name: "FUNCTIONS_EXTENSION_VERSION", value: "~4" },
         ],
+        linuxFxVersion: "Python|3.12",
     },
 });
 
@@ -186,12 +196,21 @@ const premiumApp = new web.WebApp("httppremium", {
     kind: "FunctionApp",
     siteConfig: {
         appSettings: [
-            { name: "runtime", value: "dotnet" },
+            { name: "AzureWebJobsStorage", value: storageConnectionString },
             { name: "WEBSITE_RUN_FROM_PACKAGE", value: premiumBlobSignedURL },
             { name: "FUNCTIONS_EXTENSION_VERSION", value: "~3" },
         ],
     },
 });
+
+function getConnectionString(resourceGroup: resources.ResourceGroup, account: storage.StorageAccount): pulumi.Output<string> {
+    const storageAccountKeys = storage.listStorageAccountKeysOutput({
+        resourceGroupName: resourceGroup.name,
+        accountName: account.name,
+    });
+    const primaryStorageKey = storageAccountKeys.keys[0].value;
+    return pulumi.interpolate`DefaultEndpointsProtocol=https;AccountName=${account.name};AccountKey=${primaryStorageKey}`;
+}
 
 function signedBlobReadUrl(blob: storage.Blob,
                            container: storage.BlobContainer,
