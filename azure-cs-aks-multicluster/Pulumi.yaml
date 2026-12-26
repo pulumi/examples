@@ -3,8 +3,8 @@ runtime: dotnet
 description: Create multiple Azure Kubernetes Service (AKS) clusters in different regions and with different node counts
 template:
   config:
-    azure:environment:
-      description: The Azure environment to use (`public`, `usgovernment`, `german`, `china`)
+    azure-native:environment:
+      description: The Azure environment to use (`public`, `usgovernment`, `china`)
       default: public
     sshPublicKey:
       description: Your SSH public key (generate with `ssh-keygen -t rsa -f key.rsa`)
