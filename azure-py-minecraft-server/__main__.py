@@ -48,13 +48,36 @@ net = network.VirtualNetwork(
 public_ip = network.PublicIPAddress(
     "server-ip",
     resource_group_name=resource_group.name,
-    public_ip_allocation_method="Dynamic",
+    sku=network.PublicIPAddressSkuArgs(
+        name="Standard",
+    ),
+    public_ip_allocation_method="Static",
+)
+
+# A Standard public IP is closed to inbound traffic, so open the ports for SSH and Minecraft.
+security_group = network.NetworkSecurityGroup(
+    "server-nsg",
+    resource_group_name=resource_group.name,
+    security_rules=[
+        network.SecurityRuleArgs(
+            name="ssh-and-minecraft",
+            protocol="Tcp",
+            source_port_range="*",
+            source_address_prefix="Internet",
+            destination_port_ranges=["22", "25565"],
+            destination_address_prefix="*",
+            access="Allow",
+            priority=100,
+            direction="Inbound",
+        )
+    ],
 )
 
 # Create the network interface for the server.
 network_iface = network.NetworkInterface(
     "server-nic",
     resource_group_name=resource_group.name,
+    network_security_group=network.NetworkSecurityGroupArgs(id=security_group.id),
     ip_configurations=[
         network.NetworkInterfaceIPConfigurationArgs(
             name="webserveripcfg",
@@ -78,7 +101,7 @@ server = compute.VirtualMachine(
         ],
     ),
     hardware_profile=compute.HardwareProfileArgs(
-        vm_size="Standard_A3",
+        vm_size="Standard_D2s_v5",
     ),
     os_profile=compute.OSProfileArgs(
         computer_name="hostname",
@@ -105,23 +128,16 @@ server = compute.VirtualMachine(
         ),
         image_reference=compute.ImageReferenceArgs(
             publisher="canonical",
-            offer="UbuntuServer",
-            sku="18.04-LTS",
+            offer="ubuntu-24_04-lts",
+            sku="server",
             version="latest",
         ),
     ),
 )
 
-# Get IP address as an output.
-public_ip_addr = server.id.apply(
-    lambda _: network.get_public_ip_address_output(
-        public_ip_address_name=public_ip.name, resource_group_name=resource_group.name
-    )
-)
-
 # Create connection object to server.
 connection = command.remote.ConnectionArgs(
-    host=public_ip_addr.ip_address,
+    host=public_ip.ip_address,
     user=admin_username,
     private_key=private_key,
 )
@@ -143,4 +159,4 @@ install = command.remote.Command(
     opts=pulumi.ResourceOptions(depends_on=[cp_config]),
 )
 
-export("Minecraft Server IP Address", public_ip_addr.ip_address)
+export("Minecraft Server IP Address", public_ip.ip_address)
