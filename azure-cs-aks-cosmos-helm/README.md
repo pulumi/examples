@@ -5,7 +5,7 @@
 
 Stands up an Azure Kubernetes Service (AKS) cluster and a MongoDB-flavored instance of
 Azure Cosmos DB. On top of the AKS cluster, we also deploy a Helm Chart with a simple
-Node.js TODO app `bitnami/node`, swapping out the usual in-cluster MongoDB instance
+Node.js TODO app ([`node`](node)), swapping out the usual in-cluster MongoDB instance
 with our managed Cosmos DB instance.
 
 ## Prerequisites
@@ -38,17 +38,17 @@ with our managed Cosmos DB instance.
     ```
 
     ```
-         Type                                                          Name                          Status      Info
-    +   pulumi:pulumi:Stack                                           azure-cs-aks-cosmos-helm-dev  created     1 warning
+         Type                                                          Name                          Status
+    +   pulumi:pulumi:Stack                                           azure-cs-aks-cosmos-helm-dev  created
     +   ├─ kubernetes:helm.sh/v3:Chart                                node                          created
+    +   │  ├─ kubernetes:core/v1:ConfigMap                            node                          created
     +   │  ├─ kubernetes:core/v1:Service                              node                          created
     +   │  └─ kubernetes:apps/v1:Deployment                           node                          created
     +   ├─ example:component:CosmosDBMongoDB                          mongo-todos                   created
-    +   │  ├─ azure-native:documentdb:DatabaseAccount                 cosmos-mongodb                created
-    +   │  └─ azure-native:documentdb:MongoDBResourceMongoDBDatabase  todos                         created
+    +   │  ├─ azure-native:cosmosdb:DatabaseAccount                   cosmos-mongodb                created
+    +   │  └─ azure-native:cosmosdb:MongoDBResourceMongoDBDatabase    todos                         created
     +   ├─ example:component:AksCluster                               demoaks                       created
     +   │  ├─ azuread:index:Application                               app                           created
-    +   │  ├─ random:index:RandomPassword                             pw                            created
     +   │  ├─ tls:index:PrivateKey                                    ssh-key                       created
     +   │  ├─ azuread:index:ServicePrincipal                          service-principal             created
     +   │  ├─ azuread:index:ServicePrincipalPassword                  sp-password                   created
@@ -62,24 +62,15 @@ with our managed Cosmos DB instance.
     ```
 
 1.  Now your database, your cluster, and application are ready. An output variable is
-    printed to provide the application endpoint:
+    printed to provide the application endpoint. Use it to add a TODO, and the app answers
+    with all TODOs that it finds in Cosmos DB:
 
     ```bash
-    curl $(pulumi stack output Endpoint)
+    curl -d "Buy milk" $(pulumi stack output Endpoint)
     ```
 
     ```
-    <!doctype html>
-
-    <!-- ASSIGN OUR ANGULAR MODULE -->
-    <html ng-app="scotchTodo">
-    <head>
-        <!-- META -->
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1"><!-- Optimize mobile viewport -->
-
-        <title>Node/Angular Todo App</title>
-    ...
+    ["Buy milk"]
     ```
 
 ## Cleaning up

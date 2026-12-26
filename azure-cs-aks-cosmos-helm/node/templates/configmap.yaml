@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}
+data:
+  server.mjs: |
+{{ .Files.Get "server.mjs" | indent 4 }}
