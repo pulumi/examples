@@ -131,7 +131,6 @@ class FunctionsStack : Stack
             ContentType = "application/json",
             CacheControl = "max-age=5",
             ContentDisposition = "inline",
-            ContentEncoding = "deflate",
         }).Apply(blobSAS => blobSAS.ServiceSasToken);
 
         return Output.Format($"https://{account.Name}.blob.core.windows.net/{container.Name}/{blob.Name}?{serviceSasToken}");
