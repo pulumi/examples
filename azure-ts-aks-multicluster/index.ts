@@ -2,7 +2,7 @@
 
 import * as azuread from "@pulumi/azuread";
 import * as config from "./config";
-import * as containerservice from "@pulumi/azure-native/containerservice/v20190601";
+import * as containerservice from "@pulumi/azure-native/containerservice";
 import * as pulumi from "@pulumi/pulumi";
 
 // Per-cluster config
@@ -52,6 +52,7 @@ const k8sClusters = aksClusterConfig.map((perClusterConfig, index) => {
         location: perClusterConfig.location,
         agentPoolProfiles: [{
             name: "aksagentpool",
+            mode: "System",
             count: perClusterConfig.nodeCount,
             vmSize: perClusterConfig.nodeSize,
         }],
