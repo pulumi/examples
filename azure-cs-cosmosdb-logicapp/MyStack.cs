@@ -143,20 +143,22 @@ class MyStack : Stack
                             {
                                 { "data", "@triggerBody()" },
                                 { "id", "@utcNow()" },
+                                { "myPartitionKey", "@guid()" },
                             } },
                             { "host", new Dictionary<string, object>
                             {
-                                { "$connection",new Dictionary<string, object>
+                                { "connection",new Dictionary<string, object>
                                 {
                                     { "name", "@parameters('$connections')['documentdb']['connectionId']" },
                                 } },
                             } },
                             { "method", "post" },
-                            { "path", Output.Tuple(db.Name, dbContainer.Name).Apply(values =>
+                            { "path", Output.Tuple(cosmosdbAccount.Name, db.Name, dbContainer.Name).Apply(values =>
                             {
-                                var dbName = values.Item1;
-                                var dbContainerName = values.Item2;
-                                return $"/dbs/{dbName}/colls/{dbContainerName}/docs";
+                                var accountName = values.Item1;
+                                var dbName = values.Item2;
+                                var dbContainerName = values.Item3;
+                                return $"/v2/cosmosdb/{accountName}/dbs/{dbName}/colls/{dbContainerName}/docs";
                             }) },
                         } },
                     } },

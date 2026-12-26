@@ -112,6 +112,7 @@ const workflow = new logic.Workflow("httpToCosmos", {
                     body: {
                         data: "@triggerBody()",
                         id: "@utcNow()",
+                        myPartitionKey: "@guid()",
                     },
                     host: {
                         connection: {
@@ -119,7 +120,7 @@ const workflow = new logic.Workflow("httpToCosmos", {
                         },
                     },
                     method: "post",
-                    path: pulumi.interpolate`/dbs/${db.name}/colls/${dbContainer.name}/docs`,
+                    path: pulumi.interpolate`/v2/cosmosdb/${cosmosdbAccount.name}/dbs/${db.name}/colls/${dbContainer.name}/docs`,
                 },
             },
         },
