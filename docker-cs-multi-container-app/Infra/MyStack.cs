@@ -11,7 +11,7 @@ class MyStack : Stack
         var network = new Docker.Network("network");
 
         var redisImage = new Docker.RemoteImage("RedisImage", new Docker.RemoteImageArgs{
-            Name = "redis:6.2",
+            Name = "redis:8.2",
             KeepLocally = true
         });
 
