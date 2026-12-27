@@ -317,7 +317,10 @@ export class NextJsSite extends pulumi.ComponentResource {
             functionUrlAuthType: "NONE",
         }, { parent: this });
 
-        const originAccessIdentity = new aws.cloudfront.OriginAccessIdentity(`${name}-origin-identity`, {
+        const originAccessControl = new aws.cloudfront.OriginAccessControl(`${name}-origin-access-control`, {
+            originAccessControlOriginType: "s3",
+            signingBehavior: "always",
+            signingProtocol: "sigv4",
         }, { parent: this });
 
         const { pathPattern, ...defaultBehavior } = apiBehaviour;
@@ -372,9 +375,7 @@ export class NextJsSite extends pulumi.ComponentResource {
                     originId: staticOrigin,
                     domainName: bucket.bucketRegionalDomainName,
                     originPath: "/_assets",
-                    s3OriginConfig: {
-                        originAccessIdentity: originAccessIdentity.cloudfrontAccessIdentityPath,
-                    },
+                    originAccessControlId: originAccessControl.id,
                 },
             ],
         }, { parent: this });
@@ -387,10 +388,15 @@ export class NextJsSite extends pulumi.ComponentResource {
                     {
                         "Action": "s3:GetObject",
                         "Effect": "Allow",
-                        "Principal": <any>{
-                            "CanonicalUser": originAccessIdentity.s3CanonicalUserId,
+                        "Principal": {
+                            "Service": "cloudfront.amazonaws.com",
                         },
                         "Resource": pulumi.interpolate`${bucket.arn}/*`,
+                        "Condition": {
+                            "StringEquals": {
+                                "AWS:SourceArn": distribution.arn,
+                            },
+                        },
                     },
                 ],
             },
