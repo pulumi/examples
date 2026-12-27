@@ -6,3 +6,9 @@ template:
     gcp:region:
       description: The GCP region to deploy into
       default: us-central1
+    mentionbot:slackToken:
+      description: The Slack bot user OAuth token
+      secret: true
+    mentionbot:signingSecret:
+      description: The Slack app signing secret
+      secret: true
