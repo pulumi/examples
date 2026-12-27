@@ -51,11 +51,11 @@ Note: some values in this example will be different from run to run. These value
     ```
     Current stack outputs (1)
         OUTPUT                  VALUE
-        hostname                http://***.elb.us-west-2.amazonaws.com
+        frontendURL             http://***.elb.us-west-2.amazonaws.com
     ```
 
     ```bash
-    curl $(pulumi stack output hostname)
+    curl $(pulumi stack output frontendURL)
     ```
 
     ```
