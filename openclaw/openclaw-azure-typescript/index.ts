@@ -308,5 +308,5 @@ export const gatewayTokenOutput = gatewayToken;
 // Azure VMs use their computer name as the Tailscale MagicDNS hostname
 const tailscaleHostname = vm.osProfile.apply(p => p?.computerName || "openclaw");
 
-export const tailscaleUrlWithToken = pulumi.interpolate`https://${tailscaleHostname}.${tailnetDnsName}/?token=${gatewayToken}`;
+export const tailscaleUrlWithToken = pulumi.interpolate`https://${tailscaleHostname}.${tailnetDnsName}/#token=${gatewayToken}`;
 export const sshCommand = pulumi.interpolate`ssh -i <private-key-file> ubuntu@${publicIpAddress}`;

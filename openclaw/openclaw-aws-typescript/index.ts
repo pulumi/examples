@@ -254,5 +254,5 @@ export const privateKey = sshKey.privateKeyOpenssh;
 // AWS private IPs like 10.0.1.15 become hostnames like ip-10-0-1-15
 const tailscaleHostname = instance.privateIp.apply(ip => `ip-${ip.replace(/\./g, "-")}`);
 
-export const tailscaleUrlWithToken = pulumi.interpolate`https://${tailscaleHostname}.${tailnetDnsName}/?token=${gatewayToken}`;
+export const tailscaleUrlWithToken = pulumi.interpolate`https://${tailscaleHostname}.${tailnetDnsName}/#token=${gatewayToken}`;
 export const gatewayTokenOutput = gatewayToken;
