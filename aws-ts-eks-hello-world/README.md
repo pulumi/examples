@@ -282,24 +282,27 @@ After cloning this repo, from this working directory, run these commands:
     `index.ts` file and run `pulumi up`.
 
     This is an example of how to create the standard Kubernetes Guestbook manifests in
-    Pulumi using the Guestbook YAML manifests. We take the additional steps of transforming
-    its properties to use the same Namespace and metadata labels that
-    the NGINX stack uses, and also make its frontend service use a
+    Pulumi using the Guestbook YAML manifests. We take the additional steps of adding
+    the label `appClass` to its resources, and also make its frontend service use a
     LoadBalancer typed Service to expose it publicly.
 
     ```typescript
     // Create resources for the Kubernetes Guestbook from its YAML manifests
     const guestbook = new k8s.yaml.ConfigFile("guestbook",
         {
-            file: "https://raw.githubusercontent.com/pulumi/pulumi-kubernetes/master/tests/sdk/nodejs/examples/yaml-guestbook/yaml/guestbook.yaml",
+            file: "https://raw.githubusercontent.com/kubernetes/examples/612e91cf97b1274983503f61e6202cb9e9fd6d17/web/guestbook/all-in-one/guestbook-all-in-one.yaml",
             transformations: [
                 (obj: any) => {
-                    // Do transformations on the YAML to use the same namespace and
-                    // labels as the NGINX stack above
+                    // Add the label 'appClass' to each resource
                     if (obj.metadata.labels) {
                         obj.metadata.labels['appClass'] = namespaceName
                     } else {
                         obj.metadata.labels = appLabels
+                    }
+
+                    // The file has version 2.8 of Redis, which gets no more updates
+                    if (obj.kind == "Deployment" && obj.metadata.name == "redis-leader") {
+                        obj.spec.template.spec.containers[0].image = "docker.io/redis:6.2"
                     }
 
                     // Make the 'frontend' Service public by setting it to be of type
@@ -319,7 +322,7 @@ After cloning this repo, from this working directory, run these commands:
 
     // Export the Guestbook public LoadBalancer endpoint
     export const guestbookHostname =
-        guestbook.getResourceProperty("v1/Service", "frontend", "status").apply(s => s.loadBalancer.ingress[0].hostname);
+        guestbook.getResource("v1/Service", "frontend").status.loadBalancer.ingress[0].hostname;
     ```
 
 ## Cleaning up
