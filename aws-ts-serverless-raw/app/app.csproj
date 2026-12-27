@@ -6,7 +6,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="AWSSDK.DynamoDBv2" Version="3.7.406.8" />
+    <PackageReference Include="AWSSDK.DynamoDBv2" Version="4.1.100.1" />
 
     <PackageReference Include="Amazon.Lambda.Core" Version="3.4.0" />
     <PackageReference Include="Amazon.Lambda.Serialization.Json" Version="3.0.0" />
