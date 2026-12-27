@@ -99,7 +99,7 @@ if (stack === "dev") {
                 [aws.rds.InstanceType.T4G_Medium],
                 "mandatory",
             ),
-            rds.requireRdsVolumesGp2("rds-gp2-volume", "mandatory"),
+            rds.requireRdsVolumesGp3("rds-gp3-volume", "mandatory"),
             rds.requireRdsLicenseModel(
                 "rds-license-model",
                 ["license-included", "general-public-license"],
