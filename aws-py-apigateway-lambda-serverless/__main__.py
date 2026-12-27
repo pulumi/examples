@@ -139,7 +139,7 @@ http_invoke_permission = aws.lambda_.Permission(
 # Export the https endpoint of the running Rest API
 pulumi.export(
     "apigateway-rest-endpoint",
-    stage.invoke_url.apply(lambda url: url + custom_stage_name + "/{proxy+}"),
+    stage.invoke_url.apply(lambda url: url + "/{proxy+}"),
 )
 # See "Outputs" for (Inputs and Outputs)[https://www.pulumi.com/docs/intro/concepts/inputs-outputs/] the usage of the pulumi.Output.all function to do string concatenation
 pulumi.export(
