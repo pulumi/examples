@@ -52,7 +52,7 @@ The example shows two scenarios:
     Updating (dev):
     ...
     Resources:
-        + 8 created
+        + 7 created
     Duration: 56s
     ```
 
