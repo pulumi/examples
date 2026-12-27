@@ -104,11 +104,9 @@ func main() {
 			Code:    pulumi.NewFileArchive("./handler/handler.zip"),
 			Environment: lambda.FunctionEnvironmentArgs{
 				Variables: pulumi.StringMap{
-					"SLACK_TOKEN":          pulumi.String(slackToken),
-					"SLACK_SIGNING_SECRET": pulumi.String(signingSecret),
-					// "SUBSCRIPTIONS_TABLE_NAME": table.Name
-					// TODO: Was receiving error that table.Name is pulumi.OutputString
-					"SUBSCRIPTIONS_TABLE_NAME": pulumi.String("subscriptions-ff5bb2a"),
+					"SLACK_TOKEN":              pulumi.String(slackToken),
+					"SLACK_SIGNING_SECRET":     pulumi.String(signingSecret),
+					"SUBSCRIPTIONS_TABLE_NAME": table.Name,
 				},
 			},
 		}
