@@ -3,16 +3,17 @@
 import * as compute from "./compute";
 import { PolicyPack } from "@pulumi/policy";
 
+// `ami-0abcdef1234567890` is an example. Replace it with the IDs of your own images (AMIs).
 const policies = new PolicyPack("awsSecRules", {
     policies: [
         compute.requireApprovedAmisById("approved-amis-by-id", [
-            "amzn-ami-2018.03.u-amazon-ecs-optimized",
+            "ami-0abcdef1234567890",
         ]),
         compute.requireHealthChecksOnAsgElb("autoscaling-group-elb-healthcheck-required"),
         compute.requireInstanceTenancy(
             "dedicated-instance-tenancy",
             "DEDICATED",
-            /* amis:*/ ["amzn-ami-2018.03.u-amazon-ecs-optimized"],
+            /* amis:*/ ["ami-0abcdef1234567890"],
             /* host IDs:*/ [],
         ),
         compute.requireInstanceType("desired-instance-type", /* instanceTypes:*/ []),
