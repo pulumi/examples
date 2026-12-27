@@ -61,7 +61,7 @@ export class LandingZone extends pulumi.ComponentResource {
 
         const callerIdentity = aws.getCallerIdentity({});
         const accountId = pulumi.output(callerIdentity).accountId;
-        const region = aws.getRegionOutput().name;
+        const region = aws.getRegionOutput().region;
 
         // The CMK encrypts the flow-log group, the CloudTrail trail, and the audit
         // bucket, so its key policy must let those service principals use it - the
