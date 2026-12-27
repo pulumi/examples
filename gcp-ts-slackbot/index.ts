@@ -65,6 +65,7 @@ const asyncMiddleware = (fn: AsyncRequestHandler) =>
 
 // Create an API endpoint that slack will use to push events to us with.
 const endpoint = new gcp.cloudfunctions.HttpCallbackFunction("mentionbot", {
+    runtime: "nodejs22", // the newest one for 1st gen functions: https://docs.cloud.google.com/functions/1stgendocs/runtime-support
     callbackFactory: () => {
         const app = express();
 
@@ -136,21 +137,24 @@ async function onEventCallback(request: EventCallbackRequest) {
 }
 
 // Hook up a cloud-function that will then process the topic when possible.
-messageTopic.onMessagePublished("processTopicMessage", async (data) => {
-    try {
-        const request = <EventCallbackRequest>JSON.parse(Buffer.from(data.data, "base64").toString());
+messageTopic.onMessagePublished("processTopicMessage", {
+    runtime: "nodejs22",
+    callback: async (data) => {
+        try {
+            const request = <EventCallbackRequest>JSON.parse(Buffer.from(data.data, "base64").toString());
 
-        switch (request.event.type) {
-            case "message":
-                return await onMessageEventCallback(request);
-            case "app_mention":
-                return await onAppMentionEventCallback(request);
-            default:
-                console.log("Unknown event type: " + request.event.type);
+            switch (request.event.type) {
+                case "message":
+                    return await onMessageEventCallback(request);
+                case "app_mention":
+                    return await onAppMentionEventCallback(request);
+                default:
+                    console.log("Unknown event type: " + request.event.type);
+            }
+        } catch (err) {
+            console.log("Error: " + (err instanceof Error ? (err.stack || err.message) : err));
         }
-    } catch (err) {
-        console.log("Error: " + (err instanceof Error ? (err.stack || err.message) : err));
-    }
+    },
 });
 
 // Called when we hear about a message posted to slack.
