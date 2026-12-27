@@ -48,9 +48,8 @@ func main() {
 					identity.ID(),
 				},
 			},
-			KubernetesVersion: pulumi.String("1.34.0"),
-			DnsPrefix:         pulumi.String("dns-prefix"),
-			EnableRBAC:        pulumi.Bool(true),
+			DnsPrefix:  pulumi.String("dns-prefix"),
+			EnableRBAC: pulumi.Bool(true),
 			AgentPoolProfiles: containerservice.ManagedClusterAgentPoolProfileArray{
 				&containerservice.ManagedClusterAgentPoolProfileArgs{
 					Name:         pulumi.String("agentpool"),
