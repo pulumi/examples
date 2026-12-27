@@ -1,7 +1,8 @@
 // Copyright 2016-2025, Pulumi Corporation.  All rights reserved.
 
 using Pulumi;
-using Pulumi.AzureNative.Insights;
+using Pulumi.AzureNative.ApplicationInsights;
+using Pulumi.AzureNative.OperationalInsights;
 using Pulumi.AzureNative.Web;
 using Pulumi.AzureNative.Web.Inputs;
 using Pulumi.AzureNative.Storage;
@@ -61,11 +62,17 @@ class FunctionsStack : Stack
         var codeBlobUrl = SignedBlobReadUrl(blob, container, storageAccount, resourceGroup);
 
         // Application insights
+        var workspace = new Workspace("workspace", new WorkspaceArgs
+        {
+            ResourceGroupName = resourceGroup.Name,
+        });
+
         var appInsights = new Component("appInsights", new ComponentArgs
         {
             ApplicationType = ApplicationType.Web,
             Kind = "web",
             ResourceGroupName = resourceGroup.Name,
+            WorkspaceResourceId = workspace.Id,
         });
 
 
@@ -98,7 +105,7 @@ class FunctionsStack : Stack
                     },
                     new NameValuePairArgs{
                         Name = "APPLICATIONINSIGHTS_CONNECTION_STRING",
-                        Value = Output.Format($"InstrumentationKey={appInsights.InstrumentationKey}"),
+                        Value = appInsights.ConnectionString,
                     },
                 },
             },
