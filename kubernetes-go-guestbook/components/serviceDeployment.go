@@ -31,6 +31,7 @@ type ServiceDeployment struct {
 
 type ServiceDeploymentArgs struct {
 	AllocateIPAddress pulumi.Bool
+	Args              pulumi.StringArrayInput
 	Image             pulumi.StringInput
 	IsMinikube        pulumi.Bool
 	Ports             pulumi.IntArrayInput
@@ -81,6 +82,7 @@ func NewServiceDeployment(
 						corev1.ContainerArgs{
 							Name:  pulumi.String(name),
 							Image: args.Image.ToStringOutput(),
+							Args:  args.Args,
 							Env: corev1.EnvVarArray{
 								corev1.EnvVarArgs{
 									Name:  pulumi.String("GET_HOSTS_FROM"),
