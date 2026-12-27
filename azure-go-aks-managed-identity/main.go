@@ -55,7 +55,7 @@ func main() {
 					Name:         pulumi.String("agentpool"),
 					Mode:         pulumi.String("System"),
 					Count:        pulumi.Int(1),
-					VmSize:       pulumi.String("Standard_A2_v2"),
+					VmSize:       pulumi.String("Standard_D2als_v7"),
 					OsType:       pulumi.String("Linux"),
 					OsDiskSizeGB: pulumi.Int(30),
 					Type:         pulumi.String("VirtualMachineScaleSets"),
