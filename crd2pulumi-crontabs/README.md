@@ -1,9 +1,9 @@
 [![Deploy this example with Pulumi](https://www.pulumi.com/images/deploy-with-pulumi/dark.svg)](https://app.pulumi.com/new?template=https://github.com/pulumi/examples/tree/master/crd2pulumi-crontabs/kubernetes-ts-crontabs#gh-light-mode-only)
 [![Deploy this example with Pulumi](https://get.pulumi.com/new/button-light.svg)](https://app.pulumi.com/new?template=https://github.com/pulumi/examples/tree/master/crd2pulumi-crontabs/kubernetes-ts-crontabs#gh-dark-mode-only)
 
-# Generating CronTab CustomResources with `crd2pulumi`
+# Generating CronTab CustomResources from a CRD
 
-This example generates a strongly-typed CronTab CustomResource from the Kubernetes CRD specified in `crontab.yaml` in TypeScript and Go. Afterwards, we'll use this generated code with Pulumi to deploy the CRD and create an instance. For more documentation on `crd2pulumi`, check out the [project's GitHub page](https://github.com/pulumi/pulumi-kubernetes/tree/master/provider/cmd/crd2pulumi).
+This example generates a strongly-typed CronTab CustomResource from the Kubernetes CRD specified in `crontab.yaml` in TypeScript and Go. Afterwards, we'll use Pulumi to deploy the CRD, and this generated code to create an instance. For more documentation, check out the guide to [typed CustomResources with provider extensions](https://www.pulumi.com/registry/packages/kubernetes/how-to-guides/typed-customresources-with-provider-extensions/).
 
 This directory contains two standalone Pulumi projects that demonstrate the same workflow:
 
@@ -12,50 +12,40 @@ This directory contains two standalone Pulumi projects that demonstrate the same
 
 ## Prerequisites
 
-1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/)
+1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/), version 3.257.0 or later
 2. [Configure Kubernetes](https://www.pulumi.com/docs/intro/cloud-providers/kubernetes/setup/)
 3. [Install Node.js](https://www.pulumi.com/docs/intro/languages/javascript/) (for the TypeScript variant) or [Install Go](https://www.pulumi.com/docs/intro/languages/go/) (for the Go variant)
 
-## Setting up crd2pulumi
+## Generating the types
 
-Set up `crd2pulumi` by downloading the latest binary. If you're interested in building `crd2pulumi` itself, you can find instructions in the project [README](https://github.com/pulumi/pulumi-kubernetes/tree/master/provider/cmd/crd2pulumi).
-
-You can find the download links for the [latest binaries on GitHub](https://github.com/pulumi/pulumi-kubernetes/releases/tag/crd2pulumi/v1.0.0). For this example we're using `darwin-amd64`, so if you're using a different OS, make sure to use the correct download link.
+Both projects were set up with this command:
 
 ```bash
-wget https://github.com/pulumi/pulumi-kubernetes/releases/download/crd2pulumi%2Fv1.0.0/crd2pulumi-darwin-amd64.tar.gz
-tar -xvf crd2pulumi-darwin-amd64.tar.gz
-mv ./releases/crd2pulumi-darwin-amd64/crd2pulumi ./crd2pulumi
+pulumi package add kubernetes@4.35.2 --extension "name=crontabs crd-manifest=../crontab.yaml"
 ```
+
+It extends the Kubernetes provider with the CRD, generates an SDK in the `sdks` folder, and adds the package to `Pulumi.yaml` and to the dependencies of the project. The `sdks` folder isn't checked in, but you don't have to run the command again: `pulumi install` generates the SDK from the information in `Pulumi.yaml`. If you change `crontab.yaml`, run `pulumi install` again.
+
+> `crontab.yaml` is a k8s CRD that specifies a CronTab CustomResource. It's also used as an example in the [Kubernetes Documentation](https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions/).
 
 ## Deploying with TypeScript
-
-Install dependencies:
-
-```bash
-cd kubernetes-ts-crontabs
-npm install
-```
 
 Create a new stack:
 
 ```bash
+cd kubernetes-ts-crontabs
 pulumi stack init dev
 ```
 
-At first, the provided `index.ts` program shouldn't run, since we haven't actually generated the `./crontabs` code yet.
-
-> `crontab.yaml` is a k8s CRD that specifies a CronTab CustomResource. It's also used as an example in the [Kubernetes Documentation](https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions/).
-
-Generate the strongly-typed CronTab resource in the current directory:
+At first, the provided `index.ts` program shouldn't run, since we haven't actually generated the `@pulumi/crontabs` package yet. Generate the strongly-typed CronTab resource and install the dependencies:
 
 ```bash
-../crd2pulumi nodejs ../crontab.yaml .
+pulumi install
 ```
 
-This should generate a `./crontabs` folder, where we can import the useful classes `v1.CronTab` and `NewCronTabDefinition`.
+This should generate a `./sdks/crontabs` folder with the package, from which we can import the useful class `stable.v1.CronTab`.
 
-> This saves us a lot of time, since we can create the CRD in a single line and get typed arguments in the CustomResource. If you're curious, the comments contain the code that we would've written without `crd2pulumi`.
+> This saves us a lot of time, since we get typed arguments in the CustomResource. If you're curious, the comments contain the code that we would've written without the generated types.
 
 Perform the deployment:
 
@@ -65,25 +55,35 @@ pulumi up
 
 ```
 Previewing update (dev):
- 	Type                                                     	Name               	Plan
- 	pulumi:pulumi:Stack                                      	examples-dev
- +   ├─ kubernetes:stable.example.com:CronTab                 	my-new-cron-object 	create
- +   └─ kubernetes:apiextensions.k8s.io:CustomResourceDefinition  my-crontab-definition  create
+
+     Type                                                               Name                                               Plan
+ +   pulumi:pulumi:Stack                                                kubernetes-ts-crontabs-dev                         create
+ +   ├─ kubernetes:yaml/v2:ConfigFile                                   my-crontab-definition                              create
+ +   │  └─ kubernetes:apiextensions.k8s.io/v1:CustomResourceDefinition  my-crontab-definition:crontabs.stable.example.com  create
+ +   └─ crontabs:stable.example.com/v1:CronTab                          my-new-cron-object                                 create
+
+Outputs:
+    urn: "urn:pulumi:dev::kubernetes-ts-crontabs::crontabs:stable.example.com/v1:CronTab::my-new-cron-object"
+
 Resources:
-	+ 2 to create
-	1 unchanged
+    + 4 to create
+
 Do you want to perform this update? yes
 Updating (dev):
- 	Type                                                     	Name               	Status
- 	pulumi:pulumi:Stack                                      	examples-dev
- +   ├─ kubernetes:stable.example.com:CronTab                 	my-new-cron-object 	created
- +   └─ kubernetes:apiextensions.k8s.io:CustomResourceDefinition  my-crontab-definition  created
+
+     Type                                                               Name                                               Status
+ +   pulumi:pulumi:Stack                                                kubernetes-ts-crontabs-dev                         created (3s)
+ +   ├─ kubernetes:yaml/v2:ConfigFile                                   my-crontab-definition                              created
+ +   │  └─ kubernetes:apiextensions.k8s.io/v1:CustomResourceDefinition  my-crontab-definition:crontabs.stable.example.com  created (0.02s)
+ +   └─ crontabs:stable.example.com/v1:CronTab                          my-new-cron-object                                 created (2s)
+
 Outputs:
-	urn: "urn:pulumi:dev::examples::kubernetes:stable.example.com/v1:CronTab::my-new-cron-object"
+    urn: "urn:pulumi:dev::kubernetes-ts-crontabs::crontabs:stable.example.com/v1:CronTab::my-new-cron-object"
+
 Resources:
-	+ 2 created
-	1 unchanged
-Duration: 17s
+    + 4 created
+
+Duration: 5s
 ```
 
 It looks like both the CronTab definition and instance were both created! Finally, let's verify that they were created by manually viewing the raw YAML data:
@@ -93,28 +93,23 @@ kubectl get ct -o yaml
 ```
 
 ```yaml
+apiVersion: v1
+items:
 - apiVersion: stable.example.com/v1
   kind: CronTab
   metadata:
-	annotations:
-  	kubectl.kubernetes.io/last-applied-configuration: |
-    	{"apiVersion":"stable.example.com/v1","kind":"CronTab","metadata":{"labels":{"app.kubernetes.io/managed-by":"pulumi"},"name":"my-new-cron-object"},"spec":{"cronSpec":"* * * * */5","image":"my-awesome-cron-image"}}
-	creationTimestamp: "2020-08-10T09:50:38Z"
-	generation: 1
-	labels:
-  	app.kubernetes.io/managed-by: pulumi
-	name: my-new-cron-object
-	namespace: default
-	resourceVersion: "1658962"
-	selfLink: /apis/stable.example.com/v1/namespaces/default/crontabs/my-new-cron-object
-	uid: 5e2c56a2-7332-49cf-b0fc-211a0892c3d5
+    creationTimestamp: "2026-12-26T22:56:19Z"
+    generation: 1
+    name: my-new-cron-object
+    namespace: default
+    resourceVersion: "11801"
+    uid: 673a7bd4-ece5-492a-98c3-282f6fea9711
   spec:
-	cronSpec: '* * * * */5'
-	image: my-awesome-cron-image
+    cronSpec: '* * * * */5'
+    image: my-awesome-cron-image
 kind: List
 metadata:
   resourceVersion: ""
-  selfLink: ""
 ```
 
 Destroy the CRD and CustomResource object so we can re-create them in Go:
@@ -125,34 +120,34 @@ pulumi destroy
 
 ```
 Previewing destroy (dev):
-     Type                                                         Name                        Plan
- -   pulumi:pulumi:Stack                                          kubernetes-go-crontabs-dev  delete
- -   ├─ kubernetes:stable.example.com:CronTab                     my-new-cron-object          delete
- -   └─ kubernetes:apiextensions.k8s.io:CustomResourceDefinition  cronTabDef                  delete
 
-Outputs:
-  - urn: "urn:pulumi:dev::kubernetes-go-crontabs::kubernetes:stable.example.com/v1:CronTab::my-new-cron-object"
+     Type                                                                  Name                                               Plan
+     pulumi:pulumi:Stack                                                   kubernetes-ts-crontabs-dev
+ -   └─ pulumi:pulumi:Stack                                                kubernetes-ts-crontabs-dev                         delete
+ -      ├─ crontabs:stable.example.com/v1:CronTab                          my-new-cron-object                                 delete
+ -      └─ kubernetes:yaml/v2:ConfigFile                                   my-crontab-definition                              delete
+ -         └─ kubernetes:apiextensions.k8s.io/v1:CustomResourceDefinition  my-crontab-definition:crontabs.stable.example.com  delete
 
 Resources:
-    - 3 to delete
+    - 4 to delete
 
 Do you want to perform this destroy? yes
 Destroying (dev):
-     Type                                                         Name                        Status
- -   pulumi:pulumi:Stack                                          kubernetes-go-crontabs-dev  deleted
- -   ├─ kubernetes:stable.example.com:CronTab                     my-new-cron-object          deleted
- -   └─ kubernetes:apiextensions.k8s.io:CustomResourceDefinition  cronTabDef                  deleted
 
-Outputs:
-  - urn: "urn:pulumi:dev::kubernetes-go-crontabs::kubernetes:stable.example.com/v1:CronTab::my-new-cron-object"
+     Type                                                                  Name                                               Status
+     pulumi:pulumi:Stack                                                   kubernetes-ts-crontabs-dev
+ -   └─ pulumi:pulumi:Stack                                                kubernetes-ts-crontabs-dev                         deleted (0.01s)
+ -      ├─ crontabs:stable.example.com/v1:CronTab                          my-new-cron-object                                 deleted (6s)
+ -      └─ kubernetes:yaml/v2:ConfigFile                                   my-crontab-definition                              deleted (0.00s)
+ -         └─ kubernetes:apiextensions.k8s.io/v1:CustomResourceDefinition  my-crontab-definition:crontabs.stable.example.com  deleted (0.24s)
 
 Resources:
-    - 3 deleted
+    - 4 deleted
 
-Duration: 5s
+Duration: 8s
 
 The resources in the stack have been deleted, but the history and configuration associated with the stack are still maintained.
-If you want to remove the stack completely, run 'pulumi stack rm dev'.
+If you want to remove the stack completely, run `pulumi stack rm dev`.
 ```
 
 ## Deploying with Go
@@ -160,19 +155,19 @@ If you want to remove the stack completely, run 'pulumi stack rm dev'.
 First, if you haven't already, [install Go](https://golang.org/doc/install). Then create a new stack:
 
 ```bash
-cd kubernetes-go-crontabs
+cd ../kubernetes-go-crontabs
 pulumi stack init dev
 ```
 
 Like before, `main.go` shouldn't compile since we haven't generated the `crontabs` module yet. Let's do that:
 
 ```bash
-../crd2pulumi go ../crontab.yaml .
+pulumi install
 ```
 
-This creates a `crontabs/v1` module in the current directory, which contains the useful constructor `NewCronTab()`.
+This creates a `crontabs` module in the `./sdks/crontabs` folder. Its package `crontabs/kubernetes/stable/v1` contains the useful constructor `NewCronTab()`.
 
-> If you're curious, the commented code is what we would've had to write without `crd2pulumi`. Previously we would have had to input the `Spec` arguments into a generic `map[string]interface{}` with zero type-checking.
+> If you're curious, the commented code is what we would've had to write without the generated types. Previously we would have had to input the `Spec` arguments into a generic `map[string]interface{}` with zero type-checking.
 
 Perform the deployment:
 
@@ -182,27 +177,34 @@ pulumi up --yes
 
 ```
 Previewing update (dev):
-     Type                                                         Name                        Plan
- +   pulumi:pulumi:Stack                                          kubernetes-go-crontabs-dev  create
- +   ├─ kubernetes:stable.example.com:CronTab                     my-new-cron-object          create
- +   └─ kubernetes:apiextensions.k8s.io:CustomResourceDefinition  cronTabDef                  create
 
-Resources:
-    + 3 to create
-
-Updating (dev):
-     Type                                                         Name                        Status
- +   pulumi:pulumi:Stack                                          kubernetes-go-crontabs-dev  created
- +   ├─ kubernetes:stable.example.com:CronTab                     my-new-cron-object          created
- +   └─ kubernetes:apiextensions.k8s.io:CustomResourceDefinition  cronTabDef                  created
+     Type                                                               Name                         Plan
+ +   pulumi:pulumi:Stack                                                kubernetes-go-crontabs-dev   create
+ +   ├─ kubernetes:yaml:ConfigFile                                      my-crontab-definition        create
+ +   │  └─ kubernetes:apiextensions.k8s.io/v1:CustomResourceDefinition  crontabs.stable.example.com  create
+ +   └─ crontabs:stable.example.com/v1:CronTab                          my-new-cron-object           create
 
 Outputs:
-    urn: "urn:pulumi:dev::kubernetes-go-crontabs::kubernetes:stable.example.com/v1:CronTab::my-new-cron-object"
+    urn: "urn:pulumi:dev::kubernetes-go-crontabs::crontabs:stable.example.com/v1:CronTab::my-new-cron-object"
 
 Resources:
-    + 3 created
+    + 4 to create
 
-Duration: 10s
+Updating (dev):
+
+     Type                                                               Name                         Status
+ +   pulumi:pulumi:Stack                                                kubernetes-go-crontabs-dev   created (2s)
+ +   ├─ kubernetes:yaml:ConfigFile                                      my-crontab-definition        created (0.10s)
+ +   │  └─ kubernetes:apiextensions.k8s.io/v1:CustomResourceDefinition  crontabs.stable.example.com  created (0.02s)
+ +   └─ crontabs:stable.example.com/v1:CronTab                          my-new-cron-object           created (2s)
+
+Outputs:
+    urn: "urn:pulumi:dev::kubernetes-go-crontabs::crontabs:stable.example.com/v1:CronTab::my-new-cron-object"
+
+Resources:
+    + 4 created
+
+Duration: 15s
 ```
 
 Like before, you can run `kubectl get ct -o yaml` to verify that the CronTab object was actually created.
@@ -218,28 +220,28 @@ pulumi stack rm --yes
 
 ```
 Previewing destroy (dev):
-     Type                                                         Name                        Plan
- -   pulumi:pulumi:Stack                                          kubernetes-go-crontabs-dev  delete
- -   ├─ kubernetes:stable.example.com:CronTab                     my-new-cron-object          delete
- -   └─ kubernetes:apiextensions.k8s.io:CustomResourceDefinition  cronTabDef                  delete
 
-Outputs:
-  - urn: "urn:pulumi:dev::kubernetes-go-crontabs::kubernetes:stable.example.com/v1:CronTab::my-new-cron-object"
+     Type                                                                  Name                         Plan
+     pulumi:pulumi:Stack                                                   kubernetes-go-crontabs-dev
+ -   └─ pulumi:pulumi:Stack                                                kubernetes-go-crontabs-dev   delete
+ -      ├─ crontabs:stable.example.com/v1:CronTab                          my-new-cron-object           delete
+ -      └─ kubernetes:yaml:ConfigFile                                      my-crontab-definition        delete
+ -         └─ kubernetes:apiextensions.k8s.io/v1:CustomResourceDefinition  crontabs.stable.example.com  delete
 
 Resources:
-    - 3 to delete
+    - 4 to delete
 
 Destroying (dev):
-     Type                                                         Name                        Status
- -   pulumi:pulumi:Stack                                          kubernetes-go-crontabs-dev  deleted
- -   ├─ kubernetes:stable.example.com:CronTab                     my-new-cron-object          deleted
- -   └─ kubernetes:apiextensions.k8s.io:CustomResourceDefinition  cronTabDef                  deleted
 
-Outputs:
-  - urn: "urn:pulumi:dev::kubernetes-go-crontabs::kubernetes:stable.example.com/v1:CronTab::my-new-cron-object"
+     Type                                                                  Name                         Status
+     pulumi:pulumi:Stack                                                   kubernetes-go-crontabs-dev
+ -   └─ pulumi:pulumi:Stack                                                kubernetes-go-crontabs-dev   deleted (0.00s)
+ -      ├─ crontabs:stable.example.com/v1:CronTab                          my-new-cron-object           deleted (0.12s)
+ -      └─ kubernetes:yaml:ConfigFile                                      my-crontab-definition        deleted (0.00s)
+ -         └─ kubernetes:apiextensions.k8s.io/v1:CustomResourceDefinition  crontabs.stable.example.com  deleted (0.12s)
 
 Resources:
-    - 3 deleted
+    - 4 deleted
 
-Duration: 3s
+Duration: 1s
 ```
