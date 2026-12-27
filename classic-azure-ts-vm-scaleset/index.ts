@@ -12,7 +12,7 @@ const adminPassword = config.getSecret("adminPassword") || new random.RandomPass
 }).result;
 const domain = config.get("domain") || new random.RandomString("domain", {
     length: 10,
-    number: false,
+    numeric: false,
     special: false,
     upper: false,
 }).result;
