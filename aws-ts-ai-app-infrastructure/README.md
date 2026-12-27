@@ -18,7 +18,7 @@ The function code lives in `lambda/` and uses the AWS SDK for JavaScript's Bedro
 1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/)
 1. [Configure AWS credentials](https://www.pulumi.com/docs/intro/cloud-providers/aws/setup/)
 1. [Install Node.js](https://www.pulumi.com/docs/intro/languages/javascript/)
-1. Enable access to the Bedrock model you want to use in the [Bedrock console](https://console.aws.amazon.com/bedrock/home#/modelaccess) (**Model access**), in the same region you deploy to.
+1. If your AWS account has never used the Bedrock model, open it in the playground of the [Bedrock console](https://console.aws.amazon.com/bedrock/home) and send it a prompt. The first call to a third-party model, such as the default one, [enables the model for the account](https://docs.aws.amazon.com/bedrock/latest/userguide/model-access.html), and the function's role doesn't have the permissions for that. You may first have to submit the details of your use case.
 
 ## Deploying the example
 
