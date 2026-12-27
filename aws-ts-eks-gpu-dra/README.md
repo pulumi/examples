@@ -3,13 +3,13 @@
 
 # EKS GPU dynamic resource allocation (DRA) demo
 
-A Pulumi program that provisions an Amazon EKS 1.34 cluster with NVIDIA GPU support using Dynamic Resource Allocation (DRA) and Multi-Instance GPU (MIG) technology.
+A Pulumi program that provisions an Amazon EKS 1.36 cluster with NVIDIA GPU support using Dynamic Resource Allocation (DRA) and Multi-Instance GPU (MIG) technology.
 
 ## Overview
 
 This project demonstrates:
 
-1. EKS 1.34 cluster with GPU nodes (p4d.24xlarge with A100 40GB GPUs)
+1. EKS 1.36 cluster with GPU nodes (p4d.24xlarge with A100 40GB GPUs)
 1. NVIDIA GPU Operator with MIG Manager
 1. NVIDIA DRA driver for GPU resource allocation
 1. MIG configuration with multiple profile sizes (1g.5gb, 2g.10gb, 3g.20gb)
