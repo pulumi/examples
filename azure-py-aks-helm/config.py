@@ -13,7 +13,7 @@ from pulumi_tls import PrivateKey
 config = Config()
 
 
-k8s_version = config.get("k8sVersion") or "1.26.3"
+k8s_version = config.get("k8sVersion")
 
 
 password = config.get("password") or RandomPassword("pw", length=20, special=True)

@@ -46,7 +46,6 @@ const cluster = new containerservice.ManagedCluster(managedClusterName, {
     }],
     dnsPrefix: resourceGroup.name,
     enableRBAC: true,
-    kubernetesVersion: "1.24.0",
     linuxProfile: {
         adminUsername: "testuser",
         ssh: {

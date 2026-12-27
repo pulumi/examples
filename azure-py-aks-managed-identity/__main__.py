@@ -23,7 +23,6 @@ cluster = azure_native.containerservice.ManagedCluster(
         type=azure_native.containerservice.ResourceIdentityType.USER_ASSIGNED,
         user_assigned_identities=[identity.id],
     ),
-    kubernetes_version="1.26.3",
     dns_prefix="dns-prefix",
     enable_rbac=True,
     agent_pool_profiles=[

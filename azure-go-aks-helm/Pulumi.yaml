@@ -7,8 +7,7 @@ template:
       description: The Azure location to deploy into
       default: westus2
     k8sVersion:
-      description: The Kubernetes version to use for the AKS cluster
-      default: 1.26.3
+      description: The Kubernetes version to use for the AKS cluster (AKS uses its default version if not set)
     password:
       description: The cluster admin password (a random one is generated if not set)
       secret: true

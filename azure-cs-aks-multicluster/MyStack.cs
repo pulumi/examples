@@ -97,7 +97,6 @@ class MyStack : Stack
                     }
                 },
                 DnsPrefix = $"{Pulumi.Deployment.Instance.StackName}-kube",
-                KubernetesVersion = "1.34.0",
             });
 
             aksClusterNames.Add(cluster.Name);

@@ -8,8 +8,7 @@ template:
       description: The Azure location to deploy into
       default: westus
     k8sVersion:
-      description: The version of Kubernetes to run on the AKS cluster
-      default: 1.26.3
+      description: The version of Kubernetes to run on the AKS cluster (AKS uses its default version if unset)
     adminUserName:
       description: The admin username for the cluster nodes
       default: testuser
