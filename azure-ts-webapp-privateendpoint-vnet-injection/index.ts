@@ -1,6 +1,7 @@
 // Copyright 2016-2025, Pulumi Corporation.  All rights reserved.
 
 import * as network from "@pulumi/azure-native/network";
+import * as privatedns from "@pulumi/azure-native/privatedns";
 import * as pulumi from "@pulumi/pulumi";
 import * as resources from "@pulumi/azure-native/resources";
 import * as web from "@pulumi/azure-native/web";
@@ -51,7 +52,7 @@ const virtualNetwork = new network.VirtualNetwork("virtualNetwork", {
 }, {ignoreChanges: ["subnets"]}); // https://github.com/pulumi/pulumi-azure-nextgen/issues/103
 
 // Setup private DNS zone
-const privateDnsZone = new network.PrivateZone("privateDnsZone", {
+const privateDnsZone = new privatedns.PrivateZone("privateDnsZone", {
     location: "global",
     privateZoneName: "privatelink.azurewebsites.net",
     resourceGroupName: resourceGroup.name,
@@ -94,7 +95,7 @@ const privateDNSZoneGroup = new network.PrivateDnsZoneGroup("privateDnsZoneGroup
 
 export const privateEndpointURL = privateDNSZoneGroup.privateDnsZoneConfigs.apply(zoneConfigs => zoneConfigs![0].recordSets[0].fqdn);
 
-const virtualNetworkLink = new network.VirtualNetworkLink("virtualNetworkLink", {
+const virtualNetworkLink = new privatedns.VirtualNetworkLink("virtualNetworkLink", {
     location: "global",
     privateZoneName: privateDnsZone.name,
     registrationEnabled: false,
