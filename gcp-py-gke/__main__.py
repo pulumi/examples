@@ -37,6 +37,8 @@ k8s_cluster = Cluster(
     initial_node_count=NODE_COUNT,
     node_version=MASTER_VERSION,
     min_master_version=MASTER_VERSION,
+    # Lets `pulumi destroy` delete the cluster. In production, keep the default, `True`.
+    deletion_protection=False,
     node_config=ClusterNodeConfigArgs(
         machine_type=NODE_MACHINE_TYPE,
         oauth_scopes=[

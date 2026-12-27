@@ -57,6 +57,8 @@ public class App {
                         .removeDefaultNodePool(true)
                         .datapathProvider("ADVANCED_DATAPATH")
                         .minMasterVersion(masterVersion)
+                        // Lets `pulumi destroy` delete the cluster. In production, keep the default, `true`.
+                        .deletionProtection(false)
                         .build()
         );
 
