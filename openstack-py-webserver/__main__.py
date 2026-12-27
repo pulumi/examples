@@ -8,7 +8,7 @@ fedora_image = openstack.images.Image(
     name="fedora",
     container_format="bare",
     disk_format="qcow2",
-    image_source_url="https://ftp.plusline.net/fedora/linux/releases/34/Cloud/x86_64/images/Fedora-Cloud-Base-34-1.2.x86_64.qcow2",
+    image_source_url="https://ftp.plusline.net/fedora/linux/releases/45/Cloud/x86_64/images/Fedora-Cloud-Base-Generic-45-1.4.x86_64.qcow2",
     visibility="public",
 )
 
