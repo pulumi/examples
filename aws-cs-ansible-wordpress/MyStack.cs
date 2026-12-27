@@ -27,7 +27,7 @@ class MyStack : Stack
 
         // Dynamically fetch AZs so we can spread across them.
         var availabilityZones = Aws.GetAvailabilityZones.Invoke();
-        // Dynamically query for the Amazon Linux 2 AMI in this region.
+        // Dynamically query for the Amazon Linux 2023 AMI in this region.
         var awsLinuxAmi = Aws.Ec2.GetAmi.Invoke(new Aws.Ec2.GetAmiInvokeArgs
         {
             Owners = { "amazon" },
@@ -36,7 +36,7 @@ class MyStack : Stack
                 new Aws.Ec2.Inputs.GetAmiFilterInputArgs
                 {
                     Name = "name",
-                    Values = { "amzn2-ami-hvm-*-x86_64-ebs" },
+                    Values = { "al2023-ami-2023.*-x86_64" },
                 },
             },
             MostRecent = true,
@@ -218,9 +218,9 @@ class MyStack : Stack
         // Create the RDS instance:
         var wordpressdb = new Aws.Rds.Instance("wordpressdb", new Aws.Rds.InstanceArgs
         {
-            AllocatedStorage = 10,
+            AllocatedStorage = 20,
             Engine = "mysql",
-            EngineVersion = "5.7",
+            EngineVersion = "8.4",
             InstanceClass = dbInstanceSize,
             DbSubnetGroupName = rdsSubnetGrp.Id,
             VpcSecurityGroupIds =
@@ -289,9 +289,8 @@ class MyStack : Stack
                 User = "ec2-user",
                 PrivateKey = privateKey,
             },
-            Create = "(sudo yum update -y || true);"+
-                "(sudo yum install python35 -y);"+
-                "(sudo yum install amazon-linux-extras -y)"
+            Create = "(sudo dnf update -y || true);"+
+                "(sudo dnf install python3 -y)"
         });
 
         var playAnsiblePlaybookCmd = new Command.Local.Command("playAnsiblePlaybookCmd", new Command.Local.CommandArgs

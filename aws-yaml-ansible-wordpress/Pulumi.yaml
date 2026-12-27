@@ -60,7 +60,7 @@ variables:
   availabilityZones:
     fn::invoke:
       function: aws:getAvailabilityZones
-  # Dynamically query for the Amazon Linux 2 AMI in this region.
+  # Dynamically query for the Amazon Linux 2023 AMI in this region.
   awsLinuxAmi:
     fn::invoke:
       function: aws:ec2:getAmi
@@ -68,7 +68,7 @@ variables:
         owners: ["amazon"]
         filters:
           - name: name
-            values: ["amzn2-ami-hvm-*-x86_64-ebs"]
+            values: ["al2023-ami-2023.*-x86_64"]
         mostRecent: true
   # Read in the public key for easy use below.
   publicKey:
@@ -188,9 +188,9 @@ resources:
   wordpressdb:
     type: aws:rds:Instance
     properties:
-      allocatedStorage: 10
+      allocatedStorage: 20
       engine: "mysql"
-      engineVersion: "5.7"
+      engineVersion: "8.4"
       instanceClass: ${dbInstanceSize}
       dbSubnetGroupName: ${rds-subnet-grp.id}
       vpcSecurityGroupIds: ["${rds-allow-rule.id}"]
@@ -245,9 +245,8 @@ resources:
         user: ec2-user
         privateKey: ${privateKey}
       create: >
-        (sudo yum update -y || true);
-        (sudo yum install python35 -y);
-        (sudo yum install amazon-linux-extras -y)
+        (sudo dnf update -y || true);
+        (sudo dnf install python3 -y)
 
   # Finally, play the Ansible playbook to finish installing.
   playAnsiblePlaybookCmd:

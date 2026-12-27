@@ -50,7 +50,7 @@ After cloning this repo, from this working directory, run these commands:
    Note that you may choose a different file name if you're creating multiple stacks, for instance.
 
 3. Set the required configuration variables, choosing any valid AWS region. The code is written in such
-   a way to work in any AWS region, including fetching the right Amazon Linux 2 AMI and availability zones:
+   a way to work in any AWS region, including fetching the right Amazon Linux 2023 AMI and availability zones:
 
     ```bash
     pulumi config set aws:region us-east-1 # any valid AWS region

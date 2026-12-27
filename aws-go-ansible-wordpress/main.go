@@ -50,7 +50,7 @@ func main() {
 		if err != nil {
 			return err
 		}
-		// Dynamically query for the Amazon Linux 2 AMI in this region.
+		// Dynamically query for the Amazon Linux 2023 AMI in this region.
 		awsLinuxAmi, err := ec2.LookupAmi(ctx, &ec2.LookupAmiArgs{
 			Owners: []string{
 				"amazon",
@@ -59,7 +59,7 @@ func main() {
 				ec2.GetAmiFilter{
 					Name: "name",
 					Values: []string{
-						"amzn2-ami-hvm-*-x86_64-ebs",
+						"al2023-ami-2023.*-x86_64",
 					},
 				},
 			},
@@ -245,9 +245,9 @@ func main() {
 		}
 		// Create the RDS instance:
 		wordpressdb, err := rds.NewInstance(ctx, "wordpressdb", &rds.InstanceArgs{
-			AllocatedStorage:  pulumi.Int(10),
+			AllocatedStorage:  pulumi.Int(20),
 			Engine:            pulumi.String("mysql"),
-			EngineVersion:     pulumi.String("5.7"),
+			EngineVersion:     pulumi.String("8.4"),
 			InstanceClass:     pulumi.String(dbInstanceSize),
 			DbSubnetGroupName: rdsSubnetGrp.ID(),
 			VpcSecurityGroupIds: pulumi.StringArray{
@@ -320,9 +320,8 @@ func main() {
 				User:       pulumi.String("ec2-user"),
 				PrivateKey: privateKey,
 			},
-			Create: pulumi.String("(sudo yum update -y || true);" +
-				"(sudo yum install python35 -y);" +
-				"(sudo yum install amazon-linux-extras -y)\n"),
+			Create: pulumi.String("(sudo dnf update -y || true);" +
+				"(sudo dnf install python3 -y)\n"),
 		})
 		if err != nil {
 			return err
