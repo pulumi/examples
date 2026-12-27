@@ -4,6 +4,7 @@
 package test
 
 import (
+	"context"
 	"encoding/base64"
 	"fmt"
 	"path"
@@ -11,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/aws/aws-sdk-go/aws"
-	"github.com/aws/aws-sdk-go/aws/session"
-	"github.com/aws/aws-sdk-go/service/ec2"
+	"github.com/aws/aws-sdk-go-v2/aws"
+	"github.com/aws/aws-sdk-go-v2/config"
+	"github.com/aws/aws-sdk-go-v2/service/ec2"
 	"github.com/pulumi/examples/misc/test/helpers"
 	"github.com/pulumi/pulumi/pkg/v3/testing/integration"
 	"github.com/pulumi/pulumi/sdk/v3/go/common/resource"
@@ -321,16 +322,14 @@ func TestAccAwsPyEc2Provisioners(t *testing.T) {
 }
 
 func checkAccAwsEc2Provisioners(t *testing.T, dir string) {
-	sess, err := session.NewSession(&aws.Config{
-		Region: aws.String(getAwsRegion()),
-	},
-	)
+	ctx := context.Background()
+	cfg, err := config.LoadDefaultConfig(ctx, config.WithRegion(getAwsRegion()))
 	assert.NoError(t, err)
-	svc := ec2.New(sess)
+	svc := ec2.NewFromConfig(cfg)
 	keyName, err := resource.NewUniqueHex("test-keyname", 8, 20)
 	assert.NoError(t, err)
 	t.Logf("Creating keypair %s.\n", keyName)
-	key, err := svc.CreateKeyPair(&ec2.CreateKeyPairInput{
+	key, err := svc.CreateKeyPair(ctx, &ec2.CreateKeyPairInput{
 		KeyName: aws.String(keyName),
 	})
 	assert.NoError(t, err)
@@ -339,7 +338,7 @@ func checkAccAwsEc2Provisioners(t *testing.T, dir string) {
 	}
 	defer func() {
 		t.Logf("Deleting keypair %s.\n", keyName)
-		_, err := svc.DeleteKeyPair(&ec2.DeleteKeyPairInput{
+		_, err := svc.DeleteKeyPair(ctx, &ec2.DeleteKeyPairInput{
 			KeyName: aws.String(keyName),
 		})
 		assert.NoError(t, err)
@@ -348,10 +347,10 @@ func checkAccAwsEc2Provisioners(t *testing.T, dir string) {
 		With(integration.ProgramTestOptions{
 			Dir: path.Join(getCwd(t), "..", "..", dir),
 			Config: map[string]string{
-				"keyName": aws.StringValue(key.KeyName),
+				"keyName": aws.ToString(key.KeyName),
 			},
 			Secrets: map[string]string{
-				"privateKey": base64.StdEncoding.EncodeToString([]byte(aws.StringValue(key.KeyMaterial))),
+				"privateKey": base64.StdEncoding.EncodeToString([]byte(aws.ToString(key.KeyMaterial))),
 			},
 			ExtraRuntimeValidation: func(t *testing.T, stack integration.RuntimeValidationStackInfo) {
 				catConfigStdout := stack.Outputs["catConfigStdout"]
