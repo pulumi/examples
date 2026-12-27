@@ -73,7 +73,7 @@ const cartsDb = new k8s.apps.v1.Deployment("carts-db", {
                     },
                 ],
                 nodeSelector: {
-                    "beta.kubernetes.io/os": "linux",
+                    "kubernetes.io/os": "linux",
                 },
             },
         },
@@ -167,7 +167,7 @@ const carts = new k8s.apps.v1.Deployment("carts", {
                     },
                 ],
                 nodeSelector: {
-                    "beta.kubernetes.io/os": "linux",
+                    "kubernetes.io/os": "linux",
                 },
             },
         },
@@ -242,7 +242,7 @@ const catalogDb = new k8s.apps.v1.Deployment("catalog-db", {
                     },
                 ],
                 nodeSelector: {
-                    "beta.kubernetes.io/os": "linux",
+                    "kubernetes.io/os": "linux",
                 },
             },
         },
@@ -311,7 +311,7 @@ const catalog = new k8s.apps.v1.Deployment("catalog", {
                     },
                 ],
                 nodeSelector: {
-                    "beta.kubernetes.io/os": "linux",
+                    "kubernetes.io/os": "linux",
                 },
             },
         },
@@ -386,7 +386,7 @@ const frontend = new k8s.apps.v1.Deployment("front-end", {
                     },
                 ],
                 nodeSelector: {
-                    "beta.kubernetes.io/os": "linux",
+                    "kubernetes.io/os": "linux",
                 },
             },
         },
@@ -475,7 +475,7 @@ const ordersDb = new k8s.apps.v1.Deployment("orders-db", {
                     },
                 ],
                 nodeSelector: {
-                    "beta.kubernetes.io/os": "linux",
+                    "kubernetes.io/os": "linux",
                 },
             },
         },
@@ -569,7 +569,7 @@ const orders = new k8s.apps.v1.Deployment("orders", {
                     },
                 ],
                 nodeSelector: {
-                    "beta.kubernetes.io/os": "linux",
+                    "kubernetes.io/os": "linux",
                 },
             },
         },
@@ -642,7 +642,7 @@ const payment = new k8s.apps.v1.Deployment("payment", {
                     },
                 ],
                 nodeSelector: {
-                    "beta.kubernetes.io/os": "linux",
+                    "kubernetes.io/os": "linux",
                 },
             },
         },
@@ -706,7 +706,7 @@ const queueMaster = new k8s.apps.v1.Deployment("queue-master", {
                     },
                 ],
                 nodeSelector: {
-                    "beta.kubernetes.io/os": "linux",
+                    "kubernetes.io/os": "linux",
                 },
             },
         },
@@ -776,7 +776,7 @@ const rabbitmq = new k8s.apps.v1.Deployment("rabbitmq", {
                     },
                 ],
                 nodeSelector: {
-                    "beta.kubernetes.io/os": "linux",
+                    "kubernetes.io/os": "linux",
                 },
             },
         },
@@ -874,7 +874,7 @@ const shipping = new k8s.apps.v1.Deployment("shipping", {
                     },
                 ],
                 nodeSelector: {
-                    "beta.kubernetes.io/os": "linux",
+                    "kubernetes.io/os": "linux",
                 },
             },
         },
@@ -960,7 +960,7 @@ const userDb = new k8s.apps.v1.Deployment("user-db", {
                     },
                 ],
                 nodeSelector: {
-                    "beta.kubernetes.io/os": "linux",
+                    "kubernetes.io/os": "linux",
                 },
             },
         },
@@ -1035,7 +1035,7 @@ const user = new k8s.apps.v1.Deployment("user", {
                     },
                 ],
                 nodeSelector: {
-                    "beta.kubernetes.io/os": "linux",
+                    "kubernetes.io/os": "linux",
                 },
             },
         },
