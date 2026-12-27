@@ -125,6 +125,7 @@ workflow = logic.Workflow(
                     "body": {
                         "data": "@triggerBody()",
                         "id": "@utcNow()",
+                        "myPartitionKey": "@guid()",
                     },
                     "host": {
                         "connection": {
@@ -132,9 +133,9 @@ workflow = logic.Workflow(
                         },
                     },
                     "method": "post",
-                    "path": pulumi.Output.all(db.name, db_container.name).apply(
-                        lambda arg: f"/dbs/{arg[0]}/colls/{arg[1]}/docs"
-                    ),
+                    "path": pulumi.Output.all(
+                        cosmosdb_account.name, db.name, db_container.name
+                    ).apply(lambda arg: f"/v2/cosmosdb/{arg[0]}/dbs/{arg[1]}/colls/{arg[2]}/docs"),
                 },
             },
         },
