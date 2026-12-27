@@ -58,7 +58,7 @@ func main() {
 						Containers: corev1.ContainerArray{
 							corev1.ContainerArgs{
 								Name:  pulumi.String("nginx"),
-								Image: pulumi.String("nginx:1.16-alpine"),
+								Image: pulumi.String("nginx:1.30-alpine"),
 								VolumeMounts: &corev1.VolumeMountArray{
 									&corev1.VolumeMountArgs{
 										Name:      pulumi.String("nginx-configs"),

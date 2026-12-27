@@ -35,7 +35,7 @@ func main() {
 						Containers: corev1.ContainerArray{
 							corev1.ContainerArgs{
 								Name:  pulumi.String(appName),
-								Image: pulumi.String("nginx:1.15-alpine"),
+								Image: pulumi.String("nginx:1.30-alpine"),
 							},
 						},
 					},
