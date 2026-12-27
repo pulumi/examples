@@ -21,7 +21,7 @@ if (config.require("isMinikube") === "true") {
       deleteBeforeReplace: true,
     });
   }
-  checkMetalLB = new command.local.Command("MetalLB", {
+  checkMetalLB = new command.local.Command("checkMetalLB", {
     create: "minikube addons list --output json",
   }, { deleteBeforeReplace: true, dependsOn: metalLB ? [metalLB] : [] });
   pulumi.jsonParse(checkMetalLB.stdout).apply(json => {
