@@ -38,7 +38,7 @@ func (m mocks) NewResource(args pulumi.MockResourceArgs) (string, resource.Prope
 				Namespace: pulumi.String("default"),
 			},
 			Spec: &corev1.ServiceSpecArgs{
-				Type: pulumi.StringPtr(values["serviceType"].StringValue()),
+				Type: pulumi.StringPtr(values["service"].ObjectValue()["type"].StringValue()),
 			},
 		}, pulumi.Parent(chart))
 		if err != nil {

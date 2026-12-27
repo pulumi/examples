@@ -31,9 +31,11 @@ func NewNginxComponent(ctx *pulumi.Context, name string, args *NginxComponentArg
 
 	chart, err := helmv4.NewChart(ctx, name, &helmv4.ChartArgs{
 		Chart:   pulumi.String("oci://registry-1.docker.io/bitnamicharts/nginx"),
-		Version: pulumi.String("16.0.7"),
+		Version: pulumi.String("25.2.22"),
 		Values: pulumi.Map{
-			"serviceType": args.ServiceType,
+			"service": pulumi.Map{
+				"type": args.ServiceType,
+			},
 		},
 	}, pulumi.Parent(component))
 	if err != nil {
