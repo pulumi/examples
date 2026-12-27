@@ -64,13 +64,14 @@ Kubernetes cluster using Pulumi and `@pulumi/kubernetes`.
      +      ├─ kubernetes:core:PersistentVolumeClaim  dev-pvc                    created
      +      ├─ kubernetes:core:Service                dev-service                created
      +      ├─ kubernetes:core:Secret                 dev-secret                 created
+     +      ├─ kubernetes:core:ConfigMap              dev-init                   created
      +      └─ kubernetes:apps:Deployment             dev-deploy                 created
 
     Outputs:
         external_ip: "35.239.72.50"
 
     Resources:
-        + 6 created
+        + 7 created
 
     Duration: 1m57s
     ```
@@ -86,13 +87,19 @@ Kubernetes cluster using Pulumi and `@pulumi/kubernetes`.
     35.239.72.50
     ```
 
-    The Jenkins instance is reachable through port 80 of the external IP address. You can now visit
-    `http://35.239.72.50/login` in a web browser to begin the first-install flow for your new Jenkins
-    instance. Use the username and password that you saved in your Pulumi config to log in.
+    The Jenkins instance is reachable through port 443 of the external IP address, with HTTPS. You can now visit
+    `https://35.239.72.50/login` in a web browser to begin the first-install flow for your new Jenkins
+    instance. The browser shows a warning, because the certificate is self-signed. Use the username and password
+    that you saved in your Pulumi config to log in. Jenkins creates this user at its first start. The password
+    can have at most 72 bytes. To change it later, change it in Jenkins: a new value in the config has no effect.
+
+    Port 80 also works, with HTTP. But then the browser sends your password without encryption. If you log in
+    with HTTPS or open the HTTPS page first, Jenkins does not accept a login with HTTP. To correct this, delete
+    its cookies in the browser.
 
     > _Note_: If you are deploying to a cluster that does not support `type: "LoadBalancer"`, and deployed the example using
-    > `type: "ClusterIP"` instead, run `kubectl port-forward svc/jenkins 8080:80` to forward the cluster port to the local
-    > machine and access the service via `localhost:8080`.
+    > `type: "ClusterIP"` instead, run `kubectl port-forward svc/$(pulumi stack --show-name) 8080:80` to forward the
+    > cluster port to the local machine and access the service via `localhost:8080`.
 
 ## Cleaning up
 
