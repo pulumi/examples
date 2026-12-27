@@ -22,7 +22,7 @@ export const lambdaSetup: Config[] = [
     {
         language: "typescript",
         handler: "index.handler",
-        runtime: Runtime.NodeJS20dX,
+        runtime: Runtime.NodeJS24dX,
     },
     {
         language: "python",
