@@ -3,7 +3,6 @@
   "version": "0.0.1",
   "dependencies": {
     "@pulumi/aws": "7.23.0",
-    "@pulumi/awsguard": "latest",
     "@pulumi/policy": "1.21.0",
     "@pulumi/pulumi": "3.228.0"
   },
