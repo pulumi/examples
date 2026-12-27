@@ -14,10 +14,8 @@ different node counts. Please see https://docs.microsoft.com/en-us/azure/aks/ fo
 
 ## Deploying the example
 
-> **Note**: Due to an issue in the Azure AD Terraform Provider (https://github.com/hashicorp/terraform-provider-azuread/issues/4) the
-> creation of an Azure Service Principal, which is needed to create the Kubernetes cluster (see MyStack.cs), is delayed and may not
-> be available when the cluster is created. If you get a Service Principal not found error, as a work around, you should be able to run `pulumi up`
-> again, at which time the Service Principal should have been created.
+> **Note**: Due to a propagation delay in Entra ID, the Service Principal created for the clusters may not be available the moment
+> the clusters are provisioned. If you get a "Service Principal not found" error, run `pulumi up` again and it should complete successfully.
 
 1. Create a new stack, which is an isolated deployment target for this example:
 
