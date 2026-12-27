@@ -159,6 +159,18 @@ const originAccessControl = new aws.cloudfront.OriginAccessControl("originAccess
     signingProtocol: "sigv4",
 });
 
+// cachePolicy lets the CDN keep the files for up to ten minutes. It ignores cookies, headers and query strings.
+const cachePolicy = new aws.cloudfront.CachePolicy("cachePolicy", {
+    minTtl: 0,
+    defaultTtl: tenMinutes,
+    maxTtl: tenMinutes,
+    parametersInCacheKeyAndForwardedToOrigin: {
+        cookiesConfig: { cookieBehavior: "none" },
+        headersConfig: { headerBehavior: "none" },
+        queryStringsConfig: { queryStringBehavior: "none" },
+    },
+});
+
 // if config.includeWWW include an alias for the www subdomain
 const distributionAliases = config.includeWWW ? [config.targetDomain, `www.${config.targetDomain}`] : [config.targetDomain];
 
@@ -191,14 +203,7 @@ const distributionArgs: aws.cloudfront.DistributionArgs = {
         allowedMethods: ["GET", "HEAD", "OPTIONS"],
         cachedMethods: ["GET", "HEAD", "OPTIONS"],
 
-        forwardedValues: {
-            cookies: { forward: "none" },
-            queryString: false,
-        },
-
-        minTtl: 0,
-        defaultTtl: tenMinutes,
-        maxTtl: tenMinutes,
+        cachePolicyId: cachePolicy.id,
     },
 
     // "All" is the most broad distribution, and also the most expensive.

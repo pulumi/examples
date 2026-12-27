@@ -170,6 +170,19 @@ logs_bucket_ownership = pulumi_aws.s3.BucketOwnershipControls(
     rule={"object_ownership": "BucketOwnerPreferred"},
 )
 
+# Let CloudFront keep the files for up to ten minutes. The policy ignores cookies, headers and query strings.
+cache_policy = pulumi_aws.cloudfront.CachePolicy(
+    "cachePolicy",
+    min_ttl=0,
+    default_ttl=TEN_MINUTES,
+    max_ttl=TEN_MINUTES,
+    parameters_in_cache_key_and_forwarded_to_origin={
+        "cookies_config": {"cookie_behavior": "none"},
+        "headers_config": {"header_behavior": "none"},
+        "query_strings_config": {"query_string_behavior": "none"},
+    },
+)
+
 # Create the CloudFront distribution
 cdn = pulumi_aws.cloudfront.Distribution(
     "cdn",
@@ -193,15 +206,7 @@ cdn = pulumi_aws.cloudfront.Distribution(
         viewer_protocol_policy="redirect-to-https",
         allowed_methods=["GET", "HEAD", "OPTIONS"],
         cached_methods=["GET", "HEAD", "OPTIONS"],
-        forwarded_values=pulumi_aws.cloudfront.DistributionDefaultCacheBehaviorForwardedValuesArgs(
-            cookies=pulumi_aws.cloudfront.DistributionDefaultCacheBehaviorForwardedValuesCookiesArgs(
-                forward="none"
-            ),
-            query_string=False,
-        ),
-        min_ttl=0,
-        default_ttl=TEN_MINUTES,
-        max_ttl=TEN_MINUTES,
+        cache_policy_id=cache_policy.id,
     ),
     # PriceClass_100 is the lowest cost tier (US/EU only).
     price_class="PriceClass_100",
