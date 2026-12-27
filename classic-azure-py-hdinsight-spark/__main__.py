@@ -21,9 +21,10 @@ storage_container = storage.Container(
 spark_cluster = hdinsight.SparkCluster(
     "myspark",
     resource_group_name=resource_group.name,
-    cluster_version="3.6",
-    component_version=hdinsight.SparkClusterComponentVersionArgs(spark="2.3"),
+    cluster_version="5.1",
+    component_version=hdinsight.SparkClusterComponentVersionArgs(spark="3.3"),
     tier="Standard",
+    tls_min_version="1.2",
     storage_accounts=[
         hdinsight.SparkClusterStorageAccountArgs(
             is_default=True,
@@ -36,16 +37,16 @@ spark_cluster = hdinsight.SparkCluster(
     gateway=hdinsight.SparkClusterGatewayArgs(username=username, password=password),
     roles=hdinsight.SparkClusterRolesArgs(
         head_node=hdinsight.SparkClusterRolesHeadNodeArgs(
-            vm_size="Standard_D12_V2", username=username, password=password
+            vm_size="Standard_D4a_V4", username=username, password=password
         ),
         worker_node=hdinsight.SparkClusterRolesWorkerNodeArgs(
-            vm_size="Standard_D12_V2",
+            vm_size="Standard_E2a_V4",
             username=username,
             password=password,
             target_instance_count=3,
         ),
         zookeeper_node=hdinsight.SparkClusterRolesZookeeperNodeArgs(
-            vm_size="Standard_D12_V2",
+            vm_size="Standard_D2a_V4",
             username=username,
             password=password,
         ),
