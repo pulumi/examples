@@ -2,7 +2,7 @@
 
 import pulumi
 import pulumi_azure_native.authorization as authorization
-import pulumi_azure_native.documentdb as documentdb
+import pulumi_azure_native.cosmosdb as cosmosdb
 import pulumi_azure_native.logic as logic
 import pulumi_azure_native.resources as resources
 import pulumi_azure_native.storage as storage
@@ -22,47 +22,47 @@ storage_account = storage.StorageAccount(
 )
 
 # Cosmos DB Account
-cosmosdb_account = documentdb.DatabaseAccount(
+cosmosdb_account = cosmosdb.DatabaseAccount(
     "logicappdemo-cdb",
     resource_group_name=resource_group.name,
-    database_account_offer_type=documentdb.DatabaseAccountOfferType.STANDARD,
+    database_account_offer_type=cosmosdb.DatabaseAccountOfferType.STANDARD,
     locations=[
-        documentdb.LocationArgs(
+        cosmosdb.LocationArgs(
             location_name=resource_group.location,
             failover_priority=0,
         )
     ],
-    consistency_policy=documentdb.ConsistencyPolicyArgs(
-        default_consistency_level=documentdb.DefaultConsistencyLevel.SESSION,
+    consistency_policy=cosmosdb.ConsistencyPolicyArgs(
+        default_consistency_level=cosmosdb.DefaultConsistencyLevel.SESSION,
     ),
 )
 
 # Cosmos DB Database
-db = documentdb.SqlResourceSqlDatabase(
+db = cosmosdb.SqlResourceSqlDatabase(
     "sqldb",
     resource_group_name=resource_group.name,
     account_name=cosmosdb_account.name,
-    resource=documentdb.SqlDatabaseResourceArgs(
+    resource=cosmosdb.SqlDatabaseResourceArgs(
         id="sqldb",
     ),
 )
 
 # Cosmos DB SQL Container
-db_container = documentdb.SqlResourceSqlContainer(
+db_container = cosmosdb.SqlResourceSqlContainer(
     "container",
     resource_group_name=resource_group.name,
     account_name=cosmosdb_account.name,
     database_name=db.name,
-    resource=documentdb.SqlContainerResourceArgs(
+    resource=cosmosdb.SqlContainerResourceArgs(
         id="container",
-        partition_key=documentdb.ContainerPartitionKeyArgs(
+        partition_key=cosmosdb.ContainerPartitionKeyArgs(
             paths=["/myPartitionKey"],
             kind="Hash",
         ),
     ),
 )
 
-account_keys = documentdb.list_database_account_keys_output(
+account_keys = cosmosdb.list_database_account_keys_output(
     account_name=cosmosdb_account.name, resource_group_name=resource_group.name
 )
 
