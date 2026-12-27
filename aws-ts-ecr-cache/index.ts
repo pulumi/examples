@@ -21,7 +21,7 @@ if (dockerHubUsername) {
 
   const dockerHubSecretVersion = new aws.secretsmanager.SecretVersion("dockerHubSecretValue", {
     secretId: ecrPullThroughCacheDockerHubSecret.id,
-    secretString: JSON.stringify({
+    secretString: pulumi.jsonStringify({
       username: pulumiConfig.require("dockerHubUsername"),
       accessToken: pulumiConfig.requireSecret("dockerHubAccessToken"),
     }),
@@ -50,7 +50,7 @@ if (gitHubUsername) {
 
   const gitHubSecretVersion = new aws.secretsmanager.SecretVersion("gitHubSecretValue", {
     secretId: ecrPullThroughCacheGitHubSecret.id,
-    secretString: JSON.stringify({
+    secretString: pulumi.jsonStringify({
       username: pulumiConfig.require("gitHubUsername"),
       accessToken: pulumiConfig.requireSecret("gitHubAccessToken"),
     }),
@@ -73,7 +73,7 @@ if (gitLabUsername) {
 
   const gitLabSecretVersion = new aws.secretsmanager.SecretVersion("gitLabSecretValue", {
     secretId: ecrPullThroughCacheGitLabSecret.id,
-    secretString: JSON.stringify({
+    secretString: pulumi.jsonStringify({
       username: pulumiConfig.require("gitLabUsername"),
       accessToken: pulumiConfig.requireSecret("gitLabAccessToken"),
     }),
