@@ -57,7 +57,7 @@ This example demonstrates how to deploy a simple LangServe app to AWS using Pulu
         url: "http://<dns>.elb.amazonaws.com"
 
     Resources:
-        + 27 created
+        + 31 created
     ```
 
     You can now access the LangServe playground by adding `/openai/playground` to the URL you got from the output.

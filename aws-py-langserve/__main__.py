@@ -306,44 +306,50 @@ langserve_execution_role = aws.iam.Role(
             "Version": "2012-10-17",
         }
     ),
-    inline_policies=[
-        aws.iam.RoleInlinePolicyArgs(
-            name=f"{pulumi_project}-{pulumi_stack}-service-secrets-policy",
-            policy=pulumi.Output.all(langserve_ssm_parameter.arn, langserve_key.arn).apply(
-                lambda args: json.dumps(
+)
+
+langserve_execution_role_secrets_policy = aws.iam.RolePolicy(
+    "langserve-execution-role-secrets-policy",
+    name=f"{pulumi_project}-{pulumi_stack}-service-secrets-policy",
+    role=langserve_execution_role.name,
+    policy=pulumi.Output.all(langserve_ssm_parameter.arn, langserve_key.arn).apply(
+        lambda args: json.dumps(
+            {
+                "Version": "2012-10-17",
+                "Statement": [
                     {
-                        "Version": "2012-10-17",
-                        "Statement": [
-                            {
-                                "Action": ["ssm:GetParameters"],
-                                "Condition": {
-                                    "StringEquals": {
-                                        "ssm:ResourceTag/pulumi-application": pulumi_project,
-                                        "ssm:ResourceTag/pulumi-environment": pulumi_stack,
-                                    },
-                                },
-                                "Effect": "Allow",
-                                "Resource": [args[0]],
+                        "Action": ["ssm:GetParameters"],
+                        "Condition": {
+                            "StringEquals": {
+                                "ssm:ResourceTag/pulumi-application": pulumi_project,
+                                "ssm:ResourceTag/pulumi-environment": pulumi_stack,
                             },
-                            {
-                                "Action": ["kms:Decrypt"],
-                                "Condition": {
-                                    "StringEquals": {
-                                        "aws:ResourceTag/pulumi-application": pulumi_project,
-                                        "aws:ResourceTag/pulumi-environment": pulumi_stack,
-                                    },
-                                },
-                                "Effect": "Allow",
-                                "Resource": [args[1]],
-                                "Sid": "DecryptTaggedKMSKey",
+                        },
+                        "Effect": "Allow",
+                        "Resource": [args[0]],
+                    },
+                    {
+                        "Action": ["kms:Decrypt"],
+                        "Condition": {
+                            "StringEquals": {
+                                "aws:ResourceTag/pulumi-application": pulumi_project,
+                                "aws:ResourceTag/pulumi-environment": pulumi_stack,
                             },
-                        ],
-                    }
-                )
-            ),
+                        },
+                        "Effect": "Allow",
+                        "Resource": [args[1]],
+                        "Sid": "DecryptTaggedKMSKey",
+                    },
+                ],
+            }
         )
-    ],
-    managed_policy_arns=["arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"],
+    ),
+)
+
+langserve_execution_role_policy_attachment = aws.iam.RolePolicyAttachment(
+    "langserve-execution-role-policy-attachment",
+    role=langserve_execution_role.name,
+    policy_arn="arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy",
 )
 
 langserve_task_role = aws.iam.Role(
@@ -362,53 +368,57 @@ langserve_task_role = aws.iam.Role(
             "Version": "2012-10-17",
         }
     ),
-    inline_policies=[
-        aws.iam.RoleInlinePolicyArgs(
-            name="ExecuteCommand",
-            policy=json.dumps(
+)
+
+langserve_task_role_execute_command_policy = aws.iam.RolePolicy(
+    "langserve-task-role-execute-command-policy",
+    name="ExecuteCommand",
+    role=langserve_task_role.name,
+    policy=json.dumps(
+        {
+            "Version": "2012-10-17",
+            "Statement": [
                 {
-                    "Version": "2012-10-17",
-                    "Statement": [
-                        {
-                            "Action": [
-                                "ssmmessages:CreateControlChannel",
-                                "ssmmessages:OpenControlChannel",
-                                "ssmmessages:CreateDataChannel",
-                                "ssmmessages:OpenDataChannel",
-                            ],
-                            "Effect": "Allow",
-                            "Resource": "*",
-                        },
-                        {
-                            "Action": [
-                                "logs:CreateLogStream",
-                                "logs:DescribeLogGroups",
-                                "logs:DescribeLogStreams",
-                                "logs:PutLogEvents",
-                            ],
-                            "Effect": "Allow",
-                            "Resource": "*",
-                        },
+                    "Action": [
+                        "ssmmessages:CreateControlChannel",
+                        "ssmmessages:OpenControlChannel",
+                        "ssmmessages:CreateDataChannel",
+                        "ssmmessages:OpenDataChannel",
                     ],
-                }
-            ),
-        ),
-        aws.iam.RoleInlinePolicyArgs(
-            name="DenyIAM",
-            policy=json.dumps(
+                    "Effect": "Allow",
+                    "Resource": "*",
+                },
                 {
-                    "Version": "2012-10-17",
-                    "Statement": [
-                        {
-                            "Action": "iam:*",
-                            "Effect": "Deny",
-                            "Resource": "*",
-                        }
+                    "Action": [
+                        "logs:CreateLogStream",
+                        "logs:DescribeLogGroups",
+                        "logs:DescribeLogStreams",
+                        "logs:PutLogEvents",
                     ],
+                    "Effect": "Allow",
+                    "Resource": "*",
+                },
+            ],
+        }
+    ),
+)
+
+langserve_task_role_deny_iam_policy = aws.iam.RolePolicy(
+    "langserve-task-role-deny-iam-policy",
+    name="DenyIAM",
+    role=langserve_task_role.name,
+    policy=json.dumps(
+        {
+            "Version": "2012-10-17",
+            "Statement": [
+                {
+                    "Action": "iam:*",
+                    "Effect": "Deny",
+                    "Resource": "*",
                 }
-            ),
-        ),
-    ],
+            ],
+        }
+    ),
 )
 langserve_task_definition = aws.ecs.TaskDefinition(
     "langserve-task-definition",
@@ -512,5 +522,14 @@ langserve_service = aws.ecs.Service(
     tags={
         "Name": f"{pulumi_project}-{pulumi_stack}",
     },
+    opts=pulumi.ResourceOptions(
+        # The task needs these permissions as soon as it starts.
+        depends_on=[
+            langserve_execution_role_secrets_policy,
+            langserve_execution_role_policy_attachment,
+            langserve_task_role_execute_command_policy,
+            langserve_task_role_deny_iam_policy,
+        ]
+    ),
 )
 pulumi.export("url", langserve_load_balancer.dns_name.apply(lambda dns_name: f"http://{dns_name}"))

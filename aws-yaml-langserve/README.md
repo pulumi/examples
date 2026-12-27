@@ -50,7 +50,7 @@ This example needs version 7 or later of the AWS provider. If you have an older 
         url: "http://<dns>.elb.amazonaws.com"
 
     Resources:
-        + 27 created
+        + 31 created
     ```
 
 1. You can now access the LangServe playground by adding `/openai/playground` to the URL you got from the output.
