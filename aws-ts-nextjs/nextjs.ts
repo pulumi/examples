@@ -182,7 +182,11 @@ export class NextJsSite extends pulumi.ComponentResource {
 
         const serverFunctionRole = new aws.iam.Role(`${name}-server-function-role`, {
             assumeRolePolicy: aws.iam.assumeRolePolicyForPrincipal({ Service: "lambda.amazonaws.com" }),
-            managedPolicyArns: [aws.iam.ManagedPolicy.AWSLambdaBasicExecutionRole],
+        }, { parent: this });
+
+        const serverFunctionLogging = new aws.iam.RolePolicyAttachment(`${name}-server-function-logging`, {
+            role: serverFunctionRole,
+            policyArn: aws.iam.ManagedPolicy.AWSLambdaBasicExecutionRole,
         }, { parent: this });
 
         const serverFunctionPolicy = new aws.iam.RolePolicy(`${name}-server-function-policy`, {
@@ -240,11 +244,15 @@ export class NextJsSite extends pulumi.ComponentResource {
                     ...this.environment,
                 },
             },
-        }, { parent: this, dependsOn: [serverFunctionPolicy] });
+        }, { parent: this, dependsOn: [serverFunctionLogging, serverFunctionPolicy] });
 
         const imageFunctionRole = new aws.iam.Role(`${name}-image-function-role`, {
             assumeRolePolicy: aws.iam.assumeRolePolicyForPrincipal({ Service: "lambda.amazonaws.com" }),
-            managedPolicyArns: [aws.iam.ManagedPolicy.AWSLambdaBasicExecutionRole],
+        }, { parent: this });
+
+        const imageFunctionLogging = new aws.iam.RolePolicyAttachment(`${name}-image-function-logging`, {
+            role: imageFunctionRole,
+            policyArn: aws.iam.ManagedPolicy.AWSLambdaBasicExecutionRole,
         }, { parent: this });
 
         const imageFunctionPolicy = new aws.iam.RolePolicy(`${name}-image-function-policy`, {
@@ -277,7 +285,7 @@ export class NextJsSite extends pulumi.ComponentResource {
                     "BUCKET_KEY_PREFIX": "_assets",
                 },
             },
-        }, { parent: this, dependsOn: [imageFunctionPolicy] });
+        }, { parent: this, dependsOn: [imageFunctionLogging, imageFunctionPolicy] });
 
         const serverFunctionUrl = new aws.lambda.FunctionUrl(`${name}-server-url`, {
             functionName: serverFunction.arn,
