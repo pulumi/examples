@@ -86,6 +86,13 @@ The application consists of several parts:
     Hello 311378b3-16b7-4889-a8d7-2eb77478beba@50f73f6a-e8e3-46b6-969c-bf026712a650! Here is your...
     ```
 
+    Pulumi can give the app access to the Key Vault only after it creates the app. If the endpoint does not return this text, make App Service [read the URL of the application binaries from the Key Vault again](https://learn.microsoft.com/en-us/azure/app-service/app-service-key-vault-references#rotation):
+
+    ```bash
+    az rest --method post --url "$(pulumi stack output app_id)/config/configreferences/appsettings/refresh?api-version=2022-03-01"
+    az webapp restart --ids "$(pulumi stack output app_id)"
+    ```
+
 ## Cleaning up
 
 Once you are done, destroy the stack and remove it:

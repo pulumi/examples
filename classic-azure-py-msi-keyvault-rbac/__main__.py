@@ -1,5 +1,5 @@
 from pulumi_azure import core, storage, mssql, appservice, keyvault, authorization
-from pulumi import export, Output, asset
+from pulumi import export, Output, ResourceOptions, asset
 import pulumi_random as random
 
 
@@ -8,10 +8,9 @@ def createFirewallRules(arg):
     for ip in ips:
         rule = mssql.FirewallRule(
             "FR%s" % ip,
-            resource_group_name=resource_group.name,
+            server_id=sql_server.id,
             start_ip_address=ip,
             end_ip_address=ip,
-            server_name=sql_server.name,
         )
 
 
@@ -28,25 +27,14 @@ container = storage.Container(
     "files", storage_account_name=storage_account.name, container_access_type="private"
 )
 
-administrator_login_password = random.RandomPassword(
-    "password",
-    length=16,
-    special=True,
-).result
-
-sql_server = mssql.Server(
-    "sqlserver",
-    resource_group_name=resource_group.name,
-    administrator_login_password=administrator_login_password,
-    administrator_login="manualadmin",
-    version="12.0",
-)
-
-
-database = mssql.Database("sqldb", server_id=sql_server.id, sku_name="S0")
+# The App Service is the admin of the SQL Server, so it is created first. Its connection string
+# contains the names of the server and the database, so we choose them here. The name of a SQL Server
+# has to be globally unique.
+sql_server_name = random.RandomId("sqlserver-name", prefix="sqlserver", byte_length=4).hex
+database_name = "sqldb"
 
 connection_string = (
-    Output.all(sql_server.name, database.name).apply(
+    Output.all(sql_server_name, database_name).apply(
         lambda args: f"Server=tcp:{args[0]}.database.windows.net;Database={args[1]};"
     )
     or "1111"
@@ -72,7 +60,7 @@ blob = storage.Blob(
     storage_account_name=storage_account.name,
     storage_container_name=container.name,
     type="Block",
-    source=asset.FileArchive("./webapp/bin/Debug/net8.0/publish"),
+    source=asset.FileArchive("./webapp/bin/Release/net8.0/publish"),
 )
 
 client_config = core.get_client_config()
@@ -84,13 +72,16 @@ vault = keyvault.KeyVault(
     resource_group_name=resource_group.name,
     sku_name="standard",
     tenant_id=tenant_id,
-    access_policies=[
-        keyvault.KeyVaultAccessPolicyArgs(
-            tenant_id=tenant_id,
-            object_id=current_principal,
-            secret_permissions=["Delete", "Get", "List", "Set"],
-        )
-    ],
+)
+
+# The current principal has to be granted permissions to Key Vault so that it can actually add and
+# then remove secrets to/from the Key Vault.
+current_policy = keyvault.AccessPolicy(
+    "current-policy",
+    key_vault_id=vault.id,
+    tenant_id=tenant_id,
+    object_id=current_principal,
+    secret_permissions=["Delete", "Get", "List", "Purge", "Set"],
 )
 
 blob_sas = storage.get_account_blob_container_sas_output(
@@ -107,13 +98,18 @@ signed_blob_url = Output.concat(
     "https://",
     storage_account.name,
     ".blob.core.windows.net/",
-    storage_account.name,
+    container.name,
     "/",
     blob.name,
     blob_sas.sas,
 )
 
-secret = keyvault.Secret("deployment-zip", key_vault_id=vault.id, value=signed_blob_url)
+secret = keyvault.Secret(
+    "deployment-zip",
+    key_vault_id=vault.id,
+    value=signed_blob_url,
+    opts=ResourceOptions(depends_on=[current_policy]),
+)
 
 secret_uri = Output.all(vault.vault_uri, secret.name, secret.version).apply(
     lambda args: f"{args[0]}secrets/{args[1]}/{args[2]}"
@@ -123,10 +119,16 @@ app = appservice.LinuxWebApp(
     "app",
     resource_group_name=resource_group.name,
     service_plan_id=app_service_plan.id,
-    identity=appservice.AppServiceIdentityArgs(
+    identity=appservice.LinuxWebAppIdentityArgs(
         type="SystemAssigned",
     ),
-    site_config={},
+    site_config=appservice.LinuxWebAppSiteConfigArgs(
+        # Start the application with the first request: by then it has access to the Key Vault
+        always_on=False,
+        application_stack=appservice.LinuxWebAppSiteConfigApplicationStackArgs(
+            dotnet_version="8.0",
+        ),
+    ),
     app_settings={
         "WEBSITE_RUN_FROM_ZIP": secret_uri.apply(
             lambda args: "@Microsoft.KeyVault(SecretUri=" + args + ")"
@@ -134,7 +136,7 @@ app = appservice.LinuxWebApp(
         "StorageBlobUrl": text_blob.url,
     },
     connection_strings=[
-        appservice.AppServiceConnectionStringArgs(
+        appservice.LinuxWebAppConnectionStringArgs(
             name="db",
             value=connection_string,
             type="SQLAzure",
@@ -155,6 +157,36 @@ policy = keyvault.AccessPolicy(
     secret_permissions=["Get"],
 )
 
+administrator_login_password = random.RandomPassword(
+    "password",
+    length=16,
+    special=True,
+).result
+
+sql_server = mssql.Server(
+    "sqlserver",
+    name=sql_server_name,
+    resource_group_name=resource_group.name,
+    administrator_login_password=administrator_login_password,
+    administrator_login="manualadmin",
+    version="12.0",
+    # Make the App Service the admin of the SQL Server (double check if you want a more fine-grained
+    # security model in your real app)
+    azuread_administrator=mssql.ServerAzureadAdministratorArgs(
+        login_username="adadmin",
+        object_id=principal_id,
+        tenant_id=tenant_id,
+    ),
+)
+
+
+database = mssql.Database(
+    "sqldb",
+    name=database_name,
+    server_id=sql_server.id,
+    sku_name="Basic",
+)
+
 blob_permission = authorization.Assignment(
     "readblob",
     principal_id=principal_id,
@@ -167,3 +199,4 @@ blob_permission = authorization.Assignment(
 ips = app.outbound_ip_addresses.apply(createFirewallRules)
 
 export("endpoint", app.default_hostname.apply(lambda endpoint: "https://" + endpoint))
+export("app_id", app.id)
