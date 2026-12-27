@@ -49,7 +49,7 @@ const virtualNetwork = new network.VirtualNetwork("virtualNetwork", {
     },
     resourceGroupName: resourceGroup.name,
     virtualNetworkName: "vnet",
-}, {ignoreChanges: ["subnets"]}); // https://github.com/pulumi/pulumi-azure-nextgen/issues/103
+});
 
 // Setup private DNS zone
 const privateDnsZone = new privatedns.PrivateZone("privateDnsZone", {
