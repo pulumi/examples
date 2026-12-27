@@ -88,6 +88,15 @@ const repo = new awsx.ecr.Repository("repository");
 // The nodes of the cluster are x86 machines, so the images are for this platform, even if an ARM machine builds them
 const platform = "linux/amd64";
 
+// The password goes into a Kubernetes Secret. Thus, the Deployments do not show it
+const passwords = new k8s.core.v1.Secret("passwords", {
+    stringData: {
+        "user-password": sqlUserPassword,
+    },
+}, {
+    provider: eksCluster.provider,
+});
+
 // Creating a Kubernetes deployment for the MongoDB database. A single pod will receive queries, and will
 // modify the data accordingly
 const dbImage = new awsx.ecr.Image("database-side-service", { repositoryUrl: repo.repository.repositoryUrl, context: "./databaseside", platform });
@@ -108,7 +117,7 @@ const databaseDeployment = new k8s.apps.v1.Deployment(databaseAppName, {
                     env: [
                         { name: "DATABASE_NAME", value: databaseName },
                         { name: "USER_NAME", value: sqlUserName },
-                        { name: "USER_PASSWORD", value: sqlUserPassword },
+                        { name: "USER_PASSWORD", valueFrom: { secretKeyRef: { name: passwords.metadata.name, key: "user-password" } } },
 
                     ],
                     volumeMounts: [{  // The EBS volume is mounted to the pod, allowing the database to permanently store data
@@ -190,7 +199,7 @@ const serverDeployment = new k8s.apps.v1.Deployment("server-side-service", {
                     ports: [{ name: "http", containerPort: 5000 }],
                     env: [
                         { name: "USER_NAME", value: sqlUserName },
-                        { name: "USER_PASSWORD", value: sqlUserPassword },
+                        { name: "USER_PASSWORD", valueFrom: { secretKeyRef: { name: passwords.metadata.name, key: "user-password" } } },
                         { name: "MONGODB_ADDRESS", value: mongodbAddress },
                         { name: "MONGODB_PORT", value: String(27017) },
                         { name: "DATABASE_NAME", value: databaseName },
