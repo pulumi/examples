@@ -3,8 +3,8 @@
 import * as aws from "@pulumi/aws";
 import * as pulumi from "@pulumi/pulumi";
 
-// The location of the built dotnet3.1 application to deploy
-const dotNetApplicationPublishFolder = "./app/bin/Debug/net8.0/publish";
+// The location of the built .NET 10 application to deploy
+const dotNetApplicationPublishFolder = "./app/bin/Release/net10.0/publish";
 const dotNetApplicationEntryPoint = "app::app.Functions::GetAsync";
 // The stage name to use for the API Gateway URL
 const stageName = "api";
@@ -54,7 +54,7 @@ const provisionedConcurrentExecutions = config.getNumber("provisionedConcurrency
 
 // Create a Lambda function, using code from the `./app` folder.
 const lambda = new aws.lambda.Function("mylambda", {
-    runtime: "dotnet8",
+    runtime: "dotnet10",
     code: new pulumi.asset.AssetArchive({
         ".": new pulumi.asset.FileArchive(dotNetApplicationPublishFolder),
     }),

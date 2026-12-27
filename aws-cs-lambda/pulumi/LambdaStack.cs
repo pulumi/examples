@@ -10,8 +10,8 @@ class LambdaStack : Stack
     {
         var lambda = new Function("basicLambda", new FunctionArgs
         {
-            Runtime = "dotnet8",
-            Code = new FileArchive("../DotnetLambda/src/DotnetLambda/bin/Release/net8.0/publish"),
+            Runtime = "dotnet10",
+            Code = new FileArchive("../DotnetLambda/src/DotnetLambda/bin/Release/net10.0/publish"),
             Handler = "DotnetLambda::DotnetLambda.Function::FunctionHandler",
             Role = CreateLambdaRole().Arn
         });
