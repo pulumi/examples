@@ -1,14 +1,14 @@
 {
-  "Configuration": {
+  "config": {
     "InstanceType": {
-      "type": "String",
+      "type": "string",
       "default": "t3.micro"
     }
   },
-  "Resources": {
+  "resources": {
     "WebSecGrp": {
-      "Type": "aws:ec2:SecurityGroup",
-      "Properties": {
+      "type": "aws:ec2:SecurityGroup",
+      "properties": {
         "ingress": [
           {
             "protocol": "tcp",
@@ -17,35 +17,32 @@
             "cidrBlocks": ["0.0.0.0/0"]
           }
         ]
-      },
-      "Options": {
-        "Version": "4.37.1"
       }
     },
     "WebServer": {
-      "Type": "aws:ec2:Instance",
-      "Properties": {
+      "type": "aws:ec2:Instance",
+      "properties": {
         "instanceType": "${InstanceType}",
         "ami": {
           "fn::invoke": {
-            "Function": "aws:getAmi",
-            "Arguments": {
+            "function": "aws:ec2:getAmi",
+            "arguments": {
               "filters": [
-                { "name": "name", "values": ["amzn-ami-hvm-*-x86_64-ebs"] }
+                { "name": "name", "values": ["al2023-ami-2023.*-x86_64"] }
               ],
               "owners": ["137112412989"],
               "mostRecent": true
             },
-            "Return": "id"
+            "return": "id"
           }
         },
         "userData": {
-          "Fn::Join": [
+          "fn::join": [
             "\n",
             [
               "#!/bin/bash",
               "echo 'Hello, World from ${WebSecGrp.arn}!' > index.html",
-              "nohup python -m SimpleHTTPServer 80 >/dev/null 2>&1 &"
+              "nohup python3 -m http.server 80 >/dev/null 2>&1 &"
             ]
           ]
         },
@@ -53,7 +50,7 @@
       }
     }
   },
-  "Outputs": {
+  "outputs": {
     "InstanceId": "${WebServer.id}",
     "PublicIp": "${WebServer.publicIp}",
     "PublicHostName": "${WebServer.publicDns}"
