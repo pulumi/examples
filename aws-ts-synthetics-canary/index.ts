@@ -66,6 +66,8 @@ const canary = new aws.synthetics.Canary(`${baseName}-simple`, {
   s3Key: canaryScriptObject.key,
   s3Version: canaryScriptObject.versionId,
   startCanary: true,
+  // Delete the canary's Lambda function and layers together with the canary.
+  deleteLambda: true,
 });
 
 export const simpleCanaryName = canary.name;
