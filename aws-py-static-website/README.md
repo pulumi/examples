@@ -74,6 +74,7 @@ Note: some values in this example will be different from run to run. These value
     +   ├─ aws:acm:Certificate                certificate                    create
     +   ├─ aws:route53:Record                 ***-validation                 create
     +   ├─ aws:acm:CertificateValidation      certificateValidation          create
+    +   ├─ aws:cloudfront:CachePolicy         cachePolicy                    create
     +   ├─ aws:cloudfront:Distribution        cdn                            create
     +   └─ aws:route53:Record                 ***                            create
     ```
