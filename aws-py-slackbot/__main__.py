@@ -59,7 +59,7 @@ lambda_role_policy = aws.iam.RolePolicy(
 lambda_func = aws.lambda_.Function(
     "mention-processing-lambda",
     role=iam.lambda_role.arn,
-    runtime="python3.7",
+    runtime="python3.13",
     handler="mention_processing_lambda.webhook_handler",
     code=pulumi.AssetArchive({".": pulumi.FileArchive(".")}),
     environment={
