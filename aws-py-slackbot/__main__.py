@@ -9,8 +9,8 @@ import pulumi
 import pulumi_aws as aws
 
 config = pulumi.Config("mentionbot")
-slack_token = config.get("slackToken")
-signing_secret = config.get("signingSecret")
+slack_token = config.get_secret("slackToken")
+signing_secret = config.get_secret("signingSecret")
 
 #  Make a simple table that keeps track of which users have requested to be notified when their name
 #  is mentioned, and which channel they'll be notified in.

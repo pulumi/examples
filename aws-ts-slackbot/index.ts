@@ -8,8 +8,15 @@ import * as pulumi from "@pulumi/pulumi";
 // the channel you contacted the bot from.
 
 const config = new pulumi.Config("mentionbot");
-const slackToken = config.get("slackToken");
-const signingSecret = config.get("signingSecret");
+
+// The functions read the secrets from their environment. Thus, the secrets are not in the code of the functions, and
+// Pulumi encrypts them in the state.
+const environment = {
+    variables: {
+        SLACK_TOKEN: config.getSecret("slackToken")!,
+        SLACK_SIGNING_SECRET: config.getSecret("signingSecret")!,
+    },
+};
 
 // Make a simple table that keeps track of which users have requested to be notified when their name
 // is mentioned, and which channel they'll be notified in.
@@ -60,12 +67,14 @@ interface Event {
 
 const handler = new aws.lambda.CallbackFunction("handler", {
     runtime: aws.lambda.Runtime.NodeJS24dX,
+    environment,
     callback: async (ev) => {
         try {
-            if (!slackToken) {
+            if (!process.env.SLACK_TOKEN) {
                 throw new Error("mentionbot:slackToken was not provided");
             }
 
+            const signingSecret = process.env.SLACK_SIGNING_SECRET;
             if (!signingSecret) {
                 throw new Error("mentionbot:signingSecret was not provided");
             }
@@ -184,6 +193,7 @@ async function onEventCallback(request: EventCallbackRequest) {
 // Hook up a lambda that will then process the topic when possible.
 messageTopic.onEvent("processTopicMessage", new aws.lambda.CallbackFunction<aws.sns.TopicEvent, void>("processTopicMessage", {
     runtime: aws.lambda.Runtime.NodeJS24dX,
+    environment,
     callback: async ev => {
         for (const record of ev.Records) {
             try {
@@ -254,14 +264,14 @@ async function onMessageEventCallback(request: EventCallbackRequest) {
 async function sendChannelMessage(channel: string, text: string) {
     const superagent = require("superagent");
     await superagent.post("https://slack.com/api/chat.postMessage")
-        .set("Authorization", `Bearer ${slackToken}`)
+        .set("Authorization", `Bearer ${process.env.SLACK_TOKEN}`)
         .send({ channel, text });
 }
 
 async function getPermalink(channel: string, timestamp: string) {
     const superagent = require("superagent");
     const result = await superagent.get("https://slack.com/api/chat.getPermalink")
-        .set("Authorization", `Bearer ${slackToken}`)
+        .set("Authorization", `Bearer ${process.env.SLACK_TOKEN}`)
         .query({ channel, message_ts: timestamp });
     return JSON.parse(result.text).permalink;
 }

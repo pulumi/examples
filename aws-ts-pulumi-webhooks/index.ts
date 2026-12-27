@@ -11,12 +11,19 @@ import { formatSlackMessage } from "./util";
 const config = new pulumi.Config();
 
 const stackConfig = {
-    // Webhook secret used to authenticate messages. Must match the value on the
-    // webhook's settings.
-    sharedSecret: config.get("sharedSecret"),
-
-    slackWebhook: config.requireSecret("slackWebhook"),
     slackChannel: config.require("slackChannel"),
+};
+
+// The function reads the secrets from its environment. Thus, the secrets are not in the code of the function, and
+// Pulumi encrypts them in the state.
+const environment = {
+    variables: {
+        // Webhook secret used to authenticate messages. Must match the value on the
+        // webhook's settings.
+        SHARED_SECRET: config.getSecret("sharedSecret")!,
+
+        SLACK_WEBHOOK: config.requireSecret("slackWebhook"),
+    },
 };
 
 // Just logs information from an incoming webhook request.
@@ -29,7 +36,8 @@ function logRequest(req: APIGatewayProxyEvent) {
 // Webhooks can optionally be configured with a shared secret, so that webhook handlers like this app can authenticate
 // message integrity. Rejects any incoming requests that don't have a valid "pulumi-webhook-signature" header.
 function authenticateRequest(req: APIGatewayProxyEvent): APIGatewayProxyResult | undefined {
-    if (!stackConfig.sharedSecret) {
+    const sharedSecret = process.env.SHARED_SECRET;
+    if (!sharedSecret) {
         return undefined;
     }
 
@@ -42,7 +50,7 @@ function authenticateRequest(req: APIGatewayProxyEvent): APIGatewayProxyResult |
     }
 
     const payload = Buffer.from(req.body!.toString(), req.isBase64Encoded ? "base64" : "utf8");
-    const hmacAlg = createHmac("sha256", stackConfig.sharedSecret);
+    const hmacAlg = createHmac("sha256", sharedSecret);
     const hmac = hmacAlg.update(payload).digest("hex");
 
     const result = timingSafeEqual(Buffer.from(webhookSig), Buffer.from(hmac));
@@ -53,9 +61,6 @@ function authenticateRequest(req: APIGatewayProxyEvent): APIGatewayProxyResult |
 
     return undefined;
 }
-
-// unsecret the webhook so we can add it to the handler
-(<any>stackConfig.slackWebhook).isSecret = false;
 
 const webhookHandler = new apigateway.RestAPI("pulumi-webhook-handler", {
     binaryMediaTypes: ["application/json"],
@@ -74,6 +79,7 @@ const webhookHandler = new apigateway.RestAPI("pulumi-webhook-handler", {
         method: "POST",
         eventHandler: new aws.lambda.CallbackFunction("pulumi-webhook-handler-post", {
             runtime: aws.lambda.Runtime.NodeJS24dX,
+            environment,
             callback: async (req: APIGatewayProxyEvent) => {
                 logRequest(req);
                 const authenticateResult = authenticateRequest(req);
@@ -87,7 +93,7 @@ const webhookHandler = new apigateway.RestAPI("pulumi-webhook-handler", {
                 const parsedPayload = JSON.parse(payload);
                 const prettyPrintedPayload = JSON.stringify(parsedPayload, null, 2);
 
-                const webhook = new IncomingWebhook(stackConfig.slackWebhook.get());
+                const webhook = new IncomingWebhook(process.env.SLACK_WEBHOOK!);
 
                 const fallbackText = `Pulumi Cloud Webhook (\`${webhookKind}\`)\n` + "```\n" + prettyPrintedPayload + "```\n";
                 const messageArgs: IncomingWebhookSendArguments = {
@@ -98,7 +104,12 @@ const webhookHandler = new apigateway.RestAPI("pulumi-webhook-handler", {
                 // Format the Slack message based on the kind of webhook received.
                 const formattedMessageArgs = formatSlackMessage(webhookKind, parsedPayload, messageArgs);
 
-                await webhook.send(formattedMessageArgs);
+                try {
+                    await webhook.send(formattedMessageArgs);
+                } catch (error) {
+                    // The error object contains the address of the webhook, which is a secret. Keep only its message.
+                    throw new Error((error as Error).message);
+                }
                 return { statusCode: 200, body: `posted to Slack channel ${stackConfig.slackChannel}\n` };
             },
         }),
