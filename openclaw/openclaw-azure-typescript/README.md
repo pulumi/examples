@@ -168,6 +168,13 @@ pulumi stack output tailscaleUrlWithToken --show-secrets
 
 Open this URL in your browser (you must be connected to the same Tailscale network).
 
+OpenClaw asks you to approve each new browser one time. Connect to the VM with SSH, and run these commands:
+
+```bash
+openclaw devices list
+openclaw devices approve <request-id>
+```
+
 ### SSH access
 
 1. Save the private key:
