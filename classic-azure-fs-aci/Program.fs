@@ -27,7 +27,7 @@ let infra () =
         Image("node-app",
             ImageArgs
                (ImageName = imageName,
-                Build = input (DockerBuildArgs(Dockerfile = "./app")),
+                Build = input (DockerBuildArgs(Context = "./app")),
                 Registry = input(
                     RegistryArgs
                        (Server = io registry.LoginServer,
