@@ -13,7 +13,8 @@ on each cluster.
 3. (Optional) [Configure AWS credentials](https://www.pulumi.com/docs/intro/cloud-providers/aws/setup/)
 4. (Optional) [Configure Azure credentials](https://www.pulumi.com/docs/intro/cloud-providers/azure/setup/)
 5. (Optional) [Configure GCP credentials](https://www.pulumi.com/docs/intro/cloud-providers/gcp/setup/)
-6. (Optional) [Configure local access to a Kubernetes cluster](https://kubernetes.io/docs/setup/)
+6. (Optional) [Install the `gke-gcloud-auth-plugin`](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-access-for-kubectl#install_plugin)
+7. (Optional) [Configure local access to a Kubernetes cluster](https://kubernetes.io/docs/setup/)
 
 ## Deploying the example
 

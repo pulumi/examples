@@ -10,6 +10,7 @@ This example provisions a [Google Kubernetes Engine (GKE)](https://cloud.google.
 1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/)
 2. [Configure GCP credentials](https://www.pulumi.com/docs/intro/cloud-providers/gcp/setup/)
 3. [Install Python](https://www.pulumi.com/docs/intro/languages/python/)
+4. [Install the `gke-gcloud-auth-plugin`](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-access-for-kubectl#install_plugin)
 
 This example assumes that you have GCP's `gcloud` CLI on your path. This is installed as part of the [GCP SDK](https://cloud.google.com/sdk/).
 
