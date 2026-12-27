@@ -72,12 +72,9 @@ The deployed Cloud Function allows you to notify a friend via SMS about how long
 
 ### Google Maps for travel time
 
-The application uses the [Google Maps API](https://developers.google.com/maps/documentation/) to estimate travel time data. To set this up:
+The application uses the [Routes API](https://developers.google.com/maps/documentation/routes) of Google Maps to estimate travel time data. To set this up:
 
-1. Get a [Google Maps](https://cloud.google.com/maps-platform/) API key by clicking 'Get started'.
-
-    * Check the Routes and then click continue.
-    * Select the GCP project you are deploying your Cloud Function to.
+1. [Enable the Routes API and get an API key](https://developers.google.com/maps/documentation/routes/get-api-key) in the GCP project you are deploying your Cloud Function to.
 
 1. Update the stack's configuration, encrypting the API key value:
 

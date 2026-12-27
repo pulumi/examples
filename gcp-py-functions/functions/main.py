@@ -6,26 +6,33 @@ via SMS.
 """
 
 import os
-from datetime import datetime
-import googlemaps
+import requests
 import twilio.rest
 
 
 def get_travel_time(origin, destination, offset):
-    """Returns the estimated travel time using the Google Maps API.
+    """Returns the estimated travel time using the Google Maps Routes API.
 
     Returns: A string, such as '3 minutes'"""
     key = os.getenv("GOOGLE_MAPS_API_KEY", "")
     if key == "":
         return "[ENABLE GOOGLE MAPS TO DETERMINE TRAVEL TIME]"
 
-    gmaps = googlemaps.Client(key=key)
-    now = datetime.now()
-    directions_result = gmaps.directions(
-        origin=origin, destination=destination, mode="driving", departure_time=now
+    response = requests.post(
+        "https://routes.googleapis.com/directions/v2:computeRoutes",
+        headers={"X-Goog-Api-Key": key, "X-Goog-FieldMask": "routes.duration"},
+        json={
+            "origin": origin,
+            "destination": {"address": destination},
+            "travelMode": "DRIVE",
+            "routingPreference": "TRAFFIC_AWARE",
+        },
+        timeout=10,
     )
+    response.raise_for_status()
 
-    travel_time = directions_result[0]["legs"][0]["duration"]["value"]
+    # The API returns the duration in seconds as a string, such as "165s".
+    travel_time = float(response.json()["routes"][0]["duration"].rstrip("s"))
     travel_time /= 60  # seconds to minutes
     travel_time += offset
 
@@ -53,9 +60,9 @@ def get_demo(request):
     lat = request.args.get("lat")
     long = request.args.get("long")
     if lat and long:
-        origin = "%s, %s" % (lat, long)
+        origin = {"location": {"latLng": {"latitude": float(lat), "longitude": float(long)}}}
     else:
-        origin = "Pulumi HQ, Seattle, WA"
+        origin = {"address": "Pulumi HQ, Seattle, WA"}
 
     destination = os.getenv("DESTINATION", "Space Needle, Seattle, WA")
 
