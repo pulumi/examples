@@ -54,50 +54,34 @@ databases, and so on.
     ```
     Updating (dev):
 
-         Type                                                        Name                        Status
-     +   pulumi:pulumi:Stack                                         aws-ts-hello-fargate-dev    created
-     +   ├─ awsx:x:ecs:Cluster                                       cluster                     created
-     +   │  ├─ awsx:x:ec2:SecurityGroup                              cluster                     created
-     +   │  │  ├─ awsx:x:ec2:EgressSecurityGroupRule                 cluster-egress              created
-     +   │  │  │  └─ aws:ec2:SecurityGroupRule                       cluster-egress              created
-     +   │  │  ├─ awsx:x:ec2:IngressSecurityGroupRule                cluster-ssh                 created
-     +   │  │  │  └─ aws:ec2:SecurityGroupRule                       cluster-ssh                 created
-     +   │  │  ├─ awsx:x:ec2:IngressSecurityGroupRule                cluster-containers          created
-     +   │  │  │  └─ aws:ec2:SecurityGroupRule                       cluster-containers          created
-     +   │  │  └─ aws:ec2:SecurityGroup                              cluster                     created
-     +   │  └─ aws:ecs:Cluster                                       cluster                     created
-     +   ├─ awsx:x:elasticloadbalancingv2:ApplicationLoadBalancer    net-lb                      created
-     +   │  ├─ awsx:x:elasticloadbalancingv2:ApplicationTargetGroup  web                         created
-     +   │  │  └─ aws:elasticloadbalancingv2:TargetGroup             ca84d134                    created
-     +   │  ├─ awsx:x:elasticloadbalancingv2:ApplicationListener     web                         created
-     +   │  │  ├─ awsx:x:ec2:IngressSecurityGroupRule                web-external-0-ingress      created
-     +   │  │  │  └─ aws:ec2:SecurityGroupRule                       web-external-0-ingress      created
-     +   │  │  └─ aws:elasticloadbalancingv2:Listener                web                         created
-     +   │  └─ aws:elasticloadbalancingv2:LoadBalancer               218ffe37                    created
-     +   ├─ awsx:x:ec2:Vpc                                           default-vpc                 created
-     +   │  ├─ awsx:x:ec2:Subnet                                     default-vpc-public-0        created
-     +   │  ├─ awsx:x:ec2:Subnet                                     default-vpc-public-1        created
-     >   │  ├─ aws:ec2:Subnet                                        default-vpc-public-0        read
-     >   │  └─ aws:ec2:Subnet                                        default-vpc-public-1        read
-     +   ├─ awsx:x:ecs:FargateTaskDefinition                         app-svc                     created
-     +   │  ├─ aws:ecr:Repository                                    app-img                     created
-     +   │  ├─ aws:cloudwatch:LogGroup                               app-svc                     created
-     +   │  ├─ aws:iam:Role                                          app-svc-task                created
-     +   │  ├─ aws:iam:Role                                          app-svc-execution           created
-     +   │  ├─ aws:ecr:LifecyclePolicy                               app-img                     created
-     +   │  ├─ aws:iam:RolePolicyAttachment                          app-svc-task-32be53a2       created
-     +   │  ├─ aws:iam:RolePolicyAttachment                          app-svc-task-fd1a00e5       created
-     +   │  ├─ aws:iam:RolePolicyAttachment                          app-svc-execution-9a42f520  created
-     +   │  └─ aws:ecs:TaskDefinition                                app-svc                     created
-     +   ├─ awsx:x:ecs:FargateService                                app-svc                     created
-     +   │  └─ aws:ecs:Service                                       app-svc                     created
-     >   └─ aws:ec2:Vpc                                              default-vpc                 read
+         Type                                   Name                        Status
+     +   pulumi:pulumi:Stack                    aws-ts-hello-fargate-dev    created
+     +   ├─ awsx:ecr:Repository                 repo                        created
+     +   │  ├─ aws:ecr:Repository               repo                        created
+     +   │  └─ aws:ecr:LifecyclePolicy          repo                        created
+     +   ├─ awsx:lb:ApplicationLoadBalancer     net-lb                      created
+     +   │  ├─ aws:lb:TargetGroup               net-lb                      created
+     +   │  ├─ aws:ec2:SecurityGroup            net-lb                      created
+     +   │  ├─ aws:lb:LoadBalancer              net-lb                      created
+     +   │  └─ aws:lb:Listener                  net-lb-0                    created
+     +   ├─ aws:ecs:Cluster                     cluster                     created
+     +   ├─ awsx:ecr:Image                      app-img                     created
+     +   │  └─ docker-build:index:Image         12fda807-container          created
+     +   └─ awsx:ecs:FargateService             app-svc                     created
+     +      ├─ awsx:ecs:FargateTaskDefinition   app-svc                     created
+     +      │  ├─ aws:cloudwatch:LogGroup       app-svc                     created
+     +      │  ├─ aws:iam:Role                  app-svc-task                created
+     +      │  ├─ aws:iam:Role                  app-svc-execution           created
+     +      │  ├─ aws:iam:RolePolicyAttachment  app-svc-execution-9a42f520  created
+     +      │  └─ aws:ecs:TaskDefinition        app-svc                     created
+     +      ├─ aws:ec2:SecurityGroup            app-svc-sg                  created
+     +      └─ aws:ecs:Service                  app-svc                     created
 
     Outputs:
-        url: "218ffe37-e8023b7-1429118690.us-east-1.elb.amazonaws.com"
+        url: "net-lb-e8023b7-1429118690.us-east-1.elb.amazonaws.com"
 
     Resources:
-        + 34 created
+        + 21 created
 
     Duration: 3m30s
 
