@@ -120,7 +120,7 @@ lb = network.LoadBalancer(
         network.ProbeArgs(
             interval_in_seconds=5,
             name=lb_probe_name,
-            number_of_probes=1,
+            probe_threshold=1,
             port=80,
             protocol="HTTP",
             request_path="/",
