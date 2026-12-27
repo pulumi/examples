@@ -8,7 +8,7 @@ This example Pulumi application runs two containers locally, one Redis container
 ## Prerequisites
 
 1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/)
-2. [Install .NET](https://www.pulumi.com/docs/intro/languages/dotnet/)
+2. [Install .NET](https://www.pulumi.com/docs/intro/languages/dotnet/), version 10
 3. [Install Docker](https://docs.docker.com/get-docker/) and have it running
 
 ## Deploying the example
@@ -19,7 +19,7 @@ This example Pulumi application runs two containers locally, one Redis container
     pulumi stack init dev
     ```
 
-1.  Preview and deploy the app via `pulumi up`. The preview will take a few minutes, as it builds a Docker container.
+1.  Preview and deploy the app via `pulumi up`. The update will take a few minutes, as it builds a Docker container.
 
     ```bash
     pulumi up
@@ -32,7 +32,7 @@ This example Pulumi application runs two containers locally, one Redis container
 
         Type                         Name                               Status
     +   pulumi:pulumi:Stack          docker-cs-multi-container-app-dev  created
-    +   ├─ docker:image:Image        AppImage                           create
+    +   ├─ docker:index:Image        AppImage                           create
     +   ├─ docker:index:RemoteImage  RedisImage                         create
     +   ├─ docker:index:Network      network                            create
     +   ├─ docker:index:Container    RedisContainer                     create
