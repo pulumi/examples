@@ -3,7 +3,7 @@ runtime:
   name: python
   options:
     virtualenv: venv
-description: An example of a static website hosted on Azure Blob Storage + Azure CDN.
+description: An example of a static website hosted on Azure Blob Storage + Azure Front Door.
 template:
   config:
     azure-native:location:

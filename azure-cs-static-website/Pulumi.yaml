@@ -1,6 +1,6 @@
 name: azure-cs-static-website
 runtime: dotnet
-description: An example of a static website hosted on Azure Blob Storage + Azure CDN.
+description: An example of a static website hosted on Azure Blob Storage + Azure Front Door.
 template:
   config:
     azure-native:location:
