@@ -6,7 +6,7 @@ class ServerArgs:
 
     def __init__(
         self,
-        machine_type="f1-micro",
+        machine_type="e2-micro",
         service_name=None,
         metadata_startup_script=None,
         ports=None,
@@ -48,7 +48,7 @@ class Server(ComponentResource):
             machine_type=args.machine_type,
             boot_disk=compute.InstanceBootDiskArgs(
                 initialize_params=compute.InstanceBootDiskInitializeParamsArgs(
-                    image="ubuntu-os-cloud/ubuntu-1804-lts"
+                    image="ubuntu-os-cloud/ubuntu-2404-lts-amd64"
                 )
             ),
             network_interfaces=[
@@ -62,7 +62,8 @@ class Server(ComponentResource):
             tags=[args.service_name],
             metadata=args.metadata,
             metadata_startup_script=args.metadata_startup_script,
-            opts=ResourceOptions(parent=self),
+            # Only one machine at a time can have the static address: delete the old one first.
+            opts=ResourceOptions(parent=self, delete_before_replace=True),
         )
 
         self.register_outputs({})

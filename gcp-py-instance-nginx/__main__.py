@@ -27,10 +27,10 @@ apt -y install nginx
 instance_addr = compute.address.Address("poc")
 instance = compute.Instance(
     "poc",
-    machine_type="f1-micro",
+    machine_type="e2-micro",
     boot_disk=compute.InstanceBootDiskArgs(
         initialize_params=compute.InstanceBootDiskInitializeParamsArgs(
-            image="ubuntu-os-cloud/ubuntu-1804-bionic-v20200414"
+            image="ubuntu-os-cloud/ubuntu-2404-lts-amd64"
         ),
     ),
     network_interfaces=[
@@ -42,6 +42,8 @@ instance = compute.Instance(
         )
     ],
     metadata_startup_script=script,
+    # Only one machine at a time can have the static address: delete the old one first.
+    opts=pulumi.ResourceOptions(delete_before_replace=True),
 )
 
 pulumi.export("instance_name", instance.name)
