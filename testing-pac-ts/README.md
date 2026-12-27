@@ -1,6 +1,6 @@
 # Writing policies for testing Pulumi programs
 
-An example of writing tests based on [Policy as Code ("CrossGuard")](https://www.pulumi.com/docs/guides/crossguard/) with both infrastructure definition and tests written in TypeScript.
+An example of writing tests based on [Pulumi Policies](https://www.pulumi.com/docs/discovery-governance/concepts/policy-as-code/) with both infrastructure definition and tests written in TypeScript.
 
 ## Prerequisites
 
@@ -68,4 +68,4 @@ The tests run at the end of `pulumi up`, after Pulumi deploys all resources.
 Learn more about testing Pulumi programs:
 
 - [Testing Guide](https://www.pulumi.com/docs/iac/guides/testing/)
-- [Property Testing Guide](https://www.pulumi.com/docs/iac/guides/testing/property-testing/)
+- [Write a policy pack](https://www.pulumi.com/docs/discovery-governance/guides/write-a-policy-pack/)
