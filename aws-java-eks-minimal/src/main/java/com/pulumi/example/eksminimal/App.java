@@ -41,7 +41,7 @@ public class App {
 
         var cluster = new Cluster("my-cluster", ClusterArgs.builder()
                 .vpcId(vpcIdOutput)
-                .authenticationMode(AuthenticationMode.ApiAndConfigMap)
+                .authenticationMode(AuthenticationMode.Api)
                 .subnetIds(subnetIdsOutput)
                 .minSize(1)
                 .maxSize(2)

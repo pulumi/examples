@@ -26,7 +26,7 @@ resources:
   cluster:
     type: eks:Cluster
     properties:
-      authenticationMode: API_AND_CONFIG_MAP
+      authenticationMode: API
       vpcId: ${vpcId}
       subnetIds: ${subnetIds}
       desiredCapacity: 2

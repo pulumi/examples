@@ -6,7 +6,7 @@ resources: {
 	rawkode: eks.#EksCluster
 	stack72: eks.#EksCluster & {
 		properties: {
-			instanceType:    "t2.medium"
+			instanceType:    "t3.medium"
 			desiredCapacity: 4
 			maxSize:         8
 		}
