@@ -6,3 +6,9 @@ template:
     aws:region:
       description: The AWS region to deploy into
       default: us-east-2
+    mentionbot:slackToken:
+      description: The Slack bot user OAuth token
+      secret: true
+    mentionbot:signingSecret:
+      description: The Slack app signing secret
+      secret: true

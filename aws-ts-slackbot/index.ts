@@ -9,7 +9,7 @@ import * as pulumi from "@pulumi/pulumi";
 
 const config = new pulumi.Config("mentionbot");
 const slackToken = config.get("slackToken");
-const verificationToken = config.get("verificationToken");
+const signingSecret = config.get("signingSecret");
 
 // Make a simple table that keeps track of which users have requested to be notified when their name
 // is mentioned, and which channel they'll be notified in.
@@ -31,7 +31,6 @@ const messageTopic = new aws.sns.Topic("messages");
 
 interface SlackRequest {
     type: "url_verification" | "event_callback";
-    token: string;
 }
 
 interface UrlVerificationRequest extends SlackRequest {
@@ -46,7 +45,6 @@ interface EventCallbackRequest extends SlackRequest {
     event: Event;
     event_id: string;
     event_time: number;
-    authed_users: string[];
 }
 
 interface Event {
@@ -68,8 +66,8 @@ const handler = new aws.lambda.CallbackFunction("handler", {
                 throw new Error("mentionbot:slackToken was not provided");
             }
 
-            if (!verificationToken) {
-                throw new Error("mentionbot:verificationToken was not provided");
+            if (!signingSecret) {
+                throw new Error("mentionbot:signingSecret was not provided");
             }
 
             const event = <any>ev;
@@ -77,7 +75,14 @@ const handler = new aws.lambda.CallbackFunction("handler", {
                 console.log("Unexpected content received");
                 console.log(JSON.stringify(event));
             } else {
-                const parsed = JSON.parse(Buffer.from(event.body, "base64").toString());
+                const body = Buffer.from(event.body, "base64");
+
+                if (!isSignedBySlack(event.headers, body, signingSecret)) {
+                    console.log("Error: Invalid signature");
+                    return { statusCode: 401, body: "Invalid signature" };
+                }
+
+                const parsed = JSON.parse(body.toString());
 
                 switch (parsed.type) {
                     case "url_verification":
@@ -90,12 +95,6 @@ const handler = new aws.lambda.CallbackFunction("handler", {
 
                     case "event_callback":
                         const eventRequest = <EventCallbackRequest>parsed;
-
-                        if (eventRequest.token !== verificationToken) {
-                            console.log("Error: Invalid verification token");
-                            return { statusCode: 401, body: "Invalid verification token" };
-                        }
-
                         await onEventCallback(eventRequest);
                         break;
 
@@ -123,6 +122,34 @@ const endpoint = new apig.RestAPI("mentionbot", {
         eventHandler: handler,
     }],
 });
+
+// Slack signs each request with the signing secret of the app.  Check the signature as described in
+// https://docs.slack.dev/authentication/verifying-requests-from-slack/
+function isSignedBySlack(headers: Record<string, string>, body: Buffer, secret: string) {
+    const crypto = require("crypto");
+
+    // The names of HTTP headers are not case-sensitive.
+    const lowerCaseHeaders: Record<string, string> = {};
+    for (const name of Object.keys(headers)) {
+        lowerCaseHeaders[name.toLowerCase()] = headers[name];
+    }
+
+    const timestamp = lowerCaseHeaders["x-slack-request-timestamp"];
+    const signature = lowerCaseHeaders["x-slack-signature"];
+    if (!timestamp || !signature) {
+        return false;
+    }
+
+    // Do not accept old requests: somebody could have recorded them to send them again.
+    if (Math.abs(Date.now() / 1000 - Number(timestamp)) > 5 * 60) {
+        return false;
+    }
+
+    const digest = crypto.createHmac("sha256", secret).update(`v0:${timestamp}:`).update(body).digest("hex");
+    const expected = Buffer.from(`v0=${digest}`);
+    const actual = Buffer.from(signature);
+    return actual.length === expected.length && crypto.timingSafeEqual(actual, expected);
+}
 
 async function onEventCallback(request: EventCallbackRequest) {
     const event = request.event;
