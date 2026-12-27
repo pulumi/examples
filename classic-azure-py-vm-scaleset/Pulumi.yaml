@@ -14,3 +14,5 @@ template:
       default: WestUS
     azure:subscriptionId:
       description: The Azure Subscription to deploy into
+    vmSize:
+      description: 'The size of the virtual machines (default: Standard_B2ats_v2)'

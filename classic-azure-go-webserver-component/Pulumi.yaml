@@ -11,3 +11,5 @@ template:
     password:
       description: The password used to configure the Virtual Machine
       secret: true
+    vmSize:
+      description: 'The size of the virtual machines (default: Standard_B2ats_v2)'
