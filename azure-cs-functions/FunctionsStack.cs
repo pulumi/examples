@@ -71,11 +71,13 @@ class FunctionsStack : Stack
 
         var app = new WebApp("app", new WebAppArgs
         {
-            Kind = "FunctionApp",
+            Kind = "functionapp,linux",
+            Reserved = true,
             ResourceGroupName = resourceGroup.Name,
             ServerFarmId = appServicePlan.Id,
             SiteConfig = new SiteConfigArgs
             {
+                LinuxFxVersion = "Python|3.12",
                 AppSettings = new[]
                 {
                     new NameValuePairArgs{
@@ -83,8 +85,8 @@ class FunctionsStack : Stack
                         Value = GetConnectionString(resourceGroup.Name, storageAccount.Name),
                     },
                     new NameValuePairArgs{
-                        Name = "runtime",
-                        Value = "python",
+                        Name = "FUNCTIONS_EXTENSION_VERSION",
+                        Value = "~4",
                     },
                     new NameValuePairArgs{
                         Name = "FUNCTIONS_WORKER_RUNTIME",

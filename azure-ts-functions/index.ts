@@ -56,13 +56,14 @@ const app = new web.WebApp("fa", {
     siteConfig: {
         appSettings: [
             { name: "AzureWebJobsStorage", value: storageConnectionString },
-            { name: "FUNCTIONS_EXTENSION_VERSION", value: "~3" },
+            { name: "FUNCTIONS_EXTENSION_VERSION", value: "~4" },
             { name: "FUNCTIONS_WORKER_RUNTIME", value: "node" },
-            { name: "WEBSITE_NODE_DEFAULT_VERSION", value: "~14" },
+            { name: "WEBSITE_NODE_DEFAULT_VERSION", value: "~24" },
             { name: "WEBSITE_RUN_FROM_PACKAGE", value: codeBlobUrl },
         ],
         http20Enabled: true,
-        nodeVersion: "~14",
+        nodeVersion: "~24",
+        use32BitWorkerProcess: false, // Node.js 24 has no 32-bit version for Windows
     },
 });
 
