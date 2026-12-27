@@ -233,7 +233,6 @@ function signedBlobReadUrl(blob: storage.Blob,
         contentType: "application/json",
         cacheControl: "max-age=5",
         contentDisposition: "inline",
-        contentEncoding: "deflate",
     });
     const token = blobSAS.serviceSasToken;
     return pulumi.interpolate`https://${account.name}.blob.core.windows.net/${container.name}/${blob.name}?${token}`;
