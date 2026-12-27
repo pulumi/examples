@@ -10,6 +10,7 @@ Set up a HTTP API using AWS API Gateway V2, complete with a route, stage and int
 1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/)
 2. [Configure AWS credentials](https://www.pulumi.com/docs/intro/cloud-providers/aws/setup/)
 3. [Install Node.js](https://www.pulumi.com/docs/intro/languages/javascript/)
+4. [Install version 2 of the AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
 
 ## Deploying the example
 
@@ -58,7 +59,8 @@ with `***`.
      +   └─ aws:apigatewayv2:Stage        apiStage                               created
 
     Outputs:
-        endpoint: "https://****.execute-api.us-east-2.amazonaws.com/http-api"
+        endpoint    : "https://****.execute-api.us-east-2.amazonaws.com/http-api"
+        functionName: "lambdaFunction-***"
 
     Resources:
         + 9 created
@@ -74,14 +76,19 @@ with `***`.
     ```
 
     ```
-    Current stack outputs (1):
+    Current stack outputs (2):
         OUTPUT            VALUE
         endpoint          https://***.execute-api.us-east-2.amazonaws.com/http-api
+        functionName      lambdaFunction-***
 
     Hello, Pulumi!
     ```
 
-1.  To view the runtime logs of the Lambda function, use the `pulumi logs` command. To get a log stream, use `pulumi logs --follow`.
+1.  To view the runtime logs of the Lambda function, use the `aws logs tail` command. To get a log stream, add `--follow`.
+
+    ```bash
+    aws logs tail "/aws/lambda/$(pulumi stack output functionName)" --region $(pulumi config get aws:region)
+    ```
 
 ## Cleaning up
 

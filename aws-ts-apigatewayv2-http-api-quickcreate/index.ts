@@ -51,3 +51,4 @@ const apigw = new aws.apigatewayv2.Api("httpApiGateway", {
 });
 
 export const endpoint = apigw.apiEndpoint;
+export const functionName = lambda.name;

@@ -16,6 +16,8 @@ Real Events, Real Code](https://www.pulumi.com/blog/easy-serverless-apps-and-inf
 1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/)
 2. [Configure AWS credentials](https://www.pulumi.com/docs/intro/cloud-providers/aws/setup/)
 3. [Install Node.js](https://www.pulumi.com/docs/intro/languages/javascript/)
+4. [Install version 2 of the AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
+5. [Install `jq`](https://jqlang.org/download/)
 
 ## Deploying the example
 
@@ -60,16 +62,16 @@ Real Events, Real Code](https://www.pulumi.com/blog/easy-serverless-apps-and-inf
 1.  Tail the logs to see evidence the Lambda ran:
 
     ```bash
-    pulumi logs -f
+    FUNCTION_NAME=$(pulumi stack export | jq -r '.deployment.resources[] | select(.type == "aws:lambda/function:Function") | .outputs.name')
+    aws logs tail "/aws/lambda/$FUNCTION_NAME" --region $(pulumi config get aws:region) --follow
     ```
 
     ```
-    Collecting logs for stack dev since 2019-03-10T10:09:56.000-07:00...
-    2019-03-10T11:10:48.617-07:00[zipTpsReports] Zipping
+    ... Zipping
         tpsreports-96458ef/tps001.txt into tpszips-edfde11/tps001.txt.zip
     ```
 
-1.  Press `^C` to exit `pulumi logs -f`, and then download your new zipfile:
+1.  Press `^C` to exit `aws logs tail`, and then download your new zipfile:
 
     ```bash
     aws s3 cp s3://$(pulumi stack output tpsZipsBucket)/myTpsReport001.txt.zip .

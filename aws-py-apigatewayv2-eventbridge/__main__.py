@@ -135,3 +135,6 @@ lambda_permission = aws.lambda_.Permission(
 
 # Export the API Gateway URL to give us something to POST to.
 pulumi.export("url", pulumi.Output.concat(api.api_endpoint, "/", stage.name))
+
+# Export the name of the Lambda function, to find its logs.
+pulumi.export("function_name", lambda_function.name)

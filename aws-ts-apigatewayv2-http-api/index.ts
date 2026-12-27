@@ -88,3 +88,4 @@ const stage = new aws.apigatewayv2.Stage("apiStage", {
 }, {dependsOn: [route]});
 
 export const endpoint = pulumi.interpolate`${apigw.apiEndpoint}/${stage.name}`;
+export const functionName = lambda.name;
