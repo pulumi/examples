@@ -2,18 +2,21 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Microsoft.Azure.Services.AppAuthentication;
+using Azure.Core;
+using Azure.Identity;
+using Azure.Storage.Blobs;
+using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using System.Data.SqlClient;
-using Microsoft.Azure.Storage.Auth;
 using System.IO;
-using Microsoft.Azure.Storage.Blob;
 
 namespace webapp
 {
     public class Reader
     {
+        // In App Service, these are the credentials of the system-assigned managed identity
+        private static readonly DefaultAzureCredential Credential = new DefaultAzureCredential();
+
         public Reader(IConfiguration configuration)
         {
             this.Configuration = configuration;
@@ -24,10 +27,11 @@ namespace webapp
         public async Task<string> GetSqlUser()
         {
             var connectionString = Configuration.GetConnectionString("db");
-            var token = await GetTokenAsync("database.windows.net");
+            var token = await Credential.GetTokenAsync(
+                new TokenRequestContext(new[] { "https://database.windows.net/.default" }));
             using (var conn = new SqlConnection(connectionString))
             {
-                conn.AccessToken = token;
+                conn.AccessToken = token.Token;
                 await conn.OpenAsync();
                 
                 using (var cmd = new SqlCommand("SELECT SUSER_SNAME()", conn))
@@ -40,20 +44,12 @@ namespace webapp
 
         public async Task<string> GetBlobText()
         {
-            string accessToken = await GetTokenAsync("storage.azure.com");
-            var tokenCredential = new TokenCredential(accessToken);
-            var storageCredentials = new StorageCredentials(tokenCredential);
             // Define the blob to read
             var url = Environment.GetEnvironmentVariable("StorageBlobUrl");
-            var blob = new CloudBlockBlob(new Uri(url), storageCredentials);
-            // Open a data stream to the blob
-            return await blob.DownloadTextAsync();
-        }
-
-        private static Task<String> GetTokenAsync(string service)
-        {
-            var provider = new AzureServiceTokenProvider();
-            return provider.GetAccessTokenAsync($"https://{service}/");
+            var blob = new BlobClient(new Uri(url), Credential);
+            // Read the text of the blob
+            var download = await blob.DownloadContentAsync();
+            return download.Value.Content.ToString();
         }
     }
 }
