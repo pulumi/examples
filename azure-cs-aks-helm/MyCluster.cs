@@ -41,10 +41,6 @@ class MyCluster
         var k8sCluster = new ManagedCluster("cluster", new ManagedClusterArgs
         {
             ResourceGroupName = resourceGroup.Name,
-            AddonProfiles =
-            {
-                ["KubeDashboard"] = new ManagedClusterAddonProfileArgs { Enabled = true }
-            },
             AgentPoolProfiles =
             {
                  new ManagedClusterAgentPoolProfileArgs

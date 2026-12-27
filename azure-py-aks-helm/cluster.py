@@ -30,11 +30,6 @@ ad_sp_password = azuread.ServicePrincipalPassword(
 k8s_cluster = containerservice.ManagedCluster(
     "cluster",
     resource_group_name=resource_group.name,
-    addon_profiles={
-        "KubeDashboard": {
-            "enabled": True,
-        },
-    },
     agent_pool_profiles=[
         {
             "count": config.node_count,
