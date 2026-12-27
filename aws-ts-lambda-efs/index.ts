@@ -28,6 +28,13 @@ export = async () => {
                 protocol: "tcp",
                 cidrBlocks: ["0.0.0.0/0"],
             },
+            // EFS uses port 2049 (NFS). The mount targets and all of their clients are in this group.
+            {
+                fromPort: 2049,
+                toPort: 2049,
+                protocol: "tcp",
+                self: true,
+            },
         ],
         egress: [
             {
