@@ -22,4 +22,4 @@ template:
       default: 2
     nodeSize:
       description: The VM size for the cluster nodes
-      default: Standard_D2_v2
+      default: Standard_D2als_v7
