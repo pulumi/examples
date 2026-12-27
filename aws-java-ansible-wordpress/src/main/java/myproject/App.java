@@ -32,7 +32,7 @@ public class App {
         // A path to the EC2 keypair's private key:
         final var privateKeyPath = config.require("privateKeyPath");
         // The WordPress database size:
-        final var dbInstanceSize = config.get("dbInstanceSize").orElse("db.t3.small");
+        final var dbInstanceSize = config.get("dbInstanceSize").orElse("db.t3.micro");
         // The WordPress database name:
         final var dbName = config.get("dbName").orElse("wordpressdb");
         // The WordPress database user's name:
@@ -44,12 +44,12 @@ public class App {
 
         // Dynamically fetch AZs so we can spread across them.
         final var availabilityZones = AwsFunctions.getAvailabilityZones(GetAvailabilityZonesArgs.builder().build());
-        // Dynamically query for the Amazon Linux 2 AMI in this region.
+        // Dynamically query for the Amazon Linux 2023 AMI in this region.
         final var awsLinuxAmi = Ec2Functions.getAmi(GetAmiArgs.builder()
             .owners("amazon")
             .filters(GetAmiFilterArgs.builder()
                 .name("name")
-                .values("amzn2-ami-hvm-*-x86_64-ebs")
+                .values("al2023-ami-2023.*-x86_64")
                 .build())
             .mostRecent(true)
             .build());
@@ -176,9 +176,9 @@ public class App {
 
         var wordpressdb = new com.pulumi.aws.rds.Instance("wordpressdb",
             com.pulumi.aws.rds.InstanceArgs.builder()
-                .allocatedStorage(10)
+                .allocatedStorage(20)
                 .engine("mysql")
-                .engineVersion("5.7")
+                .engineVersion("8.4")
                 .instanceClass(dbInstanceSize)
                 .dbSubnetGroupName(rdsSubnetGrp.id())
                 .vpcSecurityGroupIds(rdsAllowRule.id().applyValue(List::of))
