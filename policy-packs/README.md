@@ -1,6 +1,6 @@
 # Example policy packs
 
-Examples of Pulumi [Policy as Code ("CrossGuard")](https://www.pulumi.com/docs/guides/crossguard/) policy packs. For more on Policy as Code, visit the [Pulumi Policy repo](https://github.com/pulumi/pulumi-policy).
+Examples of policy packs for [Pulumi Policies](https://www.pulumi.com/docs/discovery-governance/concepts/policy-as-code/). For more on Policy as Code, visit the [Pulumi Policy repo](https://github.com/pulumi/pulumi-policy).
 
 This directory contains the following policy packs:
 
