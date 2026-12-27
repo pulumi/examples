@@ -94,13 +94,14 @@ func upRegion(ctx *pulumi.Context, regionName string) error {
 			Bucket: bucket.Bucket,
 			Rules: s3.BucketLifecycleConfigurationRuleArray{
 				s3.BucketLifecycleConfigurationRuleArgs{
+					Id:     pulumi.String("expire-trail-objects"),
 					Status: pulumi.String("Enabled"),
 					Expiration: s3.BucketLifecycleConfigurationRuleExpirationArgs{
 						Days: pulumi.Int(trailObjectExpirationInDays),
 					},
 				},
 			},
-		})
+		}, pulumi.Provider(awsProvider))
 		if err != nil {
 			return err
 		}
