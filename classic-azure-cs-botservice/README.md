@@ -5,7 +5,7 @@
 
 Starting point for building Azure Bot Service hosted in Azure App Service.
 
-Provisions Azure Bot Service, Azure Bot Channel registration and Azure Application Insights to be used in combination with App Service - registering Azure AD Microsoft Application with secret.
+Provisions an Azure Bot and Azure Application Insights to be used in combination with App Service - registering a single-tenant Microsoft Entra ID application with secret.
 
 This will deploy the echo bot code within the `~/bot` directory - you can tweak the contents or replace the contents with your own bot. Please ensure you publish the bot first to the `~/bot/publish` subfolder, following the instructions in the "Publish the bot" step below.
 
@@ -13,7 +13,7 @@ This will deploy the echo bot code within the `~/bot` directory - you can tweak 
 
 1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/)
 2. [Configure Azure credentials](https://www.pulumi.com/docs/intro/cloud-providers/azure/setup/)
-3. [Install .NET](https://www.pulumi.com/docs/intro/languages/dotnet/)
+3. [Install .NET 10](https://www.pulumi.com/docs/iac/languages-sdks/dotnet/)
 
 ## Deploying the example
 
@@ -65,16 +65,7 @@ This will deploy the echo bot code within the `~/bot` directory - you can tweak 
     Update duration: 1m22s
     ```
 
-1. Check the deployed bot using either:
-
-    * Azure Portal Azure Bot Service - [Test in Webchat feature](https://docs.microsoft.com/en-us/azure/bot-service/abs-quickstart?view=azure-bot-service-4.0#test-the-bot)
-    * [Bot Framework Emulator](https://github.com/Microsoft/BotFramework-Emulator) pointing to the output bot endpoint and Microsoft Application Id and the secret you supplied:
-
-        ```yaml
-        BotEndpoint: "https://app8asdf.azurewebsites.net/api/messages"
-        MicrosoftAppId: "b5e65403-923c-4568-z2f6-a6f41b258azz"
-        MicrosoftAppPassword: "<secret>"
-        ```
+1. Check the deployed bot in the Azure Portal, with the [Test in Web Chat](https://learn.microsoft.com/en-us/azure/bot-service/provision-and-publish-a-bot?view=azure-bot-service-4.0#test-in-web-chat) pane of the bot.
 
 ## Cleaning up
 
