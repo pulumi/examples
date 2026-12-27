@@ -57,7 +57,7 @@ It uses the [Pulumi libvirt provider](https://www.pulumi.com/registry/packages/l
    Performing changes:
    ...
    Resources:
-       + 12 created
+       + 13 created
    Duration: 3m36s
    ```
 
