@@ -12,8 +12,8 @@ The application consists of several parts:
 - A SQL Server to rotate credendials
 - A KeyVault that stores the credentials of the SQL Server
 - A KeyVault that is only accessible to the WebApp and Function (through Managed Identity)
-- An Azure Function that generates a new secret and sets it in SQL Server and Key Vault
-- An Azure WebApp that shows that the secret is changing and still accessible
+- An Azure Function (in the folder `function`) that generates a new secret and sets it in SQL Server and Key Vault
+- An Azure WebApp (in the folder `webapp`) that shows that the secret is changing and still accessible
 - An EventGrid subscription to receive SecretNearExpiry events from KeyVault and, in turn, call the Azure Function
 
 > **IMPORTANT**: For example purposes, new secrets are continually generated. Make sure to change the validityPeriod or destroy the stack when you are done.
@@ -22,7 +22,7 @@ The application consists of several parts:
 
 1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/)
 2. [Configure Azure credentials](https://www.pulumi.com/docs/intro/cloud-providers/azure/setup/)
-3. [Install .NET](https://www.pulumi.com/docs/intro/languages/dotnet/)
+3. [Install .NET](https://www.pulumi.com/docs/iac/languages-sdks/dotnet/). The function and the web app need the .NET 10 SDK.
 
 ## Deploying the example
 
@@ -38,9 +38,10 @@ The application consists of several parts:
     az login
     ```
 
-1.  Build and publish the ASP.NET Core project:
+1.  Build and publish the function and the web app:
 
     ```bash
+    dotnet publish function
     dotnet publish webapp
     ```
 
@@ -56,6 +57,8 @@ The application consists of several parts:
     pulumi up
     ```
 
+    If the update stops because the function app is not ready yet, run `pulumi up` again.
+
 1.  Check the deployed website endpoint:
 
     ```bash
@@ -67,7 +70,7 @@ The application consists of several parts:
     https://app129968b8.azurewebsites.net/
     ```
 
-1. From there, feel free to experiment. Simply making edits and running `pulumi up` will incrementally update your stack.
+1. From there, feel free to experiment. Simply making edits and running `pulumi up` will incrementally update your stack. If you change the function or the web app, publish it again before `pulumi up`, and restart it in Azure afterwards.
 
 ## Cleaning up
 

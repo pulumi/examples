@@ -63,6 +63,31 @@ internal class AppStack : Stack
             },
         });
 
+        var packages = new BlobContainer("packages", new BlobContainerArgs
+        {
+            AccountName = storageAccount.Name,
+            PublicAccess = PublicAccess.None,
+            ResourceGroupName = resourceGroup.Name,
+        });
+
+        var functionPackage = new Blob("function.zip", new BlobArgs
+        {
+            AccountName = storageAccount.Name,
+            ContainerName = packages.Name,
+            ResourceGroupName = resourceGroup.Name,
+            Type = BlobType.Block,
+            Source = new FileArchive("./function/bin/Release/net10.0/publish"),
+        });
+
+        var webAppPackage = new Blob("webapp.zip", new BlobArgs
+        {
+            AccountName = storageAccount.Name,
+            ContainerName = packages.Name,
+            ResourceGroupName = resourceGroup.Name,
+            Type = BlobType.Block,
+            Source = new FileArchive("./webapp/bin/Release/net10.0/publish"),
+        });
+
         var workspace = new Workspace("workspace", new WorkspaceArgs
         {
             ResourceGroupName = resourceGroup.Name,
@@ -106,6 +131,8 @@ internal class AppStack : Stack
             Identity = new ManagedServiceIdentityArgs { Type = ManagedServiceIdentityType.SystemAssigned },
             SiteConfig = new SiteConfigArgs
             {
+                NetFrameworkVersion = "v10.0",
+                Use32BitWorkerProcess = false,
                 AppSettings =
                 {
                     new NameValuePairArgs
@@ -116,12 +143,12 @@ internal class AppStack : Stack
                     new NameValuePairArgs
                     {
                         Name = "FUNCTIONS_EXTENSION_VERSION",
-                        Value = "~3",
+                        Value = "~4",
                     },
                     new NameValuePairArgs
                     {
                         Name = "FUNCTIONS_WORKER_RUNTIME",
-                        Value = "dotnet",
+                        Value = "dotnet-isolated",
                     },
                     new NameValuePairArgs
                     {
@@ -130,8 +157,8 @@ internal class AppStack : Stack
                     },
                     new NameValuePairArgs
                     {
-                        Name = "WEBSITE_NODE_DEFAULT_VERSION",
-                        Value = "~10",
+                        Name = "WEBSITE_RUN_FROM_PACKAGE",
+                        Value = SignedBlobReadUrl(functionPackage, packages, storageAccount, resourceGroup),
                     },
                     new NameValuePairArgs
                     {
@@ -142,15 +169,13 @@ internal class AppStack : Stack
             },
         });
 
-        var functionAppSourceControl = new WebAppSourceControl("functionApp-sourceControl",
-            new WebAppSourceControlArgs
-            {
-                Name = functionApp.Name,
-                IsManualIntegration = true,
-                Branch = "main",
-                RepoUrl = config.Get("functionAppRepoURL") ?? "https://github.com/Azure-Samples/KeyVault-Rotation-SQLPassword-Csharp.git",
-                ResourceGroupName = resourceGroup.Name,
-            });
+        // Event Grid accepts only a function that Azure lists. If the package comes from a URL, Azure lists
+        // the function after a sync of the triggers.
+        var functionId = ListWebAppSyncFunctionTriggers.Invoke(new ListWebAppSyncFunctionTriggersInvokeArgs
+        {
+            Name = functionApp.Name,
+            ResourceGroupName = resourceGroup.Name,
+        }).Apply(_ => Output.Format($"{functionApp.Id}/functions/AKVSQLRotation"));
 
         var webAppAppService = new AppServicePlan("webApp-appService", new AppServicePlanArgs
         {
@@ -167,6 +192,7 @@ internal class AppStack : Stack
             ResourceGroupName = resourceGroup.Name,
             ServerFarmId = webAppAppService.Id,
             Identity = new ManagedServiceIdentityArgs { Type = ManagedServiceIdentityType.SystemAssigned },
+            SiteConfig = new SiteConfigArgs { NetFrameworkVersion = "v10.0" },
         });
 
         var keyVault = new Vault("keyVault", new VaultArgs
@@ -230,13 +256,12 @@ internal class AppStack : Stack
                 },
                 Destination = new AzureFunctionEventSubscriptionDestinationArgs
                 {
-                    ResourceId = Output.Format($"{functionApp.Id}/functions/AKVSQLRotation"),
+                    ResourceId = functionId,
                     EndpointType = "AzureFunction",
                     MaxEventsPerBatch = 1,
                     PreferredBatchSizeInKilobytes = 64,
                 },
-            },
-            new CustomResourceOptions { DependsOn = { functionAppSourceControl } });
+            });
 
         var expiresAt = DateTimeOffset.Now.AddMinutes(1).ToUnixTimeSeconds();
         var secret = new Secret("secret",
@@ -252,7 +277,12 @@ internal class AppStack : Stack
                     Attributes = new SecretAttributesArgs { Expires = (int)expiresAt },
                 },
             },
-            new CustomResourceOptions { DependsOn = { eventSubscription } });
+            new CustomResourceOptions
+            {
+                DependsOn = { eventSubscription },
+                // The function changes the password later. Without this, the next `pulumi up` writes the first password again.
+                IgnoreChanges = { "properties" },
+            });
 
         new WebAppApplicationSettings("webApp-appSettings",
             new WebAppApplicationSettingsArgs
@@ -264,19 +294,27 @@ internal class AppStack : Stack
                     { "DataSource", Output.Format($"{sqlServer.Name}.database.windows.net") },
                     { "KeyVaultName", keyVault.Name },
                     { "SecretName", secretName },
+                    { "WEBSITE_RUN_FROM_PACKAGE", SignedBlobReadUrl(webAppPackage, packages, storageAccount, resourceGroup) },
                 },
             });
 
         this.WebAppEndpoint = webApp.DefaultHostName;
+    }
 
-        new WebAppSourceControl("webApp-sourceControl",
-            new WebAppSourceControlArgs
-            {
-                Name = webApp.Name,
-                IsManualIntegration = true,
-                Branch = "main",
-                RepoUrl = config.Get("webAppRepoURL") ?? "https://github.com/Azure-Samples/KeyVault-Rotation-SQLPassword-Csharp-WebApp.git",
-                ResourceGroupName = resourceGroup.Name,
-            });
+    private static Output<string> SignedBlobReadUrl(Blob blob, BlobContainer container, StorageAccount account, ResourceGroup resourceGroup)
+    {
+        var serviceSasToken = ListStorageAccountServiceSAS.Invoke(new ListStorageAccountServiceSASInvokeArgs
+        {
+            AccountName = account.Name,
+            Protocols = HttpProtocol.Https,
+            SharedAccessStartTime = "2021-01-01",
+            SharedAccessExpiryTime = "2030-01-01",
+            Resource = SignedResource.C,
+            ResourceGroupName = resourceGroup.Name,
+            Permissions = Permissions.R,
+            CanonicalizedResource = Output.Format($"/blob/{account.Name}/{container.Name}"),
+        }).Apply(blobSAS => blobSAS.ServiceSasToken);
+
+        return Output.Format($"https://{account.Name}.blob.core.windows.net/{container.Name}/{blob.Name}?{serviceSasToken}");
     }
 }
