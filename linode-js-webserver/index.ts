@@ -30,4 +30,4 @@ const linodeInstance = new linode.Instance("instance", {
 }, { dependsOn: [stackscript] });
 
 exports.instanceLabel = linodeInstance.label;
-exports.instanceIP = linodeInstance.ipAddress;
+exports.instanceIP = linodeInstance.ipv4s[0];
