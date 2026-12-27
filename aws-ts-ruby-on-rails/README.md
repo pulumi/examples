@@ -4,8 +4,8 @@
 # Ruby on Rails server using Amazon EC2
 
 This is a conversion of the AWS CloudFormation Application Framework template for a basic Ruby on Rails server.
-It creates a single EC2 virtual machine instance and uses a local MySQL database for storage. Sourced from
-https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/sample-templates-appframeworks-us-west-2.html.
+It creates a single EC2 virtual machine instance and uses a local MariaDB database for storage. MariaDB is compatible
+with MySQL.
 
 ## Prerequisites
 
@@ -25,9 +25,9 @@ https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/sample-templates-
 
     ```bash
     pulumi config set aws:region us-east-1
-    pulumi config set dbUser [your-mysql-user-here]
-    pulumi config set dbPassword [your-mysql-password-here] --secret
-    pulumi config set dbRootPassword [your-mysql-root-password-here] --secret
+    pulumi config set dbUser [your-mariadb-user-here]
+    pulumi config set dbPassword [your-mariadb-password-here] --secret
+    pulumi config set dbRootPassword [your-mariadb-root-password-here] --secret
     ```
 
 3. Install dependencies:
@@ -36,7 +36,7 @@ https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/sample-templates-
     npm install
     ```
 
-4. Stand up the VM, which will also install and configure Ruby on Rails and MySQL:
+4. Stand up the VM, which will also install and configure Ruby on Rails and MariaDB:
 
     ```bash
     pulumi up
@@ -61,7 +61,8 @@ https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/sample-templates-
     curl $(pulumi stack output websiteURL)
     ```
 
-7. From there, feel free to experiment. Simply making edits and running `pulumi up` will incrementally update your VM.
+7. From there, feel free to experiment. Simply making edits and running `pulumi up` will update your stack. If you change
+   the setup of the VM, Pulumi replaces the VM, and the notes in its database are lost.
 
 ## Cleaning up
 

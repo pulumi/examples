@@ -1,6 +1,6 @@
 name: rails
 runtime: nodejs
-description: A Ruby on Rails stack using a single EC2 instance with a local MySQL database for storage
+description: A Ruby on Rails stack using a single EC2 instance with a local MariaDB database for storage
 template:
   config:
     aws:region:
