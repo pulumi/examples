@@ -20,6 +20,8 @@ databases, and so on.
 1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/)
 1. [Configure AWS credentials](https://www.pulumi.com/docs/intro/cloud-providers/aws/setup/)
 1. [Install Node.js](https://www.pulumi.com/docs/intro/languages/javascript/)
+1. [Install version 2 of the AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
+1. [Install `jq`](https://jqlang.org/download/)
 
 ## Deploying the example
 
@@ -116,16 +118,15 @@ databases, and so on.
     <b>Visits:</b> <i>cannot connect to Redis, counter disabled</i>
     ```
 
-1. To view the container's runtime logs, use the [`pulumi logs`](https://www.pulumi.com/docs/cli/commands/pulumi_logs/) command. The single `pulumi up` above built your `Dockerfile`, pushed the image to ECR, and rolled it out to Fargate for you — so all that's left is to watch it serve traffic:
+1. To view the container's runtime logs, use the [`aws logs tail`](https://docs.aws.amazon.com/cli/latest/reference/logs/tail.html) command. The single `pulumi up` above built your `Dockerfile`, pushed the image to ECR, and rolled it out to Fargate for you — so all that's left is to watch it serve traffic:
 
     ```bash
-    pulumi logs --follow
+    LOG_GROUP=$(pulumi stack export | jq -r '.deployment.resources[] | select(.type == "aws:cloudwatch/logGroup:LogGroup") | .outputs.name')
+    aws logs tail "$LOG_GROUP" --region $(pulumi config get aws:region) --follow
     ```
 
     ```
-    Collecting logs for stack dev since 2021-03-26T10:49:57.000-07:00.
-
-     2021-03-26T11:45:02.624-07:00[nginx-185c47c] 172.31.38.69 - - [26/Mar/2021:18:45:02 +0000] "GET / HTTP/1.1" 200 205 "-" "curl/7.64.1" "-"
+    ... 172.31.38.69 - - [26/Mar/2021:18:45:02 +0000] "GET / HTTP/1.1" 200 205 "-" "curl/7.64.1" "-"
     ```
 
 ## Cleaning up

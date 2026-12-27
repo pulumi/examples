@@ -105,3 +105,6 @@ const lambdaPermission = new aws.lambda.Permission("lambda-permission", {
 
 // Export the API Gateway URL to give us something to POST to.
 export const url = pulumi.interpolate`${api.apiEndpoint}/${stage.name}`;
+
+// Export the name of the Lambda function, to find its logs.
+export const functionName = lambda.name;

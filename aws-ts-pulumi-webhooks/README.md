@@ -93,5 +93,6 @@ If you aren't seeing webhook deliveries in Slack, there are several places to lo
 - Pulumi Cloud: If you go to the webhook's page within the Pulumi console, you can navigate to
   recent webhook deliveries. If Pulumi Cloud has any trouble contacting your webhook handler,
   you will see the error there.
-- The Pulumi stack's logs: If the webhooks are being delivered, but aren't showing up in Slack for some
-  reason, you can view the webhook handler's runtime logs by running the `pulumi logs` command.
+- The Lambda function's logs: If the webhooks are being delivered, but aren't showing up in Slack for some
+  reason, you can view the webhook handler's runtime logs in the [CloudWatch console](https://console.aws.amazon.com/cloudwatch/).
+  The names of its log groups start with `/aws/lambda/pulumi-webhook-handler`.

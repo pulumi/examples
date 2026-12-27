@@ -16,6 +16,7 @@ When you're finished, you'll be familiar with how to configure routes in API Gat
 1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/)
 2. [Configure AWS credentials](https://www.pulumi.com/docs/intro/cloud-providers/aws/setup/)
 3. [Install Go](https://www.pulumi.com/docs/intro/languages/go/)
+4. [Install version 2 of the AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
 
 ## Deploying the example
 
@@ -125,7 +126,8 @@ Testing a valid Cognito token is a little more involved.
 Fetch and review the logs from the Lambda executions:
 
 ```bash
-pulumi logs
+aws logs tail "/aws/lambda/$(pulumi stack output hello-handler-name)" --region $(pulumi config get aws:region) --since 1h
+aws logs tail "/aws/lambda/$(pulumi stack output auth-lambda-name)" --region $(pulumi config get aws:region) --since 1h
 ```
 
 ### Set up a custom domain

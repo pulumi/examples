@@ -157,3 +157,5 @@ export const userPoolId = userPool.id;
 export const userPoolClientId = userPoolClient.id;
 export const swaggerUrl = swaggerAPI.url;
 export const apiKeyValue = apiKey.value;
+export const helloHandlerName = helloHandler.name;
+export const authLambdaName = authLambda.name;

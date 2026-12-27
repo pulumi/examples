@@ -148,3 +148,5 @@ pulumi.export(
         lambda values: values[0] + "/" + values[1] + "/"
     ),
 )
+# Export the name of the Lambda function, to find its logs
+pulumi.export("function-name", lambda_func.name)

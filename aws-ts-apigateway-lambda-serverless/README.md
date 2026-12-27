@@ -17,6 +17,7 @@ This sample uses the following AWS products:
 1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/)
 2. [Configure AWS credentials](https://www.pulumi.com/docs/intro/cloud-providers/aws/setup/)
 3. [Install Node.js](https://www.pulumi.com/docs/intro/languages/javascript/)
+4. [Install version 2 of the AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
 
 ## Deploying the example
 
@@ -72,7 +73,10 @@ This sample uses the following AWS products:
     +      └─ aws:apigateway:Stage          hello-world                                                              created
 
     Outputs:
-        endpointUrl: "https://***.execute-api.us-east-2.amazonaws.com/stage/"
+        deleteHandlerName: "delete-handler-***"
+        endpointUrl      : "https://***.execute-api.us-east-2.amazonaws.com/stage/"
+        getHandlerName   : "get-handler-***"
+        postHandlerName  : "post-handler-***"
 
     Resources:
         + 20 created
@@ -80,7 +84,21 @@ This sample uses the following AWS products:
     Duration: 36s
     ```
 
-1.  To view the runtime logs of the Lambda function, use the `pulumi logs` command. To get a log stream, use `pulumi logs --follow`.
+1.  Send a request to the API:
+
+    ```bash
+    curl "$(pulumi stack output endpointUrl)hello"
+    ```
+
+    ```
+    {"route":"hello","affirmation":"Nice job, you've done it! :D","requestBodyEcho":null}
+    ```
+
+1.  To view the runtime logs of the Lambda function that handles the `GET` requests, use the `aws logs tail` command. To get a log stream, add `--follow`. For the `POST` and `DELETE` requests, use the outputs `postHandlerName` and `deleteHandlerName`.
+
+    ```bash
+    aws logs tail "/aws/lambda/$(pulumi stack output getHandlerName)" --region $(pulumi config get aws:region)
+    ```
 
 ## Cleaning up
 

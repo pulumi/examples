@@ -10,6 +10,7 @@ Set up a simple HTTP API using AWS API Gateway V2. The API executes a simple Lam
 1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/)
 2. [Configure AWS credentials](https://www.pulumi.com/docs/intro/cloud-providers/aws/setup/)
 3. [Install Python](https://www.pulumi.com/docs/intro/languages/python/)
+4. [Install version 2 of the AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
 
 ## Deploying the example
 
@@ -56,7 +57,8 @@ Note: some values in this example will be different from run to run. These value
     +   └─ aws:lambda:Permission         lambdapermission                         created
 
     Outputs:
-        endpoint: "https://***.execute-api.us-east-2.amazonaws.com"
+        endpoint     : "https://***.execute-api.us-east-2.amazonaws.com"
+        function_name: "lambdaFunction-***"
 
     Resources:
         + 6 created
@@ -71,9 +73,10 @@ Note: some values in this example will be different from run to run. These value
     ```
 
     ```
-    Current stack outputs (1):
+    Current stack outputs (2):
         OUTPUT            VALUE
         endpoint          https://***.execute-api.us-east-2.amazonaws.com
+        function_name     lambdaFunction-***
     ```
 
     ```bash
@@ -84,7 +87,11 @@ Note: some values in this example will be different from run to run. These value
     Hello, Pulumi!
     ```
 
-1.  To view the runtime logs of the Lambda function, use the `pulumi logs` command. To get a log stream, use `pulumi logs --follow`.
+1.  To view the runtime logs of the Lambda function, use the `aws logs tail` command. To get a log stream, add `--follow`.
+
+    ```bash
+    aws logs tail "/aws/lambda/$(pulumi stack output function_name)" --region $(pulumi config get aws:region)
+    ```
 
 1.  At this point, you have a running HTTP API. Feel free to modify your program, and run `pulumi up` to redeploy changes. The Pulumi CLI automatically detects what has changed and makes the minimal edits necessary to accomplish these changes. This could be altering the function used by the Lambda, or anything else you'd like!
 

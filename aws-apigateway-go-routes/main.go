@@ -201,6 +201,8 @@ func main() {
 		ctx.Export("user-pool-id", userPool.ID())
 		ctx.Export("user-pool-client-id", userPoolClient.ID())
 		ctx.Export("swagger-url", swaggerAPI.Url)
+		ctx.Export("hello-handler-name", helloHandler.Name)
+		ctx.Export("auth-lambda-name", authLambda.Name)
 		return nil
 	})
 }
