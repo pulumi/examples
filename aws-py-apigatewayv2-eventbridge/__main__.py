@@ -111,7 +111,7 @@ lambda_role_policy = aws.iam.RolePolicy(
 lambda_function = aws.lambda_.Function(
     "lambda",
     role=lambda_role.arn,
-    runtime="python3.7",
+    runtime="python3.13",
     handler="handlers.capture_order",
     code=pulumi.AssetArchive({".": pulumi.FileArchive("./api")}),
 )
