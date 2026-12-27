@@ -5,7 +5,7 @@
 
 A simple REST API that is protected by a custom AWS Lambda Authorizer. The Authorizer uses [Auth0](https://auth0.com/) to authorize requests.
 
-This example is similar to Auth0's tutorial: [Secure AWS API Gateway Endpoints Using Custom Authorizers](https://auth0.com/docs/integrations/aws-api-gateway/custom-authorizers), but uses Pulumi to create the Serverless app and Custom Authorizer.
+This example is similar to Auth0's tutorial: [Secure AWS API Gateway Endpoints Using Custom Authorizers](https://auth0.com/docs/customize/integrations/aws/aws-api-gateway-custom-authorizers), but uses Pulumi to create the Serverless app and Custom Authorizer.
 
 ## Prerequisites
 
@@ -15,7 +15,7 @@ This example is similar to Auth0's tutorial: [Secure AWS API Gateway Endpoints U
 
 ## Setting up Auth0
 
-You can follow the steps below or alternatively you can follow [Auth0's Part 1: Create an Auth0 API](https://auth0.com/docs/integrations/aws-api-gateway/custom-authorizers/part-1).
+You can follow the steps below or alternatively you can follow the section [Create an Auth0 API](https://auth0.com/docs/customize/integrations/aws/aws-api-gateway-custom-authorizers#create-an-auth0-api) in Auth0's tutorial.
 
 1. [Sign up](https://auth0.com/signup) for an Auth0 account or login if you already have one.
 

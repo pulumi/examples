@@ -29,7 +29,7 @@ The language prefix can be one of:
 - `cs` for csharp
 - `hcl` for [Pulumi HCL](https://www.pulumi.com/docs/languages-sdks/hcl/)
 
-If you would like to add an example in a different language, see the FAQ section for [adding support for your favorite language](https://www.pulumi.com/docs/troubleshooting/faq/#how-can-i-add-support-for-my-favorite-language).
+If you would like to add an example in a different language, see the section about [adding support for your favorite language](https://www.pulumi.com/docs/iac/languages-sdks/#add-a-language).
 
 Each folder contains files related to your [Pulumi project](https://www.pulumi.com/docs/intro/concepts/project/), a README, an optional directory for your sample application (`www` for example), and an optional `images` directory if you're including images in your example.
 
