@@ -60,6 +60,7 @@ Kubernetes cluster using Pulumi and `@pulumi/kubernetes`.
      +   pulumi:pulumi:Stack                          kubernetes-ts-jenkins-dev  created
      +   └─ jenkins:jenkins:Instance                  dev                        created
      +      ├─ kubernetes:core:Secret                 dev-secret                 created
+     +      ├─ kubernetes:core:ConfigMap              dev-init                   created
      +      ├─ kubernetes:core:Service                dev-service                created
      +      ├─ kubernetes:core:PersistentVolumeClaim  dev-pvc                    created
      +      └─ kubernetes:apps:Deployment             dev-deploy                 created
@@ -68,7 +69,7 @@ Kubernetes cluster using Pulumi and `@pulumi/kubernetes`.
         externalIp: "35.184.131.21"
 
     Resources:
-        + 6 created
+        + 7 created
 
     Duration: 1m58s
     ```

@@ -64,13 +64,14 @@ Kubernetes cluster using Pulumi and `@pulumi/kubernetes`.
      +      ├─ kubernetes:core:PersistentVolumeClaim  dev-pvc                    created
      +      ├─ kubernetes:core:Service                dev-service                created
      +      ├─ kubernetes:core:Secret                 dev-secret                 created
+     +      ├─ kubernetes:core:ConfigMap              dev-init                   created
      +      └─ kubernetes:apps:Deployment             dev-deploy                 created
 
     Outputs:
         external_ip: "35.239.72.50"
 
     Resources:
-        + 6 created
+        + 7 created
 
     Duration: 1m57s
     ```

@@ -1,5 +1,6 @@
 // Copyright 2016-2025, Pulumi Corporation.  All rights reserved.
 
+import * as fs from "fs";
 import * as input from "@pulumi/kubernetes/types/input";
 import * as k8s from "@pulumi/kubernetes";
 import * as pulumi from "@pulumi/pulumi";
@@ -8,8 +9,8 @@ import { externalIp } from ".";
 function createDeploymentArgs(args: JenkinsArgs): input.apps.v1.Deployment {
     const image = args.image || {
         registry: "docker.io",
-        repository: "bitnami/jenkins",
-        tag: "2.121.2",
+        repository: "jenkins/jenkins",
+        tag: "lts",
         pullPolicy: "IfNotPresent",
     };
 
@@ -21,6 +22,10 @@ function createDeploymentArgs(args: JenkinsArgs): input.apps.v1.Deployment {
         },
         spec: {
             replicas: 1,
+            // Two instances must not use the volume at the same time.
+            strategy: {
+                type: "Recreate",
+            },
             selector: {
                 matchLabels:  {
                     app: args.name,
@@ -33,11 +38,21 @@ function createDeploymentArgs(args: JenkinsArgs): input.apps.v1.Deployment {
                     },
                 },
                 spec: {
+                    // Jenkins runs as user 1000 and has to be able to write to the volume.
+                    securityContext: {
+                        fsGroup: 1000,
+                    },
                     volumes: [
                         {
                             name: "jenkins-data",
                             persistentVolumeClaim: {
                                 claimName: args.name,
+                            },
+                        },
+                        {
+                            name: "jenkins-init",
+                            configMap: {
+                                name: args.name,
                             },
                         },
                     ],
@@ -66,10 +81,6 @@ function createDeploymentArgs(args: JenkinsArgs): input.apps.v1.Deployment {
                                     name: "http",
                                     containerPort: 8080,
                                 },
-                                {
-                                    name: "https",
-                                    containerPort: 8443,
-                                },
                             ],
                             livenessProbe: {
                                 httpGet: {
@@ -92,7 +103,18 @@ function createDeploymentArgs(args: JenkinsArgs): input.apps.v1.Deployment {
                             volumeMounts: [
                                 {
                                     name: "jenkins-data",
-                                    mountPath: "/bitnami/jenkins",
+                                    mountPath: "/var/jenkins_home",
+                                },
+                                // The image copies the files in this folder to the volume, unless they are there already.
+                                {
+                                    name: "jenkins-init",
+                                    mountPath: "/usr/share/jenkins/ref/config.xml",
+                                    subPath: "config.xml",
+                                },
+                                {
+                                    name: "jenkins-init",
+                                    mountPath: "/usr/share/jenkins/ref/init.groovy.d/admin.groovy",
+                                    subPath: "admin.groovy",
                                 },
                             ],
                             resources: {
@@ -130,6 +152,17 @@ export class Instance extends pulumi.ComponentResource {
             },
         }, { parent: this });
 
+        // The ConfigMap contains the files that turn on security and create the user.
+        const configMap = new k8s.core.v1.ConfigMap(`${args.name}-init`, {
+            metadata: {
+                name: args.name,
+            },
+            data: {
+                "config.xml": fs.readFileSync("config.xml", "utf8"),
+                "admin.groovy": fs.readFileSync("admin.groovy", "utf8"),
+            },
+        }, { parent: this });
+
         // The PVC provides persistent storage for Jenkins state.
         const pvc = new k8s.core.v1.PersistentVolumeClaim(`${args.name}-pvc`, {
             metadata: {
@@ -149,7 +182,7 @@ export class Instance extends pulumi.ComponentResource {
         const deploymentArgs = createDeploymentArgs(args);
         const deployment = new k8s.apps.v1.Deployment(`${args.name}-deploy`, deploymentArgs, { parent: this });
 
-        // The Service exposes Jenkins to the external internet by providing load-balanced ingress for HTTP and HTTPS.
+        // The Service exposes Jenkins to the external internet by providing load-balanced ingress for HTTP.
         const service = new k8s.core.v1.Service(`${args.name}-service`, {
             metadata: {
                 name: args.name,
@@ -161,11 +194,6 @@ export class Instance extends pulumi.ComponentResource {
                         name: "http",
                         port: 80,
                         targetPort: "http",
-                    },
-                    {
-                        name: "https",
-                        port: 443,
-                        targetPort: "https",
                     },
                 ],
                 selector: {

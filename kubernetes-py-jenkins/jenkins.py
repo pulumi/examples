@@ -5,8 +5,10 @@ from typing import NamedTuple
 import base64
 import pulumi
 from pulumi import ResourceOptions
-from pulumi_kubernetes.apps.v1 import Deployment, DeploymentSpecArgs
+from pulumi_kubernetes.apps.v1 import Deployment, DeploymentSpecArgs, DeploymentStrategyArgs
 from pulumi_kubernetes.core.v1 import (
+    ConfigMap,
+    ConfigMapVolumeSourceArgs,
     ContainerArgs,
     ContainerPortArgs,
     EnvVarArgs,
@@ -15,6 +17,7 @@ from pulumi_kubernetes.core.v1 import (
     PersistentVolumeClaim,
     PersistentVolumeClaimSpecArgs,
     PersistentVolumeClaimVolumeSourceArgs,
+    PodSecurityContextArgs,
     PodSpecArgs,
     PodTemplateSpecArgs,
     ProbeArgs,
@@ -41,8 +44,8 @@ def create_deployment_args(name, credentials, resources, image=None) -> Deployme
         if image is not None
         else {
             "registry": "docker.io",
-            "repository": "bitnami/jenkins",
-            "tag": "2.121.2",
+            "repository": "jenkins/jenkins",
+            "tag": "lts",
             "pullPolicy": "IfNotPresent",
         }
     )
@@ -53,6 +56,10 @@ def create_deployment_args(name, credentials, resources, image=None) -> Deployme
         ObjectMetaArgs(name=name),
         DeploymentSpecArgs(
             replicas=1,
+            # Two instances must not use the volume at the same time.
+            strategy=DeploymentStrategyArgs(
+                type="Recreate",
+            ),
             selector=LabelSelectorArgs(
                 match_labels={
                     "app": name,
@@ -65,11 +72,21 @@ def create_deployment_args(name, credentials, resources, image=None) -> Deployme
                     },
                 ),
                 spec=PodSpecArgs(
+                    # Jenkins runs as user 1000 and has to be able to write to the volume.
+                    security_context=PodSecurityContextArgs(
+                        fs_group=1000,
+                    ),
                     volumes=[
                         VolumeArgs(
                             name="jenkins-data",
                             persistent_volume_claim=PersistentVolumeClaimVolumeSourceArgs(
                                 claim_name=name,
+                            ),
+                        ),
+                        VolumeArgs(
+                            name="jenkins-init",
+                            config_map=ConfigMapVolumeSourceArgs(
+                                name=name,
                             ),
                         ),
                     ],
@@ -102,10 +119,6 @@ def create_deployment_args(name, credentials, resources, image=None) -> Deployme
                                     name="http",
                                     container_port=8080,
                                 ),
-                                ContainerPortArgs(
-                                    name="https",
-                                    container_port=8443,
-                                ),
                             ],
                             liveness_probe=ProbeArgs(
                                 http_get=HTTPGetActionArgs(
@@ -128,7 +141,18 @@ def create_deployment_args(name, credentials, resources, image=None) -> Deployme
                             volume_mounts=[
                                 VolumeMountArgs(
                                     name="jenkins-data",
-                                    mount_path="/bitnami/jenkins",
+                                    mount_path="/var/jenkins_home",
+                                ),
+                                # The image copies the files in this folder to the volume, unless they are there already.
+                                VolumeMountArgs(
+                                    name="jenkins-init",
+                                    mount_path="/usr/share/jenkins/ref/config.xml",
+                                    sub_path="config.xml",
+                                ),
+                                VolumeMountArgs(
+                                    name="jenkins-init",
+                                    mount_path="/usr/share/jenkins/ref/init.groovy.d/admin.groovy",
+                                    sub_path="admin.groovy",
                                 ),
                             ],
                             resources=ResourceRequirementsArgs(
@@ -174,6 +198,20 @@ class Instance(pulumi.ComponentResource):
             opts=ResourceOptions(parent=self),
         )
 
+        # The ConfigMap contains the files that turn on security and create the user.
+        with open("config.xml") as config_xml, open("admin.groovy") as admin_groovy:
+            config_map = ConfigMap(
+                name + "-init",
+                metadata=ObjectMetaArgs(
+                    name=name,
+                ),
+                data={
+                    "config.xml": config_xml.read(),
+                    "admin.groovy": admin_groovy.read(),
+                },
+                opts=ResourceOptions(parent=self),
+            )
+
         # The PVC provides persistent storage for Jenkins states.
         pvc = PersistentVolumeClaim(
             name + "-pvc",
@@ -200,7 +238,7 @@ class Instance(pulumi.ComponentResource):
             opts=ResourceOptions(parent=self),
         )
 
-        # The Service exposes Jenkins to the external internet by providing load-balanced ingress for HTTP and HTTPS.
+        # The Service exposes Jenkins to the external internet by providing load-balanced ingress for HTTP.
         service = Service(
             name + "-service",
             metadata=ObjectMetaArgs(
@@ -213,11 +251,6 @@ class Instance(pulumi.ComponentResource):
                         name="http",
                         port=80,
                         target_port="http",
-                    ),
-                    ServicePortArgs(
-                        name="https",
-                        port=443,
-                        target_port="https",
                     ),
                 ],
                 selector={
