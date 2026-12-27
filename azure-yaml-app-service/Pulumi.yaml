@@ -64,7 +64,7 @@ resources:
       source:
         Fn::FileArchive: ./www
   appInsights:
-    type: azure-native:insights:Component
+    type: azure-native:applicationinsights:Component
     properties:
       resourceGroupName: ${appservicegroup.name}
       applicationType: web

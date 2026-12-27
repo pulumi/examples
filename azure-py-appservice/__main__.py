@@ -1,4 +1,4 @@
-import pulumi_azure_native.insights as insights
+import pulumi_azure_native.applicationinsights as applicationinsights
 import pulumi_azure_native.resources as resource
 import pulumi_azure_native.sql as sql
 import pulumi_azure_native.storage as storage
@@ -74,9 +74,9 @@ signed_blob_url = Output.concat(
     blob_sas.service_sas_token,
 )
 
-app_insights = insights.Component(
+app_insights = applicationinsights.Component(
     "appservice-ai",
-    application_type=insights.ApplicationType.WEB,
+    application_type=applicationinsights.ApplicationType.WEB,
     kind="web",
     ingestion_mode="applicationInsights",
     resource_group_name=resource_group.name,
