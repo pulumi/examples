@@ -25,6 +25,7 @@ group = aws.ec2.SecurityGroup(
 )
 
 user_data = """#!/bin/bash
+mkdir -p /srv/www && cd /srv/www
 echo "Hello, World!" > index.html
 nohup python3 -m http.server 80 >/dev/null 2>&1 &
 """

@@ -31,6 +31,7 @@ class WebServerStack : Stack
         });
 
         var userData = @"#!/bin/bash
+mkdir -p /srv/www && cd /srv/www
 echo ""Hello, World!"" > index.html
 nohup python3 -m http.server 80 >/dev/null 2>&1 &
 ";

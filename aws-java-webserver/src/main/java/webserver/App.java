@@ -47,6 +47,7 @@ public class App {
 
         final var userData =
                 "#!/bin/bash\n" +
+                        "mkdir -p /srv/www && cd /srv/www\n" +
                         "echo \"Hello, World!\" > index.html\n" +
                         "nohup python3 -m http.server 80 >/dev/null 2>&1 &";
 

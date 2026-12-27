@@ -22,6 +22,7 @@ const group = new aws.ec2.SecurityGroup("web-secgrp", {
 // (optional) create a simple web server using the startup script for the instance
 const userData =
 `#!/bin/bash
+mkdir -p /srv/www && cd /srv/www
 echo "Hello, World!" > index.html
 nohup python3 -m http.server 80 >/dev/null 2>&1 &`;
 

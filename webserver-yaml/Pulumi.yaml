@@ -32,6 +32,7 @@ resources:
       ami: ${ec2ami}
       userData: |-
           #!/bin/bash
+          mkdir -p /srv/www && cd /srv/www
           echo 'Hello, World from ${WebSecGrp.arn}!' > index.html
           nohup python3 -m http.server 80 >/dev/null 2>&1 &
       vpcSecurityGroupIds:
