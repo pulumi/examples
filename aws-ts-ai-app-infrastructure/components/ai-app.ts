@@ -60,7 +60,7 @@ export class AiApp extends pulumi.ComponentResource {
         const fn = new aws.lambda.Function(`${name}-function`, {
             name: functionName,
             role: role.arn,
-            runtime: aws.lambda.Runtime.NodeJS20dX,
+            runtime: aws.lambda.Runtime.NodeJS24dX,
             handler: "index.handler",
             timeout: 60,
             memorySize: 512,

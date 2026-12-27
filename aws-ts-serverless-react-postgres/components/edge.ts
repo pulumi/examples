@@ -136,7 +136,7 @@ export class Edge extends pulumi.ComponentResource {
 
         const lambdaFunction = new aws.lambda.Function(`${name}-fn`, {
             role: lambdaRole.arn,
-            runtime: aws.lambda.Runtime.NodeJS20dX,
+            runtime: aws.lambda.Runtime.NodeJS24dX,
             handler: "handler.handler",
             code: new pulumi.asset.FileArchive(args.apiHandlerPath),
             memorySize: args.functionMemoryMB,
