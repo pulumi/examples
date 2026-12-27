@@ -58,12 +58,12 @@ const canary = new aws.synthetics.Canary(`${baseName}-simple`, {
   artifactS3Location: pulumi.interpolate`s3://${canaryResultsS3Bucket.id}`,
   executionRoleArn: canaryExecutionRole.arn,
   handler: "exports.handler",
-  runtimeVersion: "syn-nodejs-puppeteer-3.5",
+  runtimeVersion: "syn-nodejs-puppeteer-19.0",
   schedule: {
       expression: "rate(1 minute)",
   },
   s3Bucket: canaryScriptsBucket.id,
-  s3Key: canaryScriptObject.id,
+  s3Key: canaryScriptObject.key,
   s3Version: canaryScriptObject.versionId,
   startCanary: true,
 });
