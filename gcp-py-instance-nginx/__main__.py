@@ -53,30 +53,20 @@ pulumi.export("instance_external_ip", instance_addr.address)
 # virtual machine with Google's [Container-Optimized OS](https://cloud.google.com/container-optimized-os/docs) running nginx as a Docker container
 #
 container_instance_addr = compute.address.Address("poc-container-instance")
-container_instance_metadata_script = """
-spec:
-    containers:
-        - name: manual-container-instance-1
-          image: 'gcr.io/cloud-marketplace/google/nginx1:latest'
-          stdin: false
-          tty: false
-    restartPolicy: Always
-
-# This container declaration format is not public API and may change without notice. Please
-# use gcloud command-line tool or Google Cloud Console to run Containers on Google Compute Engine.
+# The script runs at each boot: it starts the container, or creates it at the first boot.
+container_startup_script = """#!/bin/bash
+docker start nginx || docker run --detach --name nginx --restart always --publish 80:80 nginx
 """
 
 container_instance = compute.Instance(
     "poc-container-instance",
-    machine_type="f1-micro",
+    machine_type="e2-micro",
     boot_disk=compute.InstanceBootDiskArgs(
         initialize_params=compute.InstanceBootDiskInitializeParamsArgs(
-            image="cos-cloud/cos-stable-81-12871-69-0",
+            image="cos-cloud/cos-133-lts",
         )
     ),
-    metadata={
-        "gce-container-declaration": container_instance_metadata_script,
-    },
+    metadata_startup_script=container_startup_script,
     network_interfaces=[
         compute.InstanceNetworkInterfaceArgs(
             network=network.id,
@@ -98,6 +88,8 @@ container_instance = compute.Instance(
             "https://www.googleapis.com/auth/trace.append",
         ],
     ),
+    # Only one machine at a time can have the static address: delete the old one first.
+    opts=pulumi.ResourceOptions(delete_before_replace=True),
 )
 
 pulumi.export("container_instance_name", container_instance.name)
