@@ -16,7 +16,7 @@ async def return_ok():
 
 add_routes(
     app,
-    ChatOpenAI(),
+    ChatOpenAI(model="gpt-6-luna"),
     path="/openai",
 )
 

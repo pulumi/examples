@@ -349,7 +349,7 @@ const langserveTaskDefinition = new aws.ecs.TaskDefinition("langserve-task-defin
     executionRoleArn: langserveExecutionRole.arn,
     taskRoleArn: langserveTaskRole.arn,
     requiresCompatibilities: ["FARGATE"],
-    containerDefinitions: pulumi.all([langserveEcrImage.repoDigest, langserveSsmParameter.name, langserveLogGroup.name]).apply(([repoDigest, langserveSsmParameterName, langserveLogGroupName]) => JSON.stringify([{
+    containerDefinitions: pulumi.all([langserveEcrImage.repoDigest, langserveSsmParameter.name, langserveLogGroup.name, region]).apply(([repoDigest, langserveSsmParameterName, langserveLogGroupName, region]) => JSON.stringify([{
         name: `${pulumiProject}-${pulumiStack}-service`,
         image: repoDigest,
         cpu: 0,
