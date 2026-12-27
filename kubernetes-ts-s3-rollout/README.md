@@ -49,20 +49,21 @@ NGINX `Deployment`.
     Updating stack 's3-kube'
     Performing changes:
 
-         Type                           Name                  Status      Info
-     +   pulumi:pulumi:Stack            data-from-s3-s3-kube  created
-     +   ├─ aws:s3:Bucket               nginx-configs         created
-     +   ├─ aws:s3:BucketPolicy         bucketPolicy          created
-     +   ├─ aws:s3:BucketObject         default.conf          created
-     +   ├─ kubernetes:apps:Deployment  nginx                 created
-     +   └─ kubernetes:core:Service     nginx                 created
+         Type                               Name                  Status      Info
+     +   pulumi:pulumi:Stack                data-from-s3-s3-kube  created
+     +   ├─ aws:s3:Bucket                   nginx-configs         created
+     +   ├─ aws:s3:BucketPublicAccessBlock  public-access-block   created
+     +   ├─ aws:s3:BucketPolicy             bucketPolicy          created
+     +   ├─ aws:s3:BucketObject             default.conf          created
+     +   ├─ kubernetes:apps:Deployment      nginx                 created
+     +   └─ kubernetes:core:Service         nginx                 created
 
         ---outputs:---
         defaultConfUrl: "nginx-configs-4b9ea08.s3.amazonaws.com/default.conf"
         frontendIp    : "35.224.120.207"
 
-    info: 6 changes performed:
-        + 6 resources created
+    info: 7 changes performed:
+        + 7 resources created
     Update duration: 1m21.870672089s
     ```
 
