@@ -99,10 +99,11 @@ const userData = pulumi
   .apply(
     ([activationCode, activationId, clusterName]) => `#!/bin/bash
 # Download the ecs-anywhere install Script
-curl -o "ecs-anywhere-install.sh" "https://amazon-ecs-agent-packages-preview.s3.us-east-1.amazonaws.com/ecs-anywhere-install.sh" && sudo chmod +x ecs-anywhere-install.sh
+curl -o "ecs-anywhere-install.sh" "https://amazon-ecs-agent.s3.amazonaws.com/ecs-anywhere-install-latest.sh" && sudo chmod +x ecs-anywhere-install.sh
 
 # (Optional) Check integrity of the shell script
-curl -o "ecs-anywhere-install.sh.sha256" "https://amazon-ecs-agent-packages-preview.s3.us-east-1.amazonaws.com/ecs-anywhere-install.sh.sha256" && sha256sum -c ecs-anywhere-install.sh.sha256
+gpg --keyserver hkps://keyserver.ubuntu.com --recv-keys F34C3DDAE72926B079BEAEC6BCE9D9A42D51784F
+curl -o "ecs-anywhere-install.sh.asc" "https://amazon-ecs-agent.s3.amazonaws.com/ecs-anywhere-install-latest.sh.asc" && gpg --verify ecs-anywhere-install.sh.asc ecs-anywhere-install.sh
 
 # Run the install script
 sudo ./ecs-anywhere-install.sh \
@@ -119,7 +120,7 @@ for (let i = 1; i <= numberNodes; i++) {
   const droplet = new digitalocean.Droplet(`droplet-${i}`, {
     region: digitalocean.Region.NYC1,
     size: "s-1vcpu-2gb",
-    image: "ubuntu-20-04-x64",
+    image: "ubuntu-24-04-x64",
     userData: userData,
     tags: [loadBalancerTag.id],
   });
@@ -161,7 +162,7 @@ const taskDefinition = new aws.ecs.TaskDefinition("taskdefinition", {
   containerDefinitions: pulumi.jsonStringify([
     {
       name: "app",
-      image: image,
+      image: image.imageUri,
       cpu: 256,
       memory: 256,
       essential: true,
@@ -176,7 +177,7 @@ const taskDefinition = new aws.ecs.TaskDefinition("taskdefinition", {
         options: {
           "awslogs-group": logGroup.name,
           "awslogs-region": awsRegion,
-          "awslogs-stream-prefixs": logGroup.namePrefix,
+          "awslogs-stream-prefix": "ecs-anywhere",
         },
       },
     },
