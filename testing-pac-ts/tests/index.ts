@@ -3,6 +3,7 @@
 import * as aws from "@pulumi/aws";
 import * as policy from "@pulumi/policy";
 import * as pulumi from "@pulumi/pulumi";
+import { EC2 } from "@aws-sdk/client-ec2";
 
 const stackPolicy: policy.StackValidationPolicy = {
     name: "eks-test",
@@ -16,8 +17,8 @@ const stackPolicy: policy.StackValidationPolicy = {
         }
 
         const cluster = clusterResources[0].asType(aws.eks.Cluster)!;
-        if (cluster.version !== "1.13") {
-            reportViolation(`Expected EKS Cluster '${cluster.name}' version to be '1.13' but found '${cluster.version}'`);
+        if (cluster.version !== "1.37") {
+            reportViolation(`Expected EKS Cluster '${cluster.name}' version to be '1.37' but found '${cluster.version}'`);
         }
 
         const vpcId = cluster.vpcConfig.vpcId;
@@ -31,8 +32,8 @@ const stackPolicy: policy.StackValidationPolicy = {
             return;
         }
 
-        const ec2 = new aws.sdk.EC2({region: aws.config.region});
-        const response = await ec2.describeVpcs().promise();
+        const ec2 = new EC2({region: aws.config.region});
+        const response = await ec2.describeVpcs({});
         const defaultVpc = response.Vpcs?.find(vpc => vpc.IsDefault);
         if (!defaultVpc) {
             reportViolation("Default VPC not found");
