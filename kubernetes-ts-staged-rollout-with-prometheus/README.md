@@ -12,21 +12,30 @@ The relevant gating code in `index.ts` looks like this:
 
 ```typescript
 // Canary ring. Replicate instrumented Pod 3 times.
-const canary = new k8s.apps.v1beta1.Deployment(
+const canaryLabels = { app: "example-app", ring: "canary" };
+const canary = new k8s.apps.v1.Deployment(
     "canary-example-app",
-    { spec: { replicas: 1, template: instrumentedPod } },
+    {
+        spec: {
+            replicas: 1,
+            selector: { matchLabels: canaryLabels },
+            template: instrumentedPod(canaryLabels)
+        }
+    },
     { dependsOn: p8sDeployment }
 );
 
 // Staging ring. Replicate instrumented Pod 10 times.
-const staging = new k8s.apps.v1beta1.Deployment("staging-example-app", {
+const stagingLabels = { app: "example-app", ring: "staging" };
+const staging = new k8s.apps.v1.Deployment("staging-example-app", {
     metadata: {
         annotations: {
             // Check P90 latency is < 100,000 microseconds. Returns a `Promise<string>` with the P90
             // response time. It must resolve correctly before this deployment rolls out. In
             // general any `Promise<T>` could go here.
             "example.com/p90ResponseTime": util.checkHttpLatency(canary, containerName, {
-                durationSeconds: 60,
+                // Prometheus scrapes the Pod once per minute, so the check has to last longer.
+                durationSeconds: 120,
                 quantile: 0.9,
                 thresholdMicroseconds: 100000,
                 prometheusEndpoint: `localhost:${localPort}`,
@@ -34,13 +43,17 @@ const staging = new k8s.apps.v1beta1.Deployment("staging-example-app", {
             })
         }
     },
-    spec: { replicas: 1, template: instrumentedPod }
+    spec: {
+        replicas: 1,
+        selector: { matchLabels: stagingLabels },
+        template: instrumentedPod(stagingLabels)
+    }
 });
 ```
 
 When the program is run, it will look something like the following (although this is sped up by 8x).
-The majority of the time is taken up by deploying Prometheus. Towards the end, at the bottom, you
-can see `canary-example-app` and `canary-staging-app` created.
+Most of the time is taken up by deploying Prometheus and by the check, which takes 2 minutes.
+Towards the end, at the bottom, you can see `canary-example-app` and `canary-staging-app` created.
 
 ![gatedDeployment](images/gatedDeployment.gif "Deployment gated by Prometheus check")
 
@@ -78,54 +91,46 @@ can see `canary-example-app` and `canary-staging-app` created.
    The update looks something like this:
 
    ```
-   Updating stack 'staged-rollout'
-   Performing changes:
+   Updating (staged-rollout):
 
-        Type                           Name                 Status      Info
-    +   pulumi:pulumi:Stack                                            prometheus-staged-rollout
-    +   ├─ kubernetes:helm.sh:Chart                                    p8s                                created
-    +   │  ├─ kubernetes:core:ServiceAccount                           p8s-prometheus-alertmanager        created
-    +   │  ├─ kubernetes:core:ServiceAccount                           p8s-prometheus-pushgateway         created
-    +   │  ├─ kubernetes:core:ServiceAccount                           p8s-prometheus-kube-state-metrics  created
-    +   │  ├─ kubernetes:core:ServiceAccount                           p8s-prometheus-server              created
-    +   │  ├─ kubernetes:core:ServiceAccount                           p8s-prometheus-node-exporter       created
-    +   │  ├─ kubernetes:core:ConfigMap                                p8s-prometheus-alertmanager        created
-    +   │  ├─ kubernetes:rbac.authorization.k8s.io:ClusterRoleBinding  p8s-prometheus-server              created
-    +   │  ├─ kubernetes:core:PersistentVolumeClaim                    p8s-prometheus-server              created
-    +   │  ├─ kubernetes:rbac.authorization.k8s.io:ClusterRoleBinding  p8s-prometheus-kube-state-metrics  created
-    +   │  ├─ kubernetes:core:ConfigMap                                p8s-prometheus-server              created
-    +   │  ├─ kubernetes:core:PersistentVolumeClaim                    p8s-prometheus-alertmanager        created
-    +   │  ├─ kubernetes:core:Service                                  p8s-prometheus-alertmanager        created
-    +   │  ├─ kubernetes:core:Service                                  p8s-prometheus-kube-state-metrics  created
-    +   │  ├─ kubernetes:core:Service                                  p8s-prometheus-pushgateway         created
-    +   │  ├─ kubernetes:core:Service                                  p8s-prometheus-node-exporter       created
-    +   │  ├─ kubernetes:extensions:Deployment                         p8s-prometheus-kube-state-metrics  created
-    +   │  ├─ kubernetes:core:Service                                  p8s-prometheus-server              created
-    +   │  ├─ kubernetes:extensions:Deployment                         p8s-prometheus-pushgateway         created
-    +   │  ├─ kubernetes:rbac.authorization.k8s.io:ClusterRole         p8s-prometheus-kube-state-metrics  created
-    +   │  ├─ kubernetes:extensions:DaemonSet                          p8s-prometheus-node-exporter       created
-    +   │  ├─ kubernetes:extensions:Deployment                         p8s-prometheus-alertmanager        created
-    +   │  ├─ kubernetes:extensions:Deployment                         p8s-prometheus-server              created
-    +   │  └─ kubernetes:rbac.authorization.k8s.io:ClusterRole         p8s-prometheus-server              created
-    +   ├─ kubernetes:apps:Deployment                                  canary-example-app                 created
-    +   └─ kubernetes:apps:Deployment                                  staging-example-app                created
+        Type                                                              Name                                  Status
+    +   pulumi:pulumi:Stack                                               staged-rollout-staged-rollout         created
+    +   ├─ kubernetes:helm.sh/v3:Chart                                    p8s                                   created
+    +   │  ├─ kubernetes:rbac.authorization.k8s.io/v1:ClusterRoleBinding  p8s-prometheus-server                 created
+    +   │  ├─ kubernetes:core/v1:ServiceAccount                           default/p8s-prometheus-pushgateway    created
+    +   │  ├─ kubernetes:rbac.authorization.k8s.io/v1:ClusterRoleBinding  p8s-kube-state-metrics                created
+    +   │  ├─ kubernetes:rbac.authorization.k8s.io/v1:ClusterRole         p8s-prometheus-server                 created
+    +   │  ├─ kubernetes:core/v1:Service                                  default/p8s-prometheus-node-exporter  created
+    +   │  ├─ kubernetes:core/v1:Service                                  default/p8s-prometheus-pushgateway    created
+    +   │  ├─ kubernetes:core/v1:PersistentVolumeClaim                    default/p8s-prometheus-server         created
+    +   │  ├─ kubernetes:rbac.authorization.k8s.io/v1:ClusterRole         p8s-kube-state-metrics                created
+    +   │  ├─ kubernetes:apps/v1:Deployment                               default/p8s-prometheus-server         created
+    +   │  ├─ kubernetes:apps/v1:DaemonSet                                default/p8s-prometheus-node-exporter  created
+    +   │  ├─ kubernetes:core/v1:Service                                  default/p8s-kube-state-metrics        created
+    +   │  ├─ kubernetes:core/v1:ServiceAccount                           default/p8s-prometheus-node-exporter  created
+    +   │  ├─ kubernetes:core/v1:Service                                  default/p8s-prometheus-server         created
+    +   │  ├─ kubernetes:core/v1:ConfigMap                                default/p8s-prometheus-server         created
+    +   │  ├─ kubernetes:apps/v1:Deployment                               default/p8s-kube-state-metrics        created
+    +   │  ├─ kubernetes:core/v1:ServiceAccount                           default/p8s-kube-state-metrics        created
+    +   │  ├─ kubernetes:apps/v1:Deployment                               default/p8s-prometheus-pushgateway    created
+    +   │  └─ kubernetes:core/v1:ServiceAccount                           default/p8s-prometheus-server         created
+    +   ├─ kubernetes:apps/v1:Deployment                                  canary-example-app                    created
+    +   └─ kubernetes:apps/v1:Deployment                                  staging-example-app                   created
 
    Diagnostics:
-     pulumi:pulumi:Stack: prometheus-test-p8s
-       info: Checking HTTP metrics
+     pulumi:pulumi:Stack (staged-rollout-staged-rollout):
+       Checking HTTP metrics
 
-       ---outputs:---
-     + p90ResponseTime: "8221.236"
+   Outputs:
+       p90ResponseTime: "52450.26503454281"
 
-   info: 2 changes performed:
-       + 2 resources created
-         26 resources unchanged
-   Update duration: 7.362744393s
+   Resources:
+       + 22 created
 
-   Permalink: https://app.pulumi.com/hausdorff/test-p8s/updates/1
+   Duration: 2m57s
    ```
 
-   One useful sidenote, we can see here in the `---outputs:---` section that the `p90ResponseTime`
+   One useful sidenote, we can see here in the `Outputs` section that the `p90ResponseTime`
    that was computed by the promise is `export`ed, which causes Pulumi to report its value just
    before it terminates.
 
