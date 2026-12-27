@@ -195,11 +195,11 @@ export class LandingZone extends pulumi.ComponentResource {
 
         // --- Audit logging (CloudTrail) ------------------------------------
 
-        const auditBucket = new aws.s3.BucketV2(`${name}-audit`, {
+        const auditBucket = new aws.s3.Bucket(`${name}-audit`, {
             forceDestroy: true,
             tags,
         }, parent);
-        new aws.s3.BucketServerSideEncryptionConfigurationV2(`${name}-audit-sse`, {
+        new aws.s3.BucketServerSideEncryptionConfiguration(`${name}-audit-sse`, {
             bucket: auditBucket.id,
             rules: [{
                 applyServerSideEncryptionByDefault: {
@@ -208,7 +208,7 @@ export class LandingZone extends pulumi.ComponentResource {
                 },
             }],
         }, parent);
-        new aws.s3.BucketLifecycleConfigurationV2(`${name}-audit-lifecycle`, {
+        new aws.s3.BucketLifecycleConfiguration(`${name}-audit-lifecycle`, {
             bucket: auditBucket.id,
             rules: [{
                 id: "retain",

@@ -163,7 +163,7 @@ export class Edge extends pulumi.ComponentResource {
             return stripped.replace(/\/$/, "");
         });
 
-        const bucket = new aws.s3.BucketV2(`${name}-site`, {
+        const bucket = new aws.s3.Bucket(`${name}-site`, {
             forceDestroy: true,
             tags: args.tags,
         }, parent);
