@@ -9,6 +9,8 @@ This test deploys a static website as an AWS S3 bucket and checks that the site 
 1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/)
 2. [Configure AWS credentials](https://www.pulumi.com/docs/intro/cloud-providers/aws/setup/)
 3. [Install Go](https://www.pulumi.com/docs/intro/languages/go/)
+4. [Install Node.js](https://www.pulumi.com/docs/iac/languages-sdks/javascript/)
+5. [Install Yarn](https://classic.yarnpkg.com/en/docs/install), which the test uses to install the packages of the program
 
 ## Running the tests
 
