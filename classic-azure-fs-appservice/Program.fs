@@ -52,13 +52,13 @@ let infra () =
                  ResourceGroupName = io resourceGroup.Name))
 
     let config = Config()
-    let username = config.Get "sqlAdmin"
+    let username = config.Get "sqlAdmin" |> Option.ofObj |> Option.defaultValue "pulumi"
     let password = config.RequireSecret "sqlPassword"
     let sqlServer = 
         Server("sql", 
             ServerArgs
                (ResourceGroupName = io resourceGroup.Name,
-                AdministratorLogin = input (if not(isNull username) then username else "pulumi"),
+                AdministratorLogin = input username,
                 AdministratorLoginPassword = io password,
                 Version = input "12.0"))
 
