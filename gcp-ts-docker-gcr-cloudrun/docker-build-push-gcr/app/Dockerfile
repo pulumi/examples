@@ -10,5 +10,8 @@ RUN bundle install
 # Copy local code to the container image.
 COPY . ./
 
+# In development mode, its default, Sinatra rejects the host names of Cloud Run.
+ENV APP_ENV=production
+
 # Run the web service on container startup.
 CMD ["ruby", "./app.rb"]
