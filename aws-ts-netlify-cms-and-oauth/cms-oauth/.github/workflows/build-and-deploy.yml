@@ -16,7 +16,7 @@ jobs:
         - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
 
         - name: Install Pulumi CLI
-          uses: pulumi/action-install-pulumi-cli@releases/v1
+          uses: pulumi/actions@0ce33695f880624d4f27bd6db25e680c7df4d551 # v7
 
         - name: Install pulumi deps
           run: yarn install --cwd infrastructure
