@@ -1,7 +1,7 @@
 package main
 
 import (
-	"io/ioutil"
+	"os"
 
 	appsv1 "github.com/pulumi/pulumi-kubernetes/sdk/v4/go/kubernetes/apps/v1"
 	corev1 "github.com/pulumi/pulumi-kubernetes/sdk/v4/go/kubernetes/core/v1"
@@ -24,7 +24,7 @@ func main() {
 
 		// nginx Configuration data to proxy traffic to `pulumi.github.io`. Read from
 		// `default.conf` file.
-		dat, err := ioutil.ReadFile("default.conf")
+		dat, err := os.ReadFile("default.conf")
 		if err != nil {
 			return err
 		}
