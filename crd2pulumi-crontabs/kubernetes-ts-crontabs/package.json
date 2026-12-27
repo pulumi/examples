@@ -5,8 +5,11 @@
         "typescript": "^5.0.0"
     },
     "dependencies": {
-        "@pulumi/pulumi": "3.228.0",
-        "@pulumi/kubernetes": "4.28.0",
-        "@pulumi/kubernetesx": "^0.30.0"
+        "@pulumi/crontabs": "file:sdks/crontabs",
+        "@pulumi/kubernetes": "4.35.2",
+        "@pulumi/pulumi": "3.283.0"
+    },
+    "allowScripts": {
+        "file:sdks/crontabs": true
     }
 }
