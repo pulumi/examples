@@ -1,5 +1,5 @@
 name: azure-mean
-description: A simple Deployment running nginx, exposed to the Internet with a Service
+description: A Helm chart deployed to AKS that stores TODOs in an Azure Cosmos DB MongoDB API
 runtime: nodejs
 template:
   config:
@@ -8,8 +8,5 @@ template:
       default: public
     azure:subscriptionId:
       description: The Azure Subscription to deploy into
-    password:
-      description: Your cluster password
-      secret: true
     sshPublicKey:
       description: Your SSH public key (generate with `ssh-keygen -t rsa -f key.rsa`)
