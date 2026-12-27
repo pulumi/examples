@@ -7,6 +7,3 @@ template:
       description: The Google Cloud project to deploy into
     gcp:zone:
       description: The Google Cloud zone
-    password:
-      description: Your cluster password
-      secret: true

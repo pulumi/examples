@@ -26,7 +26,6 @@ This example assumes that you have GCP's `gcloud` CLI on your path. This is inst
     ```bash
     pulumi config set gcp:project [your-gcp-project-here]
     pulumi config set gcp:zone us-west1-a
-    pulumi config set password --secret [your-cluster-password-here]
     pulumi config set master_version #any valid master version
     ```
 
