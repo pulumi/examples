@@ -2,26 +2,26 @@
 
 const pulumi = require("@pulumi/pulumi");
 const linode = require("@pulumi/linode");
-const debian9 = "linode/debian9";
+const debian13 = "linode/debian13";
 
 // (optional) create a simple web server using a startup script for the instance
 const startupScript = `#!/bin/bash
 echo "Hello, World!" > index.html
-nohup python -m SimpleHTTPServer 80 >/dev/null 2>&1 &`;
+nohup python3 -m http.server 80 >/dev/null 2>&1 &`;
 
 const profile = pulumi.output(linode.getProfile({ async: true }));
 
 const stackscript = new linode.StackScript("simple-server", {
   label: "simple-server",
   script: startupScript,
-  description: "SimpleHTTPServer example StackScript",
-  images: [debian9],
+  description: "http.server example StackScript",
+  images: [debian13],
 });
 
 const linodeInstance = new linode.Instance("instance", {
   instanceType: "g6-nanode-1",
   stackscriptId: stackscript.id,
-  image: debian9,
+  image: debian13,
   region: "us-east",
   // Include all "LISH" registered SSH Keys
   authorizedKeys: profile.authorizedKeys,
