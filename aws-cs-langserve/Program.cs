@@ -133,7 +133,7 @@ return await Deployment.RunAsync(() =>
     {
         VpcId = langserveVpc.Id,
         CidrBlock = subnet1Cidr,
-        AvailabilityZone = region.Apply(getRegionResult => $"{getRegionResult.Name}a"),
+        AvailabilityZone = region.Apply(getRegionResult => $"{getRegionResult.Region}a"),
         MapPublicIpOnLaunch = true,
         Tags = 
         {
@@ -145,7 +145,7 @@ return await Deployment.RunAsync(() =>
     {
         VpcId = langserveVpc.Id,
         CidrBlock = subnet2Cidr,
-        AvailabilityZone = region.Apply(getRegionResult => $"{getRegionResult.Name}b"),
+        AvailabilityZone = region.Apply(getRegionResult => $"{getRegionResult.Region}b"),
         MapPublicIpOnLaunch = true,
         Tags = 
         {
@@ -558,7 +558,7 @@ return await Deployment.RunAsync(() =>
                         ["options"] = new Dictionary<string, object?>
                         {
                             ["awslogs-group"] = langserveLogGroupName,
-                            ["awslogs-region"] = region.Apply(getRegionResult => getRegionResult.Name),
+                            ["awslogs-region"] = region.Apply(getRegionResult => getRegionResult.Region),
                             ["awslogs-stream-prefix"] = "pulumi-langserve",
                         },
                     },

@@ -40,8 +40,8 @@ if open_api_key is None:
 region = aws.get_region()
 
 availability_zones = [
-    f"{region.name}a",
-    f"{region.name}b",
+    f"{region.region}a",
+    f"{region.region}b",
 ]
 current = aws.get_caller_identity_output()
 pulumi_project = pulumi.get_project()
@@ -449,7 +449,7 @@ langserve_task_definition = aws.ecs.TaskDefinition(
                         "logDriver": "awslogs",
                         "options": {
                             "awslogs-group": args[2],
-                            "awslogs-region": region.name,
+                            "awslogs-region": region.region,
                             "awslogs-stream-prefix": "pulumi-langserve",
                         },
                     },
