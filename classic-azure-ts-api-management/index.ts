@@ -10,6 +10,9 @@ const resourceGroup = new azure.core.ResourceGroup("resourceGroup");
 // It accepts a name in the query string and returns a JSON back with the greeting and timestamp.
 const httpFunction = new azure.appservice.HttpEventSubscription("greeting-func", {
     resourceGroup,
+    // The default is Node.js 14, which Azure Functions no longer supports. Node.js 24 needs a 64-bit process.
+    nodeVersion: "~24",
+    siteConfig: { use32BitWorkerProcess: false },
     callback: async (context, request) => {
         return {
             status: 200,
