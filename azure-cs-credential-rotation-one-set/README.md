@@ -77,3 +77,5 @@ Once you've finished experimenting, tear down your stack's resources by destroyi
 pulumi destroy
 pulumi stack rm
 ```
+
+Azure keeps the deleted Key Vault and its name for 90 days. To list deleted vaults, run `az keyvault list-deleted`. To remove one immediately, run `az keyvault purge --name NAME`.

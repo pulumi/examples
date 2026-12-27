@@ -2,12 +2,13 @@
 
 using System;
 using Pulumi;
+using Pulumi.AzureNative.ApplicationInsights;
 using Pulumi.AzureNative.Authorization;
 using Pulumi.AzureNative.EventGrid.Inputs;
 using Pulumi.AzureNative.EventGrid;
-using Pulumi.AzureNative.Insights;
 using Pulumi.AzureNative.KeyVault;
 using Pulumi.AzureNative.KeyVault.Inputs;
+using Pulumi.AzureNative.OperationalInsights;
 using Pulumi.AzureNative.Resources;
 using Pulumi.AzureNative.Sql;
 using Pulumi.AzureNative.Storage;
@@ -16,6 +17,7 @@ using Pulumi.AzureNative.Web.Inputs;
 using Pulumi.Random;
 using KeyVault = Pulumi.AzureNative.KeyVault;
 using Storage = Pulumi.AzureNative.Storage;
+using ManagedServiceIdentityArgs = Pulumi.AzureNative.Web.Inputs.ManagedServiceIdentityArgs;
 using ManagedServiceIdentityType = Pulumi.AzureNative.Web.ManagedServiceIdentityType;
 
 internal class AppStack : Stack
@@ -53,12 +55,17 @@ internal class AppStack : Stack
 
         var storageAccount = new StorageAccount("storageaccount", new StorageAccountArgs
         {
-            Kind = "Storage",
+            Kind = "StorageV2",
             ResourceGroupName = resourceGroup.Name,
             Sku = new Storage.Inputs.SkuArgs
             {
                 Name = "Standard_LRS"
             },
+        });
+
+        var workspace = new Workspace("workspace", new WorkspaceArgs
+        {
+            ResourceGroupName = resourceGroup.Name,
         });
 
         var appInsights = new Component("appInsights", new ComponentArgs
@@ -67,6 +74,7 @@ internal class AppStack : Stack
             ResourceGroupName = resourceGroup.Name,
             ApplicationType = "web",
             Kind = "web",
+            WorkspaceResourceId = workspace.Id,
             Tags =
             {
                 //{ "[concat('hidden-link:', resourceId('Microsoft.Web/sites', parameters('functionAppName')))]", "Resource" },
@@ -127,8 +135,8 @@ internal class AppStack : Stack
                     },
                     new NameValuePairArgs
                     {
-                        Name = "APPINSIGHTS_INSTRUMENTATIONKEY",
-                        Value = appInsights.InstrumentationKey,
+                        Name = "APPLICATIONINSIGHTS_CONNECTION_STRING",
+                        Value = appInsights.ConnectionString,
                     },
                 },
             },
@@ -195,7 +203,7 @@ internal class AppStack : Stack
                     Name = KeyVault.SkuName.Standard,
                 },
                 TenantId = tenantId,
-                EnableSoftDelete = false,   // NOTE: This should be enabled in production.
+                EnableRbacAuthorization = false,   // The default is Azure RBAC, which ignores the access policies.
             },
             ResourceGroupName = resourceGroup.Name,
         });
