@@ -12,37 +12,6 @@ import pulumi_aws.route53
 import pulumi_aws.s3
 
 
-def setup_acl(bucket_name, bucket, acl):
-    bucket_ownership_controls = pulumi_aws.s3.BucketOwnershipControls(
-        bucket_name,
-        bucket=bucket.bucket,
-        rule={
-            "object_ownership": "BucketOwnerPreferred",
-        },
-    )
-
-    public_access_block = pulumi_aws.s3.BucketPublicAccessBlock(
-        bucket_name,
-        bucket=bucket.bucket,
-        block_public_acls=False,
-        block_public_policy=False,
-        ignore_public_acls=False,
-        restrict_public_buckets=False,
-    )
-
-    content_bucket_acl = pulumi_aws.s3.BucketAcl(
-        bucket_name,
-        bucket=content_bucket.bucket,
-        acl=acl,
-        opts=ResourceOptions(
-            depends_on=[
-                bucket_ownership_controls,
-                public_access_block,
-            ]
-        ),
-    )
-
-
 def get_domain_and_subdomain(domain):
     """
     Returns the subdomain and the parent domain.
@@ -81,6 +50,36 @@ content_bucket_website = pulumi_aws.s3.BucketWebsiteConfiguration(
     bucket=content_bucket.bucket,
     index_document={"suffix": "index.html"},
     error_document={"key": "404.html"},
+)
+
+# CloudFront reads the files from the website endpoint of S3, which serves only public files.
+# New buckets block public access by default, and S3 then rejects the public policy below.
+content_bucket_public_access_block = pulumi_aws.s3.BucketPublicAccessBlock(
+    "content-bucket",
+    bucket=content_bucket.bucket,
+    block_public_acls=False,
+    block_public_policy=False,
+    ignore_public_acls=False,
+    restrict_public_buckets=False,
+)
+
+content_bucket_policy = pulumi_aws.s3.BucketPolicy(
+    "content-bucket",
+    bucket=content_bucket.bucket,
+    policy=Output.json_dumps(
+        {
+            "Version": "2012-10-17",
+            "Statement": [
+                {
+                    "Effect": "Allow",
+                    "Principal": "*",
+                    "Action": ["s3:GetObject"],
+                    "Resource": [Output.concat(content_bucket.arn, "/*")],
+                }
+            ],
+        }
+    ),
+    opts=ResourceOptions(depends_on=[content_bucket_public_access_block]),
 )
 
 
@@ -163,7 +162,13 @@ if certificate_arn is None:
 
 # Create a logs bucket for the CloudFront logs
 logs_bucket = pulumi_aws.s3.Bucket(f"{target_domain}-logs")
-setup_acl("requestLogs", logs_bucket, "private")
+
+# New buckets have ACLs disabled, but CloudFront only accepts a log bucket that has them enabled.
+logs_bucket_ownership = pulumi_aws.s3.BucketOwnershipControls(
+    "requestLogs",
+    bucket=logs_bucket.bucket,
+    rule={"object_ownership": "BucketOwnerPreferred"},
+)
 
 # Create the CloudFront distribution
 cdn = pulumi_aws.cloudfront.Distribution(
@@ -224,6 +229,7 @@ cdn = pulumi_aws.cloudfront.Distribution(
     # CloudFront typically takes 15 minutes to fully deploy a new distribution.
     # Skip waiting for that to complete.
     wait_for_deployment=False,
+    opts=ResourceOptions(depends_on=[logs_bucket_ownership]),
 )
 
 

@@ -85,8 +85,6 @@ const contentFile = new aws.s3.BucketObject(
     relativeFilePath,
     {
         key: relativeFilePath,
-
-        acl: "public-read",
         bucket: contentBucket,
         contentType: mime.getType(filePath) || undefined,
         source: new pulumi.asset.FileAsset(filePath),
