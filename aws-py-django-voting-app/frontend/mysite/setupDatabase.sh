@@ -1,5 +1,5 @@
 #!/bin/bash
-set -exu
+set -eu
 python3 /mysite/manage.py makemigrations
 python3 /mysite/manage.py migrate
 export DJANGO_SUPERUSER_PASSWORD=$DJANGO_PASSWORD 

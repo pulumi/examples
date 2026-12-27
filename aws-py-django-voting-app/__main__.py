@@ -1,6 +1,5 @@
 # Copyright 2016-2020, Pulumi Corporation.  All rights reserved.
 
-import base64
 import json
 
 import pulumi
@@ -127,7 +126,7 @@ task_policy_attachment = aws.iam.RolePolicyAttachment(
 )
 
 # Creating storage space to upload a docker image of our app to
-app_ecr_repo = aws.ecr.Repository("app-ecr-repo", image_tag_mutability="MUTABLE")
+app_ecr_repo = aws.ecr.Repository("app-ecr-repo", image_tag_mutability="MUTABLE", force_delete=True)
 
 # Attaching an application life cycle policy to the storage
 app_lifecycle_policy = aws.ecr.LifecyclePolicy(
@@ -186,11 +185,18 @@ mysql_provider = mysql.Provider(
     endpoint=mysql_rds_server.endpoint,
     username=sql_admin_name,
     password=sql_admin_password,
+    # Encrypts the connection, but does not verify the certificate of the server. MySQL 9.7 on
+    # RDS does not accept a connection without TLS
+    tls="skip-verify",
 )
 
 # Initializing a basic database on the RDS instance
 mysql_database = mysql.Database(
-    "mysql-database", name="votes", opts=pulumi.ResourceOptions(provider=mysql_provider)
+    "mysql-database",
+    name="votes",
+    default_character_set="utf8mb4",
+    default_collation="utf8mb4_0900_ai_ci",
+    opts=pulumi.ResourceOptions(provider=mysql_provider),
 )
 
 # Creating a user which will be used to manage MySQL tables
@@ -202,14 +208,15 @@ mysql_user = mysql.User(
     opts=pulumi.ResourceOptions(provider=mysql_provider),
 )
 
-# The user only needs the "SELECT", "UPDATE", "INSERT", and "DELETE" permissions to function
+# The user only needs the "SELECT", "UPDATE", "INSERT", and "DELETE" permissions to function.
+# They are deleted together with the user
 mysql_access_grant = mysql.Grant(
     "mysql-access-grant",
     user=mysql_user.user,
     host=mysql_user.host,
     database=mysql_database.name,
     privileges=["SELECT", "UPDATE", "INSERT", "DELETE"],
-    opts=pulumi.ResourceOptions(provider=mysql_provider),
+    opts=pulumi.ResourceOptions(provider=mysql_provider, deleted_with=mysql_user),
 )
 
 # The application's frontend: A Django service
@@ -220,10 +227,6 @@ django_targetgroup = aws.lb.TargetGroup(
     port=80,
     protocol="TCP",
     target_type="ip",
-    stickiness=aws.lb.TargetGroupStickinessArgs(
-        enabled=False,
-        type="lb_cookie",
-    ),
     vpc_id=app_vpc.id,
 )
 
@@ -252,29 +255,22 @@ django_listener = aws.lb.Listener(
 
 # Creating a Docker image from "./frontend/Dockerfile", which we will use
 # to upload our app
-
-
-def get_registry_info(creds):
-    decoded = base64.b64decode(creds.authorization_token).decode()
-    parts = decoded.split(":")
-    if len(parts) != 2:
-        raise Exception("Invalid credentials")
-
-    username = parts[0]
-    password = parts[1]
-    return docker.ImageRegistry(server=creds.proxy_endpoint, username=username, password=password)
-
-
-app_registry = aws.ecr.get_authorization_token_output(app_ecr_repo.registry_id).apply(
-    get_registry_info
-)
+app_registry_token = aws.ecr.get_authorization_token_output(registry_id=app_ecr_repo.registry_id)
 
 django_image = docker.Image(
     "django-dockerimage",
     image_name=app_ecr_repo.repository_url,
-    build="./frontend",
+    build=docker.DockerBuildArgs(
+        context="./frontend",
+        # Fargate uses x86_64 by default. Without this line, an ARM machine builds an ARM image.
+        platform="linux/amd64",
+    ),
     skip_push=False,
-    registry=app_registry,
+    registry=docker.RegistryArgs(
+        server=app_registry_token.proxy_endpoint,
+        username=app_registry_token.user_name,
+        password=pulumi.Output.secret(app_registry_token.password),
+    ),
 )
 
 # Creating a Cloudwatch instance to store the logs that the ECS services produce
@@ -298,7 +294,7 @@ django_database_task_definition = aws.ecs.TaskDefinition(
         [
             {
                 "name": "django-container",
-                "image": django_image.image_name,
+                "image": django_image.repo_digest,
                 "memory": 512,
                 "essential": True,
                 "portMappings": [{"containerPort": 80, "hostPort": 80, "protocol": "tcp"}],
@@ -367,7 +363,7 @@ django_site_task_definition = aws.ecs.TaskDefinition(
         [
             {
                 "name": "django-container",
-                "image": django_image.image_name,
+                "image": django_image.repo_digest,
                 "memory": 512,
                 "essential": True,
                 "portMappings": [{"containerPort": 80, "hostPort": 80, "protocol": "tcp"}],
