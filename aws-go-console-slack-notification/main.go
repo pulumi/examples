@@ -155,8 +155,6 @@ func upRegion(ctx *pulumi.Context, regionName string) error {
 		},
 	},
 		pulumi.Provider(awsProvider), pulumi.Parent(bucket), pulumi.DependsOn([]pulumi.Resource{bucket, bucketPolicy}),
-		// Ignore changes to eventSelectors until https://github.com/terraform-providers/terraform-provider-aws/issues/11712 is resolved.
-		pulumi.IgnoreChanges([]string{"eventSelectors"}),
 	)
 	if err != nil {
 		return err
