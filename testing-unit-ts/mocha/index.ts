@@ -17,18 +17,18 @@ const amiId = isPreview ? Promise.resolve("ami-0deadbeefdeadbeef") : aws.ec2.get
     owners: ["099720109477"],
     filters: [{
         name: "name",
-        values: ["ubuntu/images/hvm-ssd/ubuntu-bionic-18.04-amd64-server-*"],
+        values: ["ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-*"],
     }],
 }).then(ami => ami.id);
 
 export const server = new aws.ec2.Instance("web-server-www", {
-    instanceType: "t2.micro",
+    instanceType: "t3.micro",
     vpcSecurityGroupIds: [ group.id ], // reference the group object above
     ami: amiId,
     // comment to fail a test:
     tags: { Name: "www-server" },   // name tag
     // uncomment to fail a test:
-    // userData: `#!/bin/bash echo "Hello, World!" > index.html nohup python -m SimpleHTTPServer 80 &`,
+    // userData: `#!/bin/bash\necho "Hello, World!" > index.html\nnohup python3 -m http.server 80 &`,
 });
 
 export const publicIp = server.publicIp;
