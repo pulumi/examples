@@ -88,7 +88,7 @@ func main() {
 				return fmt.Sprintf("%s/%s:v1.0.0", result, customImage), nil
 			}).(pulumi.StringOutput),
 			Build: &docker.DockerBuildArgs{Context: pulumi.String(fmt.Sprintf("./%s", customImage))},
-			Registry: &docker.ImageRegistryArgs{
+			Registry: &docker.RegistryArgs{
 				Server:   registry.LoginServer,
 				Username: adminUsername,
 				Password: adminPassword,
