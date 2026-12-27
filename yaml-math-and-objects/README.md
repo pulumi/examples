@@ -12,6 +12,7 @@ This project is meant to provide some YAML program examples for these use-cases.
 ## Prerequisites
 
 1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/)
+2. [Install `bc`](https://www.gnu.org/software/bc/), which the program uses to calculate `minLower`
 
 ## Deploying the example
 
