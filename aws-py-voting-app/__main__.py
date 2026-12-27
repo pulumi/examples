@@ -279,6 +279,8 @@ flask_image_dockerbuild = docker_build.Image(
     context=docker_build.BuildContextArgs(
         location="./frontend",
     ),
+    # Fargate uses x86_64 by default. Without this line, an ARM machine builds an ARM image.
+    platforms=[docker_build.Platform.LINUX_AMD64],
     push=True,
     registries=[app_registry],
 )

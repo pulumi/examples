@@ -34,6 +34,8 @@ const repo = new awsx.ecr.Repository("repo", {});
 const image = new awsx.ecr.Image("voting-app-frontend", {
     repositoryUrl: repo.url,
     context: "./frontend",
+    // Fargate uses x86_64 by default. Without this line, an ARM machine builds an ARM image.
+    platform: "linux/amd64",
 });
 const frontend = new awsx.ecs.FargateService("voting-app-frontend", {
     taskDefinitionArgs: {
