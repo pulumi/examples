@@ -1,6 +1,3 @@
-[![Deploy this example with Pulumi](https://www.pulumi.com/images/deploy-with-pulumi/dark.svg)](https://app.pulumi.com/new?template=https://github.com/pulumi/examples/tree/master/crd2pulumi-crontabs/kubernetes-ts-crontabs#gh-light-mode-only)
-[![Deploy this example with Pulumi](https://get.pulumi.com/new/button-light.svg)](https://app.pulumi.com/new?template=https://github.com/pulumi/examples/tree/master/crd2pulumi-crontabs/kubernetes-ts-crontabs#gh-dark-mode-only)
-
 # Generating CronTab CustomResources from a CRD
 
 This example generates a strongly-typed CronTab CustomResource from the Kubernetes CRD specified in `crontab.yaml` in TypeScript and Go. Afterwards, we'll use Pulumi to deploy the CRD, and this generated code to create an instance. For more documentation, check out the guide to [typed CustomResources with provider extensions](https://www.pulumi.com/registry/packages/kubernetes/how-to-guides/typed-customresources-with-provider-extensions/).
