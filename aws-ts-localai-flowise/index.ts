@@ -23,7 +23,7 @@ const config = new pulumi.Config();
 const minClusterSize = config.getNumber("minClusterSize") || 3;
 const maxClusterSize = config.getNumber("maxClusterSize") || 6;
 const desiredClusterSize = config.getNumber("desiredClusterSize") || 3;
-const eksNodeInstanceType = config.get("eksNodeInstanceType") || "t3.medium";
+const eksNodeInstanceType = config.get("eksNodeInstanceType") || "m6i.4xlarge";
 const vpcNetworkCidr = config.get("vpcNetworkCidr") || "10.0.0.0/16";
 
 const publicSubnetCIDRs: pulumi.Input<string>[] = config.getObject<pulumi.Input<string>[]>("publicSubnetCIDRs") || [
@@ -84,6 +84,7 @@ for (let i = 0; i < availabilityZones.length; i++) {
 const cluster = new eks.Cluster("eks-cluster", {
     vpcId: eksVpc.id,
     privateSubnetIds: publicSubnetIDs,
+    authenticationMode: eks.AuthenticationMode.Api,
     instanceType: eksNodeInstanceType,
     desiredCapacity: desiredClusterSize,
     minSize: minClusterSize,
@@ -140,7 +141,7 @@ const ebsRole = new aws.iam.Role("eks-ebsi-role", {
 
 const rolePolicyAttachment = new aws.iam.RolePolicyAttachment("eks-ebs-role-policy", {
     role: ebsRole,
-    policyArn: "arn:aws:iam::aws:policy/service-role/AmazonEBSCSIDriverPolicy",
+    policyArn: "arn:aws:iam::aws:policy/AmazonEBSCSIDriverPolicyV2",
 });
 
 
@@ -178,26 +179,20 @@ const localai = new k8s.helm.v3.Release("local-ai", {
         deployment: {
             image: {
                 repository: "quay.io/go-skynet/local-ai",
-                tag: "latest",
+                tag: "v5.3.1",
             },
             env: {
                 debug: "true",
-                context_size: 512,
+                context_size: 4096,
                 modelsPath: "/models",
+                // LocalAI downloads this model, and the backend that runs it, when it starts.
+                models: "huggingface://microsoft/Phi-3-mini-4k-instruct-gguf/Phi-3-mini-4k-instruct-q4.gguf",
             },
         }, resources: {
             requests: {
                 cpu: "8",
                 memory: "32Gi",
             },
-        },
-        models: {
-            list: [
-                {
-                    url: "https://gpt4all.io/models/ggml-gpt4all-j.bin",
-                    name: "ggml-gpt4all-j",
-                },
-            ],
         },
         persistence: {
             models: {
