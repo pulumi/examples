@@ -187,7 +187,7 @@ Parameters:
   - `partitionKeys?: input.glue.CatalogTablePartitionKey[]`: Partition keys to be associated with the schema.
   - `jobFn: (event: EventRuleEvent) => any`: Code to be executed in the lambda that will write data to `${this.dataWarehouseBucket}/${name}`.
   - `scheduleExpression: string`: AWS Lambda cron expression that `jobFn` will execute on.
-  - `policyARNsToAttach?: pulumi.Input<ARN>[]`: List of ARNs needed by the Lambda role for `jobFn` to run successfully. (Athena access, S3 access, Glue access, etc).
+  - `policyARNsToAttach?: pulumi.Input<string>[]`: List of ARNs needed by the Lambda role for `jobFn` to run successfully. (Athena access, S3 access, Glue access, etc).
   - `dataFormat?: "JSON" | "parquet"`: Specifies the encoding of files written to `${this.dataWarehouseBucket}/${name}`. Defaults to parquet. Will be used to configure serializers and metadata that enable Athena and other engines to execute queries.
 
 ```ts
@@ -209,36 +209,30 @@ const aggregateTableColumns = [
 ];
 
 // Function reads from other tables via Athena and writes JSON to S3.
+// `runAthenaQuery` is in `utils/index.ts`.
 const aggregationFunction = async (event: EventRuleEvent) => {
-    const athena = require("athena-client");
+    const { S3 } = require("@aws-sdk/client-s3");
     const bucketUri = `s3://${athenaResultsBucket.get()}`;
-    const clientConfig = {
-        bucketUri
-    };
-    const awsConfig = {
-        region
-    };
-    const athenaClient = athena.createClient(clientConfig, awsConfig);
     let date = moment(event.time);
     const partitionKey = date.utc().format("YYYY/MM/DD/HH");
     const getAggregateQuery = (table: string) => `select count(*) from ${databaseName.get()}.${table} where inserted_at='${partitionKey}'`;
-    const clicksPromise = athenaClient.execute(getAggregateQuery(clicksTableName)).toPromise();
-    const impressionsPromise = athenaClient.execute(getAggregateQuery(impressionsTableName)).toPromise();
+    const clicksPromise = runAthenaQuery(getAggregateQuery(clicksTableName), bucketUri, region);
+    const impressionsPromise = runAthenaQuery(getAggregateQuery(impressionsTableName), bucketUri, region);
 
     const clickRows = await clicksPromise;
     const impressionRows = await impressionsPromise;
-    const clickCount = clickRows.records[0]['_col0'];
-    const impressionsCount = impressionRows.records[0]['_col0'];
+    const clickCount = clickRows[0][0];
+    const impressionsCount = impressionRows[0][0];
     const data = `{ "event_type": "${clicksTableName}", "count": ${clickCount}, "time": "${partitionKey}" }\n{ "event_type": "${impressionsTableName}", "count": ${impressionsCount}, "time": "${partitionKey}"}`;
-    const s3Client = new S3();
+    const s3Client = new S3({});
     await s3Client.putObject({
         Bucket: dwBucket.get(),
         Key: `${aggregateTableName}/${partitionKey}/results.json`,
         Body: data
-    }).promise();
+    });
 };
 
-const policyARNsToAttach: pulumi.Input<ARN>[] = [
+const policyARNsToAttach: pulumi.Input<string>[] = [
     aws.iam.ManagedPolicy.AmazonAthenaFullAccess,
     aws.iam.ManagedPolicy.AmazonS3FullAccess
 ];

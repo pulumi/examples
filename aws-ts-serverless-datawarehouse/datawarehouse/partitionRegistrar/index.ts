@@ -3,10 +3,10 @@
 import * as aws from "@pulumi/aws";
 import * as pulumi from "@pulumi/pulumi";
 import { LambdaCronJob, LambdaCronJobArgs } from "../lambdaCron";
+import { getS3Location, runAthenaQuery } from "../../utils";
 import { CallbackFunction } from "@pulumi/aws/lambda";
 import { EventRuleEvent } from "@pulumi/aws/cloudwatch";
 import { createPartitionDDLStatement } from "./partitionHelper";
-import { getS3Location } from "../../utils";
 
 export class HourlyPartitionRegistrar extends pulumi.ComponentResource {
 
@@ -17,31 +17,36 @@ export class HourlyPartitionRegistrar extends pulumi.ComponentResource {
 
         const resultsBucket = athenaResultsBucket.arn.apply(a => `s3://${a.split(":::")[1]}`);
 
+        // AmazonAthenaFullAccess does not give these rights for the buckets of this example.
+        const bucketAccess = new aws.iam.Policy(`${name}-bucket-access`, {
+            policy: pulumi.jsonStringify({
+                Version: "2012-10-17",
+                Statement: [{
+                    Effect: "Allow",
+                    Action: ["s3:GetObject", "s3:PutObject", "s3:AbortMultipartUpload", "s3:ListMultipartUploadParts"],
+                    Resource: [
+                        pulumi.interpolate`${dataWarehouseBucket.arn}/*`,
+                        pulumi.interpolate`${athenaResultsBucket.arn}/*`,
+                    ],
+                }, {
+                    Effect: "Allow",
+                    Action: "s3:ListBucketMultipartUploads",
+                    Resource: athenaResultsBucket.arn,
+                }],
+            }),
+        }, { parent: this });
+
         const policyARNsToAttach = [
             aws.iam.ManagedPolicy.AmazonAthenaFullAccess,
+            bucketAccess.arn,
         ];
-
 
         const schedule = scheduleExpression ? scheduleExpression : "rate(1 hour)";
 
-        const partitionRegistrarFn = (event: EventRuleEvent) => {
-            const athena = require("athena-client");
-            const clientConfig = {
-                bucketUri: resultsBucket.get(),
-            };
-            const awsConfig = {
-                region: args.region,
-            };
-
-            const client = athena.createClient(clientConfig, awsConfig);
-
+        const partitionRegistrarFn = async (event: EventRuleEvent) => {
             const query = createPartitionDDLStatement(args.database.name.get(), table, location.get(), partitionKey, event.time);
 
-            client.execute(query, (err: Error) => {
-                if (err) {
-                    throw err;
-                }
-            });
+            await runAthenaQuery(query, resultsBucket.get(), args.region);
         };
 
         const cronArgs: LambdaCronJobArgs = {

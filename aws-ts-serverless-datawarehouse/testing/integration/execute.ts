@@ -36,7 +36,7 @@ export const execCommand = async (cmd: string, args: string[], onStdErr?: (msg: 
             if (code === 0) {
                 resolve({ success: true });
             } else {
-                resolve({ success: true, error: err.join("\n") });
+                resolve({ success: false, error: err.join("\n") });
             }
         });
     });
