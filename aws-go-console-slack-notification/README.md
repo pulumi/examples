@@ -32,8 +32,7 @@ via [aws-sdk-go](https://github.com/aws/aws-sdk-go) to query for available regio
         - Get the `build-lambda-zip` tool:
 
             ```bash
-            set GO111MODULE=on
-            go.exe get -u github.com/aws/aws-lambda-go/cmd/build-lambda-zip
+            go.exe install github.com/aws/aws-lambda-go/cmd/build-lambda-zip@latest
             ```
 
         - Use the tool from your GOPATH:
@@ -42,8 +41,8 @@ via [aws-sdk-go](https://github.com/aws/aws-sdk-go) to query for available regio
             set GOOS=linux
             set GOARCH=amd64
             set CGO_ENABLED=0
-            go build -o handler\dist\handler handler\handler.go
-            %USERPROFILE%\Go\bin\build-lambda-zip.exe -o handler\dist\handler.zip handler\dist\handler
+            go build -o handler\dist\bootstrap handler\handler.go
+            %USERPROFILE%\Go\bin\build-lambda-zip.exe -o handler\dist\handler.zip handler\dist\bootstrap
             ```
 
 1. Create a new stack, which is an isolated deployment target for this example:

@@ -196,8 +196,8 @@ func upRegion(ctx *pulumi.Context, regionName string) error {
 	}, pulumi.Provider(awsProvider), pulumi.Parent(lambdaRole))
 
 	function, err := lambda.NewFunction(ctx, resourceName, &lambda.FunctionArgs{
-		Handler: pulumi.String("handler"),
-		Runtime: pulumi.String("go1.x"),
+		Handler: pulumi.String("bootstrap"),
+		Runtime: pulumi.String("provided.al2023"),
 		Code:    pulumi.NewFileArchive("./handler/dist/handler.zip"),
 		Role:    lambdaRole.Arn,
 		Environment: &lambda.FunctionEnvironmentArgs{
