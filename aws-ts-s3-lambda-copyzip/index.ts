@@ -15,7 +15,8 @@ tpsReports.onObjectCreated("zipTpsReports", new aws.lambda.CallbackFunction<aws.
         const s3 = new S3({});
         for (const rec of e.Records || []) {
             const zip = new admZip();
-            const [ buck, key ] = [ rec.s3.bucket.name, rec.s3.object.key ];
+            // The key in an S3 event is URL-encoded: a space, for example, is a plus sign.
+            const [ buck, key ] = [ rec.s3.bucket.name, decodeURIComponent(rec.s3.object.key.replace(/\+/g, " ")) ];
             console.log(`Zipping ${buck}/${key} into ${tpsZips.bucket.get()}/${key}.zip`);
             const data = await s3.getObject({ Bucket: buck, Key: key });
             zip.addFile(key, await data.Body.transformToByteArray());
