@@ -10,7 +10,7 @@ The default model is `unsloth/gemma-4-12b-it-GGUF` with `gemma-4-12b-it-Q8_0.ggu
 ## Prerequisites
 
 1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/).
-1. [Install Python](https://www.pulumi.com/docs/intro/languages/python/) (3.9 or later).
+1. [Install Python](https://www.pulumi.com/docs/intro/languages/python/) (3.11 or later).
 1. Install `kubectl`, [k3d](https://k3d.io/), and [llama.cpp](https://github.com/ggml-org/llama.cpp). On macOS with Homebrew, install `llama.cpp` with `brew install llama.cpp`.
 1. To expose Open WebUI through Tailscale, sign in to [Tailscale](https://tailscale.com/) and create OAuth client credentials that can create auth keys.
 1. Make sure your machine has enough memory for the selected GGUF model.
