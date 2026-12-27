@@ -16,7 +16,6 @@
 import * as gcp from "@pulumi/gcp";
 import * as k8s from "@pulumi/kubernetes";
 import * as pulumi from "@pulumi/pulumi";
-import * as random from "@pulumi/random";
 
 export class GkeCluster extends pulumi.ComponentResource {
     public cluster: gcp.container.Cluster;
@@ -28,12 +27,6 @@ export class GkeCluster extends pulumi.ComponentResource {
 
         // Find the latest engine version.
         const engineVersion = gcp.container.getEngineVersions({}, { async: true }).then(v => v.latestMasterVersion);
-
-        // Generate a strong password for the Kubernetes cluster.
-        const password = new random.RandomPassword("password", {
-            length: 20,
-            special: true,
-        }, {parent: this}).result;
 
         // Create the GKE cluster.
         const k8sCluster = new gcp.container.Cluster("cluster", {
