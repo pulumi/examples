@@ -65,7 +65,6 @@ module Helpers =
             (app: Application)
             (servicePrincipalPassword: ServicePrincipalPassword)
             (resourceGroup: ResourceGroup)
-            kubernetesVersion
             nodeCount =
         let defaultNodePoolArgs =
             KubernetesClusterDefaultNodePoolArgs(
@@ -103,7 +102,6 @@ module Helpers =
                 DnsPrefix = input "fsaks",
                 LinuxProfile = input linuxProfileArgs,
                 ServicePrincipal = input servicePrincipalArgs,
-                KubernetesVersion = input kubernetesVersion,
                 RoleBasedAccessControlEnabled = input true,
                 NetworkProfile = input networkProfileArgs
             ))
@@ -119,7 +117,6 @@ let infra () =
     let subnet = Helpers.createSubnet "fsakssubnet" vnet resourceGroup
 
     let nodeCount = 3
-    let kubernetesVersion = "1.16.4"
 
     let cluster =
         Helpers.createCluster
@@ -129,7 +126,6 @@ let infra () =
             app
             servicePrincipalPassword
             resourceGroup
-            kubernetesVersion
             nodeCount
 
     // Export the kubeconfig string for the storage account
