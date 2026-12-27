@@ -14,7 +14,7 @@ export interface FileBucketOpts {
 export class FileBucket {
     public readonly bucket: aws.s3.Bucket;
     public readonly files: { [key: string]: aws.s3.BucketObject };
-    public readonly policy: aws.s3.BucketPolicy;
+    public readonly policy?: aws.s3.BucketPolicy;
 
     private readonly fileContents: { [key: string]: string };
 
@@ -32,12 +32,19 @@ export class FileBucket {
         }
 
         if (opts.policy !== undefined) {
+            // New buckets block public policies by default, so allow them before setting the policy
+            const publicAccessBlock = new aws.s3.BucketPublicAccessBlock("public-access-block", {
+                bucket: this.bucket.bucket,
+                blockPublicPolicy: false,
+                restrictPublicBuckets: false,
+            });
+
             // Set the access policy for the bucket so all objects are readable
             this.policy = new aws.s3.BucketPolicy("bucketPolicy", {
                 bucket: this.bucket.bucket,
                 // policy: this.bucket.bucket.apply(publicReadPolicyForBucket)
                 policy: opts.policy(this.bucket),
-            });
+            }, { dependsOn: publicAccessBlock });
         }
     }
 
@@ -56,8 +63,8 @@ export class FileBucket {
         }
 
         return pulumi
-            .all([this.bucket.bucketDomainName, this.files[file].id])
-            .apply(([domain, id]) => `${domain}/${id}`);
+            .all([this.bucket.bucketDomainName, this.files[file].key])
+            .apply(([domain, key]) => `${domain}/${key}`);
     }
 }
 
