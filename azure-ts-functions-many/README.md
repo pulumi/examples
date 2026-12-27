@@ -7,7 +7,7 @@ Azure Functions created from raw deployment packages in all supported languages.
 
 .NET and Java are precompiled languages, and the deployment artifact contains compiled binaries. You will need the following tools to build these projects:
 
-- [.NET Core SDK](https://dotnet.microsoft.com/download) for the .NET Function App
+- [.NET 10 SDK](https://dotnet.microsoft.com/download) for the .NET Function App
 - [Apache Maven](https://maven.apache.org/) and a JDK, version 21 or later, for the Java Function App
 
 Please remove the corresponding resources from the program in case you don't need those runtimes.
@@ -17,7 +17,7 @@ Please remove the corresponding resources from the program in case you don't nee
 1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/)
 2. [Configure Azure credentials](https://www.pulumi.com/docs/intro/cloud-providers/azure/setup/)
 3. [Install Node.js](https://www.pulumi.com/docs/intro/languages/javascript/)
-4. [Install .NET](https://www.pulumi.com/docs/intro/languages/dotnet/) (for the .NET Function App)
+4. [Install .NET 10](https://www.pulumi.com/docs/iac/languages-sdks/dotnet/) (for the .NET Function App)
 5. [Install Apache Maven](https://maven.apache.org/) and JDK 21 or later (for the Java Function App)
 
 ## Deploying the example
