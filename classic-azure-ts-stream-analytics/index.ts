@@ -14,8 +14,7 @@ const namespace = new azure.eventhub.EventHubNamespace("streams-ns", {
 });
 
 const inputHub = new azure.eventhub.EventHub("inputs", {
-    resourceGroupName: resourceGroup.name,
-    namespaceName: namespace.name,
+    namespaceId: namespace.id,
     partitionCount: 2,
     messageRetention: 7,
 });
@@ -27,8 +26,7 @@ const consumerGroup = new azure.eventhub.ConsumerGroup("analytics", {
 });
 
 const outputHub = new azure.eventhub.EventHub("outputs", {
-    resourceGroupName: resourceGroup.name,
-    namespaceName: namespace.name,
+    namespaceId: namespace.id,
     partitionCount: 2,
     messageRetention: 7,
 });
