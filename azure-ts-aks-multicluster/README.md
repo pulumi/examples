@@ -29,7 +29,6 @@ different node counts. Please see https://docs.microsoft.com/en-us/azure/aks/ fo
 
     ```bash
     pulumi config set azure-native:environment public
-    pulumi config set password --secret [your-cluster-password-here]
     ssh-keygen -t rsa -f key.rsa
     pulumi config set sshPublicKey < key.rsa.pub
     ```

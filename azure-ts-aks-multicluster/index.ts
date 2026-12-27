@@ -25,10 +25,9 @@ const aksClusterConfig = [
 const adApp = new azuread.Application("aks", {
     displayName: "my-aks-multicluster",
 });
-const adSp = new azuread.ServicePrincipal("aksSp", {applicationId: adApp.applicationId});
+const adSp = new azuread.ServicePrincipal("aksSp", {clientId: adApp.clientId});
 const adSpPassword = new azuread.ServicePrincipalPassword("aksSpPassword", {
     servicePrincipalId: adSp.id,
-    value: config.password,
     endDate: "2099-01-01T00:00:00Z",
 });
 
@@ -46,7 +45,7 @@ const k8sClusters = aksClusterConfig.map((perClusterConfig, index) => {
             },
         },
         servicePrincipalProfile: {
-            clientId: adApp.applicationId,
+            clientId: adApp.clientId,
             secret: adSpPassword.value,
         },
         // Per-cluster config arguments
