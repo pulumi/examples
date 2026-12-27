@@ -66,7 +66,9 @@ let infra () =
         Database("db",
             DatabaseArgs
                (ServerId = io sqlServer.Id,
-                SkuName = input "S0"))
+                SkuName = input "Basic",
+                // The most that Basic allows. Without it, the update of an existing database keeps the old maximum, which can be higher.
+                MaxSizeGb = input 2.0))
 
     let connectionString = 
         Outputs.pair3 sqlServer.Name database.Name password
@@ -81,11 +83,6 @@ let infra () =
             Type = input "SQLAzure",
             Value = io connectionString)
             
-    let appInsightsConnectionString =
-        appInsights.InstrumentationKey
-        |> Outputs.apply(fun (key) ->
-            sprintf "InstrumentationKey=%s" key)
-
     let app = 
         LinuxWebApp("app", 
             LinuxWebAppArgs
@@ -93,9 +90,8 @@ let infra () =
                 ServicePlanId = io appServicePlan.Id,
                 AppSettings = inputMap 
                     ["WEBSITE_RUN_FROM_PACKAGE", io codeBlobUrl;
-                    "APPINSIGHTS_INSTRUMENTATIONKEY", io appInsights.InstrumentationKey;
-                    "APPLICATIONINSIGHTS_CONNECTION_STRING", io appInsightsConnectionString;
-                    "ApplicationInsightsAgent_EXTENSION_VERSION", input "~2"],
+                    "APPLICATIONINSIGHTS_CONNECTION_STRING", io appInsights.ConnectionString;
+                    "ApplicationInsightsAgent_EXTENSION_VERSION", input "~3"],
                 SiteConfig = LinuxWebAppSiteConfigArgs(),
                 ConnectionStrings = inputList [input connectionStringSetting]))
 
