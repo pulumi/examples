@@ -6,7 +6,6 @@ const url = "mongodb://"
   + "/" + process.env["DATABASE_NAME"];
 
 mongoose.connect(url, {
-  useNewUrlParser: true,
   user: process.env["USER_NAME"],
   pass: process.env["USER_PASSWORD"],
 });
