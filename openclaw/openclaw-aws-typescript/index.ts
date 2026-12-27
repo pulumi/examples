@@ -125,7 +125,7 @@ set -e
 cd ~
 
 # Install NVM
-curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash
 
 # Load NVM
 export NVM_DIR="$HOME/.nvm"
