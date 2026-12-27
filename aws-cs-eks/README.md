@@ -10,7 +10,7 @@ This example creates an AWS EKS Cluster and deploys a sample container applicati
 1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/)
 2. [Configure AWS credentials](https://www.pulumi.com/docs/intro/cloud-providers/aws/setup/)
 3. [Install .NET](https://www.pulumi.com/docs/intro/languages/dotnet/)
-4. [Install `aws-iam-authenticator`](https://docs.aws.amazon.com/eks/latest/userguide/install-aws-iam-authenticator.html)
+4. [Install the AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
 5. [Install `kubectl`](https://kubernetes.io/docs/tasks/tools/install-kubectl/)
 
 ## Deploying the example
@@ -37,7 +37,7 @@ This example creates an AWS EKS Cluster and deploys a sample container applicati
     be available as an output. You can save this kubeconfig to a file like so:
 
     ```bash
-    pulumi stack output kubeconfig --show-secrets >kubeconfig.json
+    pulumi stack output Kubeconfig --show-secrets >kubeconfig.json
     ```
 
     Once you have this file in hand, you can interact with your new cluster as usual via `kubectl`:
