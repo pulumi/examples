@@ -32,7 +32,7 @@ class TodoListsController < ApplicationController
         format.json { render :show, status: :created, location: @todo_list }
       else
         format.html { render :new }
-        format.json { render json: @todo_list.errors, status: :unprocessable_entity }
+        format.json { render json: @todo_list.errors, status: :unprocessable_content }
       end
     end
   end
@@ -46,7 +46,7 @@ class TodoListsController < ApplicationController
         format.json { render :show, status: :ok, location: @todo_list }
       else
         format.html { render :edit }
-        format.json { render json: @todo_list.errors, status: :unprocessable_entity }
+        format.json { render json: @todo_list.errors, status: :unprocessable_content }
       end
     end
   end
