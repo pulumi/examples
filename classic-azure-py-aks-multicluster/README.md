@@ -27,6 +27,7 @@ different node counts. Please see <https://docs.microsoft.com/en-us/azure/aks/> 
 
     ```bash
     pulumi config set azure:environment public
+    pulumi config set azure:location eastus
     pulumi config set azure:subscriptionId <YOUR_SUBSCRIPTION_ID>
     ssh-keygen -t rsa -f key.rsa
     pulumi config set sshPublicKey < key.rsa.pub
