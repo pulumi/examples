@@ -1,4 +1,4 @@
-# PostgreSQL. Versions 9.1 and up are supported.
+# PostgreSQL. Versions 9.5 and up are supported.
 
 default: &default
   adapter: postgresql

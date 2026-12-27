@@ -21,6 +21,7 @@ This example assumes that you have GCP's `gcloud` CLI on your path. This is inst
 2. [Configure GCP credentials](https://www.pulumi.com/docs/intro/cloud-providers/gcp/setup/)
 3. [Install Node.js](https://www.pulumi.com/docs/intro/languages/javascript/)
 4. [Install Docker](https://docs.docker.com/get-docker/)
+5. [Install the `gke-gcloud-auth-plugin`](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-access-for-kubectl#install_plugin)
 
 ## Deploying the example
 
@@ -44,7 +45,6 @@ cluster and containerized Ruby on Rails application deployed into it, using a ho
     ```bash
     pulumi config set gcp:project [your-gcp-project-here]
     pulumi config set gcp:zone us-west1-a # any valid GCP zone works
-    pulumi config set clusterPassword --secret [your-new-cluster-password-here] # must be at least 16 characters
     pulumi config set dbUsername [your-new-db-username-here] # optional, defaults to "rails"
     pulumi config set dbPassword --secret [your-new-db-password-here]
     pulumi config set dockerUsername [your-dockerhub-username-here]
@@ -93,9 +93,9 @@ cluster and containerized Ruby on Rails application deployed into it, using a ho
         logging in to registry...
 
         Sending build context to Docker daemon  22.79MB
-        Step 1/9 : FROM ruby:2.5
+        Step 1/9 : FROM ruby:3.4.13
          ---> 8e2b5b80415f
-        Step 2/9 : RUN apt-get update -qq && apt-get install -y build-essential libpq-dev nodejs
+        Step 2/9 : RUN apt-get update -qq && apt-get install -y build-essential libpq-dev
          ---> Using cache
     ...
 

@@ -8,9 +8,6 @@ template:
     gcp:zone:
       description: The Google Cloud zone
       default: us-west1-a
-    clusterPassword:
-      description: Your new cluster password
-      secret: true
     dbUsername:
       description: Your new DB username
       default: rails
