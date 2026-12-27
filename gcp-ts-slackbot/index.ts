@@ -16,8 +16,13 @@ import superagent = require("superagent");
 const firestoreMentionUsersCollectionName = "mentionUsers";
 
 const config = new pulumi.Config("mentionbot");
-const slackToken = config.get("slackToken");
-const signingSecret = config.get("signingSecret");
+
+// The functions read the secrets from their environment. Thus, the secrets are not in the code of the functions, and
+// Pulumi encrypts them in the state.
+const environmentVariables = {
+    SLACK_TOKEN: config.getSecret("slackToken"),
+    SLACK_SIGNING_SECRET: config.getSecret("signingSecret"),
+};
 
 // Slack has strict requirements on how fast you must be when responding to their messages. In order
 // to ensure we don't respond too slowly, all we do is enqueue messages to this topic, and then
@@ -65,6 +70,7 @@ const asyncMiddleware = (fn: AsyncRequestHandler) =>
 // Create an API endpoint that slack will use to push events to us with.
 const endpoint = new gcp.cloudfunctions.HttpCallbackFunction("mentionbot", {
     runtime: "nodejs22", // the newest one for 1st gen functions: https://docs.cloud.google.com/functions/1stgendocs/runtime-support
+    environmentVariables,
     callbackFactory: () => {
         const app = express();
 
@@ -78,6 +84,7 @@ const endpoint = new gcp.cloudfunctions.HttpCallbackFunction("mentionbot", {
 
 async function handleIncomingHttpRequest(req: express.Request, res: express.Response) {
     try {
+        const signingSecret = process.env.SLACK_SIGNING_SECRET;
         if (!signingSecret) {
             throw new Error("mentionbot:signingSecret was not provided");
         }
@@ -101,7 +108,7 @@ async function handleIncomingHttpRequest(req: express.Request, res: express.Resp
             case "event_callback":
                 const eventRequest = <EventCallbackRequest>req.body;
 
-                if (!slackToken) {
+                if (!process.env.SLACK_TOKEN) {
                     throw new Error("mentionbot:slackToken was not provided");
                 }
 
@@ -161,6 +168,7 @@ async function onEventCallback(request: EventCallbackRequest) {
 // Hook up a cloud-function that will then process the topic when possible.
 messageTopic.onMessagePublished("processTopicMessage", {
     runtime: "nodejs22",
+    environmentVariables,
     callback: async (data) => {
         try {
             const request = <EventCallbackRequest>JSON.parse(Buffer.from(data.data, "base64").toString());
@@ -233,13 +241,13 @@ async function onMessageEventCallback(request: EventCallbackRequest) {
 
 async function sendChannelMessage(channel: string, text: string) {
     await superagent.post("https://slack.com/api/chat.postMessage")
-        .set("Authorization", `Bearer ${slackToken}`)
+        .set("Authorization", `Bearer ${process.env.SLACK_TOKEN}`)
         .send({ channel, text });
 }
 
 async function getPermalink(channel: string, timestamp: string) {
     const result = await superagent.get("https://slack.com/api/chat.getPermalink")
-        .set("Authorization", `Bearer ${slackToken}`)
+        .set("Authorization", `Bearer ${process.env.SLACK_TOKEN}`)
         .query({ channel, message_ts: timestamp });
     return JSON.parse(result.text).permalink;
 }
