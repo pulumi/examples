@@ -61,9 +61,9 @@ class BotStack : Stack
             ReadPermissions = "api",
         });
 
-        var luis = new Cognitive.Account("cs", new Cognitive.AccountArgs
+        var clu = new Cognitive.Account("cs", new Cognitive.AccountArgs
         {
-            Kind = "CognitiveServices", // includes LUIS
+            Kind = "AIServices", // includes conversational language understanding (CLU), the successor of LUIS
             ResourceGroupName = resourceGroup.Name,
             SkuName = "S0"
         });
@@ -98,7 +98,8 @@ class BotStack : Stack
                 {"MicrosoftAppTenantId", tenantId},
                 {"MicrosoftAppId", msa.ClientId},
                 {"MicrosoftAppPassword", msaSecret.Value},
-                {"LuisApiKey", luis.PrimaryAccessKey},
+                {"CluAPIKey", clu.PrimaryAccessKey},
+                {"CluAPIHostName", clu.Endpoint.Apply(endpoint => new System.Uri(endpoint).Host)},
             },
             HttpsOnly = true,
             SiteConfig = new LinuxWebAppSiteConfigArgs
