@@ -173,8 +173,6 @@ nohup python3 -m http.server 80 >/dev/null 2>&1 &")),
                     Email = new AutoscaleSettingNotificationEmailArgs
                     {
                         CustomEmails = new string[] { "admin@contoso.com" },
-                        SendToSubscriptionAdministrator = true,
-                        SendToSubscriptionCoAdministrator = true,
                     },
                 },
                 Profiles = new AutoscaleSettingProfileArgs[] {

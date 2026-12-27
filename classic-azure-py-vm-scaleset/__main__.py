@@ -11,7 +11,7 @@ admin_password = (
 )
 domain = (
     config.get("domain")
-    or random.RandomString("domain", length=10, number=False, special=False, upper=False).result
+    or random.RandomString("domain", length=10, numeric=False, special=False, upper=False).result
 )
 application_port = config.get_int("applicationPort") or 80
 vm_size = config.get("vmSize") or "Standard_B2ats_v2"
