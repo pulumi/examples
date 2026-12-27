@@ -24,7 +24,7 @@ if not db_password:
         "db_password",
         length=16,
         special=True,
-        override_special="_%@",
+        override_special="_%",
     )
     # Pulumi knows this provider is used to create a password and thus automatically protects it going forward.
     db_password = password.result
