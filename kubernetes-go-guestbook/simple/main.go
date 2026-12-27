@@ -238,7 +238,7 @@ func main() {
 		}
 
 		if isMinikube {
-			ctx.Export("frontendIP", frontendService.Spec.ApplyT(func(spec *corev1.ServiceSpec) *string {
+			ctx.Export("frontendIP", frontendService.Spec.ApplyT(func(spec corev1.ServiceSpec) *string {
 				return spec.ClusterIP
 			}))
 		} else {

@@ -77,7 +77,7 @@ func main() {
 		// Export the public IP
 
 		if isMinikube == "true" {
-			ctx.Export("frontendIp", frontend.Spec.ApplyT(func(spec *corev1.ServiceSpec) *string {
+			ctx.Export("frontendIp", frontend.Spec.ApplyT(func(spec corev1.ServiceSpec) *string {
 				return spec.ClusterIP
 			}))
 		} else {

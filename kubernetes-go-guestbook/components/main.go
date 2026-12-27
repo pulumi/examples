@@ -67,7 +67,7 @@ func main() {
 
 		if isMinikube {
 			ctx.Export("frontendIP", frontend.Service.Spec.ApplyT(
-				func(spec *corev1.ServiceSpec) *string { return spec.ClusterIP }))
+				func(spec corev1.ServiceSpec) *string { return spec.ClusterIP }))
 		} else {
 			ctx.Export("frontendIP", frontend.FrontendIP)
 		}
