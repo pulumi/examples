@@ -212,17 +212,17 @@ async function onMessageEventCallback(request: EventCallbackRequest) {
 }
 
 async function sendChannelMessage(channel: string, text: string) {
-    const qs = require("qs");
     const superagent = require("superagent");
-    const message = { token: slackToken, channel, text };
-    await superagent.get(`https://slack.com/api/chat.postMessage?${qs.stringify(message)}`);
+    await superagent.post("https://slack.com/api/chat.postMessage")
+        .set("Authorization", `Bearer ${slackToken}`)
+        .send({ channel, text });
 }
 
 async function getPermalink(channel: string, timestamp: string) {
-    const qs = require("qs");
     const superagent = require("superagent");
-    const message = { token: slackToken, channel, message_ts: timestamp };
-    const result = await superagent.get(`https://slack.com/api/chat.getPermalink?${qs.stringify(message)}`);
+    const result = await superagent.get("https://slack.com/api/chat.getPermalink")
+        .set("Authorization", `Bearer ${slackToken}`)
+        .query({ channel, message_ts: timestamp });
     return JSON.parse(result.text).permalink;
 }
 

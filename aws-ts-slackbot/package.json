@@ -9,11 +9,9 @@
         "@pulumi/aws-apigateway": "2.6.3",
         "@pulumi/awsx": "2.22.0",
         "@pulumi/pulumi": "3.228.0",
-        "qs": "^6.7.0",
         "superagent": "^10.0.0"
     },
     "devDependencies": {
-        "@types/qs": "6.9.18",
         "@types/superagent": "8.1.9",
         "typescript": "5.8.2"
     }
