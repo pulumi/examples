@@ -399,7 +399,7 @@ func TestAccAwsTsPernVotingApp(t *testing.T) {
 			},
 		})
 
-	integration.ProgramTest(t, &test)
+	helpers.ProgramTest(t, &test)
 }
 
 func TestAccAwsTsEksHelloWorld(t *testing.T) {
