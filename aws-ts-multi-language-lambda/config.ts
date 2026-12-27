@@ -12,7 +12,7 @@ export const lambdaSetup: Config[] = [
     {
         language: "dotnet",
         handler: "DotnetLambda::Lambda.Function::FunctionHandler",
-        runtime: Runtime.Dotnet8,
+        runtime: Runtime.Dotnet10,
     },
     {
         language: "go",
