@@ -14,7 +14,7 @@ This infrastructure includes everything needed to:
 * Accept Internet traffic on port 80 using [Amazon Elastic Application Load Balancer (ELB)](https://aws.amazon.com/elasticloadbalancing/)
 
 This example is inspired by [Docker's](https://docs.docker.com/get-started/) and
-[ASP.NET's](https://docs.microsoft.com/en-us/aspnet/core/getting-started/?view=aspnetcore-3.1) Getting Started
+[ASP.NET's](https://docs.microsoft.com/en-us/aspnet/core/getting-started/) Getting Started
 tutorials. The result is a simple development experience and yet an end result that uses modern, production-ready AWS
 infrastructure. [`./Infra/Program.cs`](./Infra/Program.cs) defines the project's infrastructure.
 
@@ -65,7 +65,7 @@ infrastructure. [`./Infra/Program.cs`](./Infra/Program.cs) defines the project's
      +   └─ aws:ecs:Service                          app-svc             created
 
     Outputs:
-        url: "http://web-lb-23139b7-1806442625.us-east-1.elb.amazonaws.com"
+        Url: "http://web-lb-23139b7-1806442625.us-east-1.elb.amazonaws.com"
 
     Resources:
         + 11 created
@@ -80,7 +80,7 @@ infrastructure. [`./Infra/Program.cs`](./Infra/Program.cs) defines the project's
 1.  At this point, your app is running -- let's curl it. The CLI makes it easy to grab the URL:
 
     ```bash
-    curl $(pulumi stack output url)
+    curl $(pulumi stack output Url)
     ```
 
     ```
