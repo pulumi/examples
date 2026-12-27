@@ -20,8 +20,5 @@ template:
     nodeSize:
       description: The VM size to use for the cluster nodes
       default: Standard_D2als_v7
-    password:
-      description: The password for the cluster (a random one is generated if unset)
-      secret: true
     sshPublicKey:
       description: The SSH public key for the cluster (a key pair is generated if unset)
