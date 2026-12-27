@@ -195,7 +195,7 @@ func main() {
 			Action:    pulumi.String("lambda:InvokeFunction"),
 			Function:  function.Name,
 			Principal: pulumi.String("apigateway.amazonaws.com"),
-			SourceArn: pulumi.Sprintf("arn:aws:execute-api:%s:%s:%s/*/*/*", region.Name, account.AccountId, gateway.ID()),
+			SourceArn: pulumi.Sprintf("arn:aws:execute-api:%s:%s:%s/*/*/*", region.Region, account.AccountId, gateway.ID()),
 		}, pulumi.DependsOn([]pulumi.Resource{gateway, apiresource, function}))
 		if err != nil {
 			return err

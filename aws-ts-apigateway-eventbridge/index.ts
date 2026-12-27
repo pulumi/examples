@@ -104,7 +104,7 @@ const integration = new aws.apigateway.Integration("integration", {
     httpMethod: method.httpMethod,
     type: "AWS",
     integrationHttpMethod: "POST",
-    uri: pulumi.interpolate`arn:aws:apigateway:${currentRegion.name}:events:action/PutEvents`,
+    uri: pulumi.interpolate`arn:aws:apigateway:${currentRegion.region}:events:action/PutEvents`,
     credentials: apiGatewayRole.arn,
     passthroughBehavior: "WHEN_NO_TEMPLATES",
     requestParameters: {
