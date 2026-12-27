@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"log"
@@ -14,21 +15,26 @@ import (
 	"github.com/aws/aws-lambda-go/events"
 	"github.com/aws/aws-lambda-go/lambda"
 
-	"github.com/aws/aws-sdk-go/aws"
-	"github.com/aws/aws-sdk-go/aws/session"
-	"github.com/aws/aws-sdk-go/service/dynamodb"
-	"github.com/aws/aws-sdk-go/service/dynamodb/dynamodbattribute"
+	"github.com/aws/aws-sdk-go-v2/aws"
+	"github.com/aws/aws-sdk-go-v2/config"
+	"github.com/aws/aws-sdk-go-v2/feature/dynamodb/attributevalue"
+	"github.com/aws/aws-sdk-go-v2/service/dynamodb"
+	"github.com/aws/aws-sdk-go-v2/service/dynamodb/types"
 )
 
-// Initialize a session that the SDK will use to load
-// credentials from the shared credentials file ~/.aws/credentials
-// and region from the shared configuration file ~/.aws/config.
-var sess = session.Must(session.NewSessionWithOptions(session.Options{
-	SharedConfigState: session.SharedConfigEnable,
-}))
+// DynamoDB client
+var svc *dynamodb.Client
 
-// Create DynamoDB client
-var svc = dynamodb.New(sess)
+func init() {
+	// Load the credentials and the region from the environment, or from
+	// the shared files ~/.aws/credentials and ~/.aws/config.
+	cfg, err := config.LoadDefaultConfig(context.Background())
+	if err != nil {
+		log.Fatalf("Got error loading the AWS configuration: %s", err)
+	}
+
+	svc = dynamodb.NewFromConfig(cfg)
+}
 
 // You more than likely want your "Bot User OAuth Access Token" which starts with "xoxb-"
 var slackToken = os.Getenv("SLACK_TOKEN")
@@ -36,7 +42,7 @@ var slackApi = slack.New(slackToken)
 var subscriptionsTableName = os.Getenv("SUBSCRIPTIONS_TABLE_NAME")
 
 // handler is a simple function that takes a string and does a ToUpper.
-func handler(request events.APIGatewayProxyRequest) (events.APIGatewayProxyResponse, error) {
+func handler(ctx context.Context, request events.APIGatewayProxyRequest) (events.APIGatewayProxyResponse, error) {
 	fmt.Print("Enter slackbot handler")
 
 	// signingSecret := os.Getenv("SLACK_SIGNING_SECRET")
@@ -103,7 +109,7 @@ func handler(request events.APIGatewayProxyRequest) (events.APIGatewayProxyRespo
 			// slackApi.PostMessage(ev.Channel, slack.MsgOptionText("Yes, hello.", false))
 
 			// processAppMentionEvent(slackevents.AppMentionEvent(eventsAPIEvent.Data.(slackevents.AppMentionEvent)))
-			processAppMentionEvent(*ev)
+			processAppMentionEvent(ctx, *ev)
 
 			return events.APIGatewayProxyResponse{
 				StatusCode: 200,
@@ -112,7 +118,7 @@ func handler(request events.APIGatewayProxyRequest) (events.APIGatewayProxyRespo
 		case *slackevents.MessageEvent:
 			fmt.Print("Slack message detected")
 
-			processMessageEvent(*ev)
+			processMessageEvent(ctx, *ev)
 
 			return events.APIGatewayProxyResponse{
 				StatusCode: 200,
@@ -129,15 +135,15 @@ func handler(request events.APIGatewayProxyRequest) (events.APIGatewayProxyRespo
 	}, nil
 }
 
-func processAppMentionEvent(event slackevents.AppMentionEvent) {
+func processAppMentionEvent(ctx context.Context, event slackevents.AppMentionEvent) {
 	if strings.Contains(event.Text, "unsubscribe") {
-		unsubscribeFromMentions(event.User, event.Channel)
+		unsubscribeFromMentions(ctx, event.User, event.Channel)
 	} else {
-		subscribeToMentions(event.User, event.Channel)
+		subscribeToMentions(ctx, event.User, event.Channel)
 	}
 }
 
-func processMessageEvent(event slackevents.MessageEvent) {
+func processMessageEvent(ctx context.Context, event slackevents.MessageEvent) {
 	print("process event")
 
 	// # find all values that match the shape <@ **** >
@@ -151,23 +157,21 @@ func processMessageEvent(event slackevents.MessageEvent) {
 	}
 
 	for _, match := range matches {
-		processMatch(event, match)
+		processMatch(ctx, event, match)
 	}
 
 }
 
-func processMatch(event slackevents.MessageEvent, match string) {
+func processMatch(ctx context.Context, event slackevents.MessageEvent, match string) {
 	// Remove the <@ and > tags to grab the username / id
 	id := strings.TrimLeft(strings.TrimRight(match, ">"), "<@")
 
 	fmt.Printf("Process match " + id + " from " + event.Text)
 
-	result, err := svc.GetItem(&dynamodb.GetItemInput{
+	result, err := svc.GetItem(ctx, &dynamodb.GetItemInput{
 		TableName: aws.String(subscriptionsTableName),
-		Key: map[string]*dynamodb.AttributeValue{
-			"id": {
-				S: aws.String(id),
-			},
+		Key: map[string]types.AttributeValue{
+			"id": &types.AttributeValueMemberS{Value: id},
 		},
 	})
 
@@ -185,7 +189,7 @@ func processMatch(event slackevents.MessageEvent, match string) {
 	fmt.Printf("\nresult.Item exists\n")
 	item := Subscription{}
 
-	err = dynamodbattribute.UnmarshalMap(result.Item, &item)
+	err = attributevalue.UnmarshalMap(result.Item, &item)
 
 	fmt.Printf("Item: ")
 
@@ -230,17 +234,15 @@ func getPermalink(channel string, timestamp string) string {
 	return permalink
 }
 
-func unsubscribeFromMentions(user string, channel string) {
+func unsubscribeFromMentions(ctx context.Context, user string, channel string) {
 	input := &dynamodb.DeleteItemInput{
-		Key: map[string]*dynamodb.AttributeValue{
-			"id": {
-				S: aws.String(user),
-			},
+		Key: map[string]types.AttributeValue{
+			"id": &types.AttributeValueMemberS{Value: user},
 		},
 		TableName: aws.String(subscriptionsTableName),
 	}
 
-	_, err := svc.DeleteItem(input)
+	_, err := svc.DeleteItem(ctx, input)
 	if err != nil {
 		log.Fatalf("Got error calling DeleteItem: %s", err)
 	}
@@ -257,31 +259,27 @@ type Subscription struct {
 	channel string
 }
 
-func subscribeToMentions(user string, channel string) {
+func subscribeToMentions(ctx context.Context, user string, channel string) {
 	fmt.Print("Subscribe to mentions " + user + " in " + channel)
 	// item := Subscription{
 	// 	id:      user,
 	// 	channel: channel,
 	// }
 
-	// // av, err := dynamodbattribute.MarshalMap(item)
+	// // av, err := attributevalue.MarshalMap(item)
 	// if err != nil {
 	// 	log.Fatalf("Got error marshalling new movie item: %s", err)
 	// }
 
 	input := &dynamodb.PutItemInput{
-		Item: map[string]*dynamodb.AttributeValue{
-			"id": {
-				S: aws.String(user),
-			},
-			"channel": {
-				S: aws.String(channel),
-			},
+		Item: map[string]types.AttributeValue{
+			"id":      &types.AttributeValueMemberS{Value: user},
+			"channel": &types.AttributeValueMemberS{Value: channel},
 		},
 		TableName: aws.String(subscriptionsTableName),
 	}
 
-	_, err := svc.PutItem(input)
+	_, err := svc.PutItem(ctx, input)
 	if err != nil {
 		log.Fatalf("\n Got error calling PutItem: %s \n", err)
 	}
