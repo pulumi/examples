@@ -85,7 +85,7 @@ $ curl -w '\n' "$(pulumi stack output swagger-url)"
   "uuid": ...
 }
 
-$ curl -w '\n' -H "x-api-key: $(pulumi stack output apiKeyValue --show-secrets)" "$(pulumi stack output url)key-authorized"
+$ curl -w '\n' -H "x-api-key: $(pulumi stack output api-key-value --show-secrets)" "$(pulumi stack output url)key-authorized"
 Hello, API Gateway!
 ```
 
@@ -158,7 +158,7 @@ $ pulumi up
 Test your API is now available on your custom domain:
 
 ```bash
-curl -w '\n' "$(pulumi stack output customUrl)static"
+curl -w '\n' "$(pulumi stack output custom-url)static"
 ```
 
 ## Cleaning up
