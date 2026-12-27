@@ -56,7 +56,7 @@ inputs:
     default: 1.21
 
   dotnet-version:
-    default: 8
+    default: 10
 
   pulumi-version:
     default: dev

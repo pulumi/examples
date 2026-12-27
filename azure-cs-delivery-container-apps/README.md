@@ -13,7 +13,7 @@ Every stack authenticates to Azure through Pulumi ESC with OIDC, so no long-live
 ## Prerequisites
 
 1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/), version 3.277.0 or later
-1. [Install .NET](https://www.pulumi.com/docs/intro/languages/dotnet/), version 8 or later
+1. [Install .NET](https://www.pulumi.com/docs/intro/languages/dotnet/), version 10
 1. A Pulumi Cloud organization with Pulumi Delivery available
 1. An Azure subscription with the `Microsoft.App` and `Microsoft.ContainerRegistry` [resource providers registered](https://learn.microsoft.com/azure/azure-resource-manager/management/resource-providers-and-types#register-resource-provider)
 1. A GitHub repository that holds this example, for example a fork of `pulumi/examples`
