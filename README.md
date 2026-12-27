@@ -145,7 +145,7 @@ Example   | Description |
 [Voting App](aws-ts-voting-app) | Create a simple voting app using Redis and Python Flask.
 [Web Server](aws-ts-webserver) | Deploy an EC2 Virtual machine using TypeScript to run a Python web server.
 [Web Server with Manual Provisioning](aws-ts-ec2-provisioners) | Use Pulumi dynamic providers to accomplish post-provisioning configuration steps.
-[LangServe - Hello OpenAI](aws-ts-langserve) | Deploy a LangServe app that uses OpenAI's on AWS ECS.
+[LangChain - Hello OpenAI](aws-ts-langserve) | Deploy a LangChain app that uses OpenAI on AWS ECS.
 
 [Use Pulumi AI](https://www.pulumi.com/ai/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
 
@@ -166,7 +166,7 @@ Example   | Description |
 [Stack Reference](aws-py-stackreference) | Create a "team" EC2 Instance with tags set from upstream stacks.
 [Step Functions](aws-py-stepfunctions) | Use Step Functions with a Lambda function.
 [Web Server](aws-py-webserver) | Deploy an EC2 instance and open port 80.
-[LangServe - Hello OpenAI](aws-py-langserve) | Deploy a LangServe app that uses OpenAI's on AWS ECS.
+[LangChain - Hello OpenAI](aws-py-langserve) | Deploy a LangChain app that uses OpenAI on AWS ECS.
 
 [Use Pulumi AI](https://www.pulumi.com/ai/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
 
@@ -181,7 +181,7 @@ Example   | Description |
 [Lambda](aws-go-lambda) | Create a lambda that does a simple `ToUpper` on the string input and returns it.
 [S3 Folder](aws-go-s3-folder) | Serve a static website on S3.
 [Web Server](aws-go-webserver) | Deploy an EC2 Virtual machine running a Python web server.
-[LangServe - Hello OpenAI](aws-go-langserve) | Deploy a LangServe app that uses OpenAI's on AWS ECS.
+[LangChain - Hello OpenAI](aws-go-langserve) | Deploy a LangChain app that uses OpenAI on AWS ECS.
 
 [Use Pulumi AI](https://www.pulumi.com/ai/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
 
@@ -196,7 +196,7 @@ Example   | Description |
 [Lambda](aws-cs-lambda) | Create a lambda that does a simple `ToUpper` on the string input and returns it.
 [S3 Folder](aws-cs-s3-folder) | Serve a static website on S3.
 [Web Server](aws-cs-webserver) | Deploy an EC2 instance and open port 80.
-[LangServe - Hello OpenAI](aws-cs-langserve) | Deploy a LangServe app that uses OpenAI's on AWS ECS.
+[LangChain - Hello OpenAI](aws-cs-langserve) | Deploy a LangChain app that uses OpenAI on AWS ECS.
 
 [Use Pulumi AI](https://www.pulumi.com/ai/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
 

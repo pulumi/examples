@@ -521,11 +521,12 @@ return await Deployment.RunAsync(() =>
         {
             "FARGATE",
         },
-        ContainerDefinitions = Output.Tuple(langserveEcrImage.RepoDigest, langserveSsmParameter.Name, langserveLogGroup.Name).Apply(values =>
+        ContainerDefinitions = Output.Tuple(langserveEcrImage.RepoDigest, langserveSsmParameter.Name, langserveLogGroup.Name, region).Apply(values =>
         {
             var repoDigest = values.Item1;
             var langserveSsmParameterName = values.Item2;
             var langserveLogGroupName = values.Item3;
+            var getRegionResult = values.Item4;
             return JsonSerializer.Serialize(new[]
             {
                 new Dictionary<string, object?>
@@ -558,7 +559,7 @@ return await Deployment.RunAsync(() =>
                         ["options"] = new Dictionary<string, object?>
                         {
                             ["awslogs-group"] = langserveLogGroupName,
-                            ["awslogs-region"] = region.Apply(getRegionResult => getRegionResult.Region),
+                            ["awslogs-region"] = getRegionResult.Region,
                             ["awslogs-stream-prefix"] = "pulumi-langserve",
                         },
                     },

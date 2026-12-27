@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from langchain_openai import ChatOpenAI
-from langserve import add_routes
+from pydantic import BaseModel
 
 app = FastAPI(
     title="LangChain Server",
@@ -8,17 +8,23 @@ app = FastAPI(
     description="Spin up a simple api server using Langchain's Runnable interfaces",
 )
 
+model = ChatOpenAI(model="gpt-6-luna")
+
+
+class Question(BaseModel):
+    input: str
+
 
 @app.get("/", status_code=200)
 async def return_ok():
     return {"status": "ok"}
 
 
-add_routes(
-    app,
-    ChatOpenAI(),
-    path="/openai",
-)
+@app.post("/openai/invoke")
+async def invoke(question: Question):
+    answer = await model.ainvoke(question.input)
+    return {"output": answer.text}
+
 
 if __name__ == "__main__":
     import uvicorn

@@ -1,9 +1,9 @@
 [![Deploy this example with Pulumi](https://www.pulumi.com/images/deploy-with-pulumi/dark.svg)](https://app.pulumi.com/new?template=https://github.com/pulumi/examples/blob/master/aws-go-langserve/README.md#gh-light-mode-only)
 [![Deploy this example with Pulumi](https://get.pulumi.com/new/button-light.svg)](https://app.pulumi.com/new?template=https://github.com/pulumi/examples/blob/master/aws-go-langserve/README.md#gh-dark-mode-only)
 
-# AWS Go LangServe example
+# AWS Go LangChain example
 
-This example demonstrates how to deploy a simple LangServe app to AWS using Pulumi in Go.
+This example demonstrates how to deploy a simple LangChain app to AWS using Pulumi in Go. The app uses [FastAPI](https://fastapi.tiangolo.com/) to serve an OpenAI model over HTTP. You can change the model in `app/server.py`.
 
 ## Prerequisites
 
@@ -12,7 +12,6 @@ This example demonstrates how to deploy a simple LangServe app to AWS using Pulu
 3. [Install Go](https://www.pulumi.com/docs/intro/languages/go/)
 4. [Install Docker](https://docs.docker.com/get-docker/)
 5. [Install the AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
-6. [Install the LangChain CLI](https://python.langchain.com/docs/langserve#installation)
 
 ## Deploying the example
 
@@ -46,9 +45,9 @@ This example demonstrates how to deploy a simple LangServe app to AWS using Pulu
     pulumi up
     ```
 
-    This will show you a preview of the resources that will be created. After reviewing the changes, you will be prompted to continue. Once confirmed, Pulumi will deploy your LangServe app to AWS.
+    This will show you a preview of the resources that will be created. After reviewing the changes, you will be prompted to continue. Once confirmed, Pulumi will deploy your LangChain app to AWS.
 
-    The whole deployment process will take a couple of minutes. Once it's done, you will see the URL of your LangServe app in the output.
+    The whole deployment process will take a couple of minutes. Once it's done, you will see the URL of your LangChain app in the output.
 
     ```
     Outputs:
@@ -58,7 +57,15 @@ This example demonstrates how to deploy a simple LangServe app to AWS using Pulu
         + 27 created
     ```
 
-    You can now access the LangServe playground by adding `/openai/playground` to the URL you got from the output.
+    You can now ask the model a question:
+
+    ```bash
+    curl "$(pulumi stack output url)/openai/invoke" \
+        -H "Content-Type: application/json" \
+        -d '{"input": "What is Pulumi?"}'
+    ```
+
+    To try it in the browser instead, add `/docs` to the URL you got from the output.
 
     > [!NOTE]
     > It may take a few minutes for the load balancer to be ready to accept requests. If you see a 503 error, wait a few minutes and try again.

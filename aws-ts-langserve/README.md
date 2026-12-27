@@ -1,9 +1,9 @@
 [![Deploy this example with Pulumi](https://www.pulumi.com/images/deploy-with-pulumi/dark.svg)](https://app.pulumi.com/new?template=https://github.com/pulumi/examples/blob/master/aws-ts-langserve/README.md#gh-light-mode-only)
 [![Deploy this example with Pulumi](https://get.pulumi.com/new/button-light.svg)](https://app.pulumi.com/new?template=https://github.com/pulumi/examples/blob/master/aws-ts-langserve/README.md#gh-dark-mode-only)
 
-# AWS TypeScript LangServe example
+# AWS TypeScript LangChain example
 
-This example demonstrates how to deploy a simple LangServe app using Pulumi in TypeScript.
+This example demonstrates how to deploy a simple LangChain app using Pulumi in TypeScript. The app uses [FastAPI](https://fastapi.tiangolo.com/) to serve an OpenAI model over HTTP. You can change the model in `app/server.py`.
 
 ## Prerequisites
 
@@ -12,7 +12,6 @@ This example demonstrates how to deploy a simple LangServe app using Pulumi in T
 1. [Install Node.js](https://www.pulumi.com/docs/intro/languages/javascript/)
 1. [Install Docker](https://docs.docker.com/get-docker/)
 1. [Install the AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
-1. [Install the LangChain CLI](https://python.langchain.com/docs/langserve#installation)
 
 ## Deploying the example
 
@@ -46,7 +45,7 @@ This example demonstrates how to deploy a simple LangServe app using Pulumi in T
     pulumi up
     ```
 
-    The whole deployment process will take a couple of minutes. Once it's done, you will see the URL of your LangServe app in the output.
+    The whole deployment process will take a couple of minutes. Once it's done, you will see the URL of your LangChain app in the output.
 
     ```
     Outputs:
@@ -56,7 +55,15 @@ This example demonstrates how to deploy a simple LangServe app using Pulumi in T
         + 27 created
     ```
 
-    You can now access the LangServe playground by adding `/openai/playground` to the URL you got from the output.
+    You can now ask the model a question:
+
+    ```bash
+    curl "$(pulumi stack output url)/openai/invoke" \
+        -H "Content-Type: application/json" \
+        -d '{"input": "What is Pulumi?"}'
+    ```
+
+    To try it in the browser instead, add `/docs` to the URL you got from the output.
 
     > [!NOTE]
     > It may take a few minutes for the load balancer to be ready to accept requests. If you see a 503 error, wait a few minutes and try again.

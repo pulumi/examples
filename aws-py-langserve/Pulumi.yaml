@@ -2,15 +2,17 @@ name: aws-py-langserve
 runtime:
   name: python
   options:
+    # Without this, Pulumi picks Poetry, because of the poetry.lock that the container image needs.
+    toolchain: pip
     virtualenv: venv
-description: A minimal Langserve AWS Python Pulumi program
+description: A minimal LangChain AWS Python Pulumi program
 template:
   config:
     aws:region:
       description: The AWS region to deploy into
       default: us-east-2
     open-api-key:
-      description: The OpenAI API key used by the LangServe app
+      description: The OpenAI API key used by the LangChain app
       secret: true
     vpc-cidr:
       description: The CIDR block for the VPC
@@ -22,8 +24,8 @@ template:
       description: The CIDR block for the second subnet
       default: 10.0.1.0/24
     container-context:
-      description: The Docker build context for the LangServe app image
+      description: The Docker build context for the LangChain app image
       default: .
     container-file:
-      description: The path to the Dockerfile for the LangServe app image
+      description: The path to the Dockerfile for the LangChain app image
       default: ./Dockerfile

@@ -14,7 +14,7 @@
 
 name: aws-yaml-langserve
 runtime: yaml
-description: A minimal Langserve AWS YAML Pulumi program
+description: A minimal LangChain AWS YAML Pulumi program
 template:
   config:
     aws:region:
@@ -24,10 +24,10 @@ template:
       description: Your OpenAI API key
       secret: true
     container-context:
-      description: The Docker build context for the LangServe app
+      description: The Docker build context for the LangChain app
       default: .
     container-file:
-      description: The path to the Dockerfile for the LangServe app
+      description: The path to the Dockerfile for the LangChain app
       default: ./Dockerfile
     vpc-cidr:
       description: The CIDR block for the VPC

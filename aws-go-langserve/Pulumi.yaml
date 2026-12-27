@@ -1,6 +1,6 @@
 name: aws-go-langserve
 runtime: go
-description: A minimal Langserve AWS Go Pulumi program
+description: A minimal LangChain AWS Go Pulumi program
 template:
   config:
     aws:region:
@@ -16,6 +16,6 @@ template:
     subnet-2-cidr:
       description: The CIDR block for the second subnet
     container-context:
-      description: The Docker build context for the LangServe app
+      description: The Docker build context for the LangChain app
     container-file:
-      description: The path to the Dockerfile for the LangServe app
+      description: The path to the Dockerfile for the LangChain app

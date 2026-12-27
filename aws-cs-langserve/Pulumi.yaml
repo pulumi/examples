@@ -1,6 +1,6 @@
 name: aws-csharp-langserve
 runtime: dotnet
-description: A minimal Langserve AWS C# Pulumi program
+description: A minimal LangChain AWS C# Pulumi program
 template:
   config:
     aws:region:
@@ -19,8 +19,8 @@ template:
       description: The CIDR block for the second subnet
       default: 10.0.1.0/24
     container-context:
-      description: The Docker build context for the LangServe app
+      description: The Docker build context for the LangChain app
       default: .
     container-file:
-      description: The path to the Dockerfile for the LangServe app
+      description: The path to the Dockerfile for the LangChain app
       default: ./Dockerfile

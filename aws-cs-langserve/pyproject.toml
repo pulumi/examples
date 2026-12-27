@@ -11,14 +11,10 @@ packages = [
 [tool.poetry.dependencies]
 python = "^3.11"
 uvicorn = "^0.34.0"
-langserve = {extras = ["server"], version = ">=0.0.30"}
+fastapi = "^0.135.1"
 pydantic = "<3"
 openai = "^1.10.0"
 langchain-openai = "^1.0.0"
-
-
-[tool.poetry.group.dev.dependencies]
-langchain-cli = ">=0.0.15"
 
 [build-system]
 requires = ["poetry-core"]
