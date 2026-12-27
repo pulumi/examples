@@ -5,10 +5,10 @@ import * as tls from "@pulumi/tls";
 
 const config = new pulumi.Config();
 
-const serverType = config.get("serverType") ?? "cax21";
+const serverType = config.get("serverType") ?? "cpx12";
 const location = config.get("location") ?? "fsn1";
 const anthropicApiKey = config.requireSecret("anthropicApiKey");
-const model = config.get("model") ?? "anthropic/claude-sonnet-4";
+const model = config.get("model") ?? "anthropic/claude-sonnet-5-6";
 const enableSandbox = config.getBoolean("enableSandbox") ?? true;
 const gatewayPort = config.getNumber("gatewayPort") ?? 18789;
 const browserPort = config.getNumber("browserPort") ?? 18791;
@@ -76,6 +76,13 @@ export DEBIAN_FRONTEND=noninteractive
 apt-get update
 apt-get upgrade -y
 
+# Add a swap file, because 2 GB of memory is not always sufficient for OpenClaw
+fallocate -l 2G /swapfile
+chmod 600 /swapfile
+mkswap /swapfile
+swapon /swapfile
+echo '/swapfile none swap sw 0 0' >> /etc/fstab
+
 # Install Docker
 curl -fsSL https://get.docker.com | sh
 systemctl enable docker
@@ -100,10 +107,10 @@ curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash
 export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
 
-# Install Node.js 22
-nvm install 22
-nvm use 22
-nvm alias default 22
+# Install Node.js 24
+nvm install 24
+nvm use 24
+nvm alias default 24
 
 # Install OpenClaw
 npm install -g openclaw@latest
