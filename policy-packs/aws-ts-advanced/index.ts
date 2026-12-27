@@ -3,7 +3,7 @@
 import * as compute from "./compute";
 import { PolicyPack } from "@pulumi/policy";
 
-// `ami-0abcdef1234567890` is an example. Replace it with the IDs of your own images (AMIs).
+// The image ID (AMI) `ami-0abcdef1234567890` and the instance type `t3.micro` are examples. Replace them with your own values.
 const policies = new PolicyPack("awsSecRules", {
     policies: [
         compute.requireApprovedAmisById("approved-amis-by-id", [
@@ -12,11 +12,11 @@ const policies = new PolicyPack("awsSecRules", {
         compute.requireHealthChecksOnAsgElb("autoscaling-group-elb-healthcheck-required"),
         compute.requireInstanceTenancy(
             "dedicated-instance-tenancy",
-            "DEDICATED",
+            "dedicated",
             /* amis:*/ ["ami-0abcdef1234567890"],
             /* host IDs:*/ [],
         ),
-        compute.requireInstanceType("desired-instance-type", /* instanceTypes:*/ []),
+        compute.requireInstanceType("desired-instance-type", /* instanceTypes:*/ ["t3.micro"]),
         compute.requireEbsOptimization("ebs-optimized-instance"),
         compute.requireDetailedMonitoring("ec2-instance-detailed-monitoring-enabled"),
         compute.requireEbsVolumesOnEc2Instances("ec2-volume-inuse-check"),

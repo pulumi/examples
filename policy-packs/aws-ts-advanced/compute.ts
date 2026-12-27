@@ -60,7 +60,7 @@ export function requireHealthChecksOnAsgElb(name: string): ResourceValidationPol
 
 export function requireInstanceTenancy(
     name: string,
-    tenancy: "DEDICATED" | "HOST" | "DEFAULT",
+    tenancy: "dedicated" | "host" | "default",
     imageIds?: string | Iterable<string>,
     hostIds?: string | Iterable<string>,
 ): ResourceValidationPolicy {

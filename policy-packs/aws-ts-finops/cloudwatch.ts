@@ -22,13 +22,13 @@ export function requireCloudWatchLogRetention(
         validateResource: validateResourceOfType(
             aws.cloudwatch.LogGroup,
             (logGroup, args, reportViolation) => {
+                // Without a value, and with the value 0, the logs never expire.
                 if (
-                    logGroup.retentionInDays === undefined ||
-                    (!logGroup.retentionInDays !== undefined &&
-                        logGroup.retentionInDays <= numDays)
+                    !logGroup.retentionInDays ||
+                    logGroup.retentionInDays > numDays
                 ) {
                     reportViolation(
-                        `Log Group Retention must be set, and less than ${numDays.toString()}`,
+                        `Log Group Retention must be set to ${numDays.toString()} days or less`,
                     );
                 }
             },

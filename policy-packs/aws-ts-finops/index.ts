@@ -77,7 +77,7 @@ if (stack === "dev") {
             // This is cheapest option sharing the physical hardware
             ec2Compute.requireInstanceTenancy(
                 "host-instance-tenancy",
-                "DEFAULT",
+                "default",
             ),
             ec2Compute.requireSpotInstance(
                 "require-spot-instance",
@@ -120,7 +120,7 @@ if (stack === "dev") {
             // This is cheapest option sharing the physical hardware
             ec2Compute.requireInstanceTenancy(
                 "host-instance-tenancy",
-                "DEFAULT",
+                "default",
             ),
             ec2Compute.requireSpotInstance("require-spot-instance", "advisory"),
             ec2Compute.requireInstanceType(
@@ -154,12 +154,12 @@ if (stack === "dev") {
                 "savings-plan-instances",
                 instanceTypesWithSavingsPlans,
             ),
+            cloudWatch.requireCloudWatchLogRetention(
+                "cloudwatch-retention",
+                90,
+                "mandatory",
+            ),
         ],
-    );
-    cloudWatch.requireCloudWatchLogRetention(
-        "cloudwatch-retention",
-        90,
-        "mandatory",
     );
 }
 new PolicyPack("aws-typescript", policyPackArgs);
