@@ -9,7 +9,7 @@ Slack notification for any resource operation that is performed via the AWS Cons
 Note: This application sets up the necessary infrastructure across _each_ AWS region in your
 account that is `opt-in-not-required` or `opted-in`. The Pulumi application uses the
 [DescribeRegions](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_DescribeRegions.html) API
-via [aws-sdk-go](https://github.com/aws/aws-sdk-go) to query for available regions.
+via [aws.GetRegions](https://www.pulumi.com/registry/packages/aws/api-docs/getregions/) to query for available regions.
 
 ## Prerequisites
 
