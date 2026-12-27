@@ -56,8 +56,8 @@ secgroup_rule_icmp = openstack.networking.SecGroupRule(
 
 network_public = openstack.networking.get_network(name="public")
 
-user_data = """
-#!/bin/bash
+user_data = """#!/bin/bash
+mkdir -p /srv/www && cd /srv/www
 echo "Hello, World!" > index.html
 nohup python3 -m http.server >/dev/null 2>&1 &
 """
