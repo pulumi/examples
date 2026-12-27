@@ -5,9 +5,13 @@ WORKDIR /
 EXPOSE 80
 
 RUN apt-get update && \
-    apt install -y gcc python3-dev python3-pip mysql-client-core-5.7 libmysqlclient-dev
+    apt install -y gcc pkg-config python3-dev python3-venv libmysqlclient-dev
 
 ADD requirements.txt /
+
+# Ubuntu does not let pip install packages outside of a virtual environment
+RUN python3 -m venv /venv
+ENV PATH="/venv/bin:$PATH"
 
 RUN pip3 install -r requirements.txt
 
