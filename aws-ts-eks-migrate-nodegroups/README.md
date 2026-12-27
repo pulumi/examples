@@ -6,11 +6,13 @@
 Creates an EKS cluster with node groups and a workload, and showcases adding a
 node group to use for workload migration with zero downtime.
 
-This is a Kubernetes Day 2 operations walkthrough: it stands up two worker node groups with different instance types and AMIs, deploys the [NGINX Ingress Controller](https://github.com/kubernetes/ingress-nginx) and a simple echoserver app across them, then migrates NGINX onto a new, larger node group with zero downtime before decommissioning the original one.
+This is a Kubernetes Day 2 operations walkthrough: it stands up two worker node groups with different instance types, deploys the [NGINX Ingress Controller](https://github.com/kubernetes/ingress-nginx) and a simple echoserver app across them, then migrates NGINX onto a new, larger node group with zero downtime before decommissioning the original one.
 
 The migration relies on Pulumi's create-before-delete model and autonaming — the replacement node group is created and workloads are shifted onto it before the original is drained and deleted — combined with Kubernetes high-availability settings (rolling updates, scheduling affinity, and graceful pod termination) so that in-flight requests keep returning `HTTP 200` throughout.
 
 For step-by-step instructions, check out the [tutorial][tutorial-migrate-nodegroups].
+
+> **Note:** The Kubernetes project [retired Ingress NGINX](https://kubernetes.io/blog/2025/11/11/ingress-nginx-retirement/) in March 2026, and it gets no more security fixes. In this example, it is only a workload to migrate. Use a different controller for your own clusters.
 
 ## Prerequisites
 
@@ -44,7 +46,10 @@ For step-by-step instructions, check out the [tutorial][tutorial-migrate-nodegro
     pulumi up
     ```
 
-Then follow the [tutorial][tutorial-migrate-nodegroups] for the step-by-step migration walkthrough.
+Then follow the [tutorial][tutorial-migrate-nodegroups] for the step-by-step migration walkthrough. The tutorial describes an older version of this example, so note these differences:
+
+- EKS chooses the Kubernetes version of the cluster, and each node group uses the current EKS AMI for that version. When you add the `c5.4xlarge` node group, leave out the line with `ami`.
+- The nodes of the standard node group are `t3.medium`, not `t2.medium`.
 
 ## Cleaning up
 

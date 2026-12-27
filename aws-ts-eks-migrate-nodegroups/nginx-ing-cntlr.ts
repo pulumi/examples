@@ -5,8 +5,8 @@ import * as k8s from "@pulumi/kubernetes";
 import * as pulumi from "@pulumi/pulumi";
 import * as rbac from "./nginx-ing-cntlr-rbac";
 
-// Create the NGINX Ingress Controller ServiceAccount, RBAC, Configmap, Deployment,
-// and Pod Disruption Budget.
+// Create the NGINX Ingress Controller ServiceAccount, RBAC, Configmap, IngressClass,
+// Deployment, and Pod Disruption Budget.
 interface NginxStackArgs {
     replicas: pulumi.Input<number>;
     image: pulumi.Input<string>;
@@ -64,6 +64,13 @@ export function create(
         provider: args.provider,
     });
     const configMapName = configMap.metadata.name;
+
+    // IngressClass.
+    const ingressClass = makeIngressClass(name, {
+        labels: args.labels,
+        ingressClass: args.ingressClass,
+        provider: args.provider,
+    });
 
     // Assemble the resources.
     // Per: https://itnext.io/kubernetes-ingress-controllers-how-to-choose-the-right-one-part-1-41d3554978d2
@@ -135,6 +142,36 @@ export function makeConfigMap(
     );
 }
 
+// Create the IngressClass for the Ingresses that the NGINX Ingress Controller serves.
+interface NginxIngressClassArgs {
+    labels: pulumi.Input<any>;
+    ingressClass: pulumi.Input<string>;
+    provider: k8s.Provider;
+}
+export function makeIngressClass(
+    name: string,
+    args: NginxIngressClassArgs,
+): k8s.networking.v1.IngressClass {
+    return new k8s.networking.v1.IngressClass(
+        name,
+        {
+            metadata: {
+                // IngressClass name is fixed vs auto-named & ref'd in order for
+                // ingressClassName of the Ingresses to work.
+                name: args.ingressClass,
+                labels: args.labels,
+            },
+            spec: {
+                // Has to match the nginx-ing-cntlr arg --controller-class.
+                controller: pulumi.concat("k8s.io/", args.ingressClass),
+            },
+        },
+        {
+            provider: args.provider,
+        },
+    );
+}
+
 // Create the Deployment.
 interface NginxDeploymentArgs {
     replicas: pulumi.Input<number>;
@@ -153,8 +190,8 @@ export function makeDeployment(
     name: string,
     args: NginxDeploymentArgs,
 ): k8s.apps.v1.Deployment {
-    // Run as www-data user / id 33
-    const wwwDataUser: number = 33;
+    // Run as www-data user / id 101
+    const wwwDataUser: number = 101;
     return new k8s.apps.v1.Deployment(name,
         {
             metadata: {
@@ -186,7 +223,7 @@ export function makeDeployment(
                                 resources: args.resources,
                                 ports: [{ name: "http", containerPort: 80 }],
                                 securityContext: {
-                                    allowPrivilegeEscalation: true,
+                                    allowPrivilegeEscalation: false,
                                     capabilities: {
                                         drop: ["ALL"],
                                         add: ["NET_BIND_SERVICE"],
@@ -251,6 +288,8 @@ export function makeDeployment(
                                     pulumi.concat("--publish-service=$(POD_NAMESPACE)/", name),
                                     "--annotations-prefix=nginx.ingress.kubernetes.io",
                                     "--ingress-class=" + args.ingressClass,
+                                    pulumi.concat("--controller-class=k8s.io/", args.ingressClass),
+                                    pulumi.concat("--election-id=ingress-controller-leader-", args.ingressClass),
                                     "--v=2",
                                 ]),
                             },
@@ -275,8 +314,8 @@ interface PodDisruptionBudgetArgs {
 export function makePodDisruptionBudget(
     name: string,
     args: PodDisruptionBudgetArgs,
-): k8s.policy.v1beta1.PodDisruptionBudget {
-    return new k8s.policy.v1beta1.PodDisruptionBudget(
+): k8s.policy.v1.PodDisruptionBudget {
+    return new k8s.policy.v1.PodDisruptionBudget(
         name,
         {
             metadata: {
