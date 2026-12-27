@@ -72,8 +72,12 @@ The example shows two scenarios:
     ```
 
     ```
-    http://hello-app91dfea21.azurewebsites.net/hello
-    Hello, world!
+    http://hello-app91dfea21.azurewebsites.net
+    <!DOCTYPE html>
+    <html>
+    <head>
+    <title>Welcome to nginx!</title>
+    ...
 
     http://get-started-15da13.azurewebsites.net
     <html>
