@@ -8,7 +8,6 @@ import (
 	"github.com/pulumi/pulumi-azure-native-sdk/containerservice/v3"
 	"github.com/pulumi/pulumi-azure-native-sdk/resources/v3"
 	"github.com/pulumi/pulumi-azuread/sdk/v6/go/azuread"
-	"github.com/pulumi/pulumi-random/sdk/v4/go/random"
 	"github.com/pulumi/pulumi-tls/sdk/v5/go/tls"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
@@ -30,16 +29,7 @@ func main() {
 		}
 
 		adSp, err := azuread.NewServicePrincipal(ctx, "aksSp", &azuread.ServicePrincipalArgs{
-			ApplicationId: adApp.ApplicationId,
-		})
-		if err != nil {
-			return err
-		}
-
-		// Generate a random password.
-		password, err := random.NewRandomPassword(ctx, "password", &random.RandomPasswordArgs{
-			Length:  pulumi.Int(20),
-			Special: pulumi.Bool(true),
+			ClientId: adApp.ClientId,
 		})
 		if err != nil {
 			return err
@@ -48,7 +38,6 @@ func main() {
 		// Create the Service Principal Password.
 		adSpPassword, err := azuread.NewServicePrincipalPassword(ctx, "aksSpPassword", &azuread.ServicePrincipalPasswordArgs{
 			ServicePrincipalId: adSp.ID(),
-			Value:              password.Result,
 			EndDate:            pulumi.String("2099-01-01T00:00:00Z"),
 		})
 		if err != nil {
@@ -90,7 +79,7 @@ func main() {
 			},
 			DnsPrefix: resourceGroup.Name,
 			ServicePrincipalProfile: &containerservice.ManagedClusterServicePrincipalProfileArgs{
-				ClientId: adApp.ApplicationId,
+				ClientId: adApp.ClientId,
 				Secret:   adSpPassword.Value,
 			},
 		})

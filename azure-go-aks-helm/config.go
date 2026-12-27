@@ -1,13 +1,11 @@
 // Copyright 2016-2025, Pulumi Corporation.  All rights reserved.
 //
-// Configures the example. If password and public key for connecting
-// to the cluster are not set with `pulumi config`, we generate a
-// random password and key pair.
+// Configures the example. If the public key for connecting to the
+// cluster is not set with `pulumi config`, we generate a key pair.
 
 package main
 
 import (
-	"github.com/pulumi/pulumi-random/sdk/v4/go/random"
 	"github.com/pulumi/pulumi-tls/sdk/v5/go/tls"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi/config"
@@ -15,7 +13,6 @@ import (
 
 type Config struct {
 	K8sVersion       pulumi.StringPtrInput
-	Password         pulumi.StringInput
 	GeneratedKeyPair *tls.PrivateKey
 	AdminUserName    string
 	SshPublicKey     pulumi.StringInput
@@ -42,23 +39,6 @@ func configure(ctx *pulumi.Context) (Config, error) {
 		return Config{}, err
 	}
 	out.GeneratedKeyPair = generatedKeyPair
-
-	pw := cfg.Get("password")
-	if pw == "" {
-		randPW, err := random.NewRandomPassword(ctx, "pw",
-			&random.RandomPasswordArgs{
-				Length:  pulumi.Int(20),
-				Special: pulumi.Bool(true),
-			})
-
-		if err != nil {
-			return Config{}, err
-		}
-
-		out.Password = randPW.Result
-	} else {
-		out.Password = pulumi.String(pw)
-	}
 
 	out.AdminUserName = cfg.Get("adminUserName")
 	if out.AdminUserName == "" {

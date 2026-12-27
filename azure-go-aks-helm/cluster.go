@@ -35,7 +35,7 @@ func buildCluster(ctx *pulumi.Context, cfg Config) (*ClusterInfo, error) {
 
 	adSp, err := azuread.NewServicePrincipal(ctx, "service-principal",
 		&azuread.ServicePrincipalArgs{
-			ApplicationId: adApp.ApplicationId,
+			ClientId: adApp.ClientId,
 		})
 	if err != nil {
 		return nil, err
@@ -44,7 +44,6 @@ func buildCluster(ctx *pulumi.Context, cfg Config) (*ClusterInfo, error) {
 	adSpPassword, err := azuread.NewServicePrincipalPassword(ctx, "sp-password",
 		&azuread.ServicePrincipalPasswordArgs{
 			ServicePrincipalId: adSp.ID(),
-			Value:              cfg.Password,
 			EndDate:            pulumi.String("2099-01-01T00:00:00Z"),
 		})
 	if err != nil {
@@ -81,7 +80,7 @@ func buildCluster(ctx *pulumi.Context, cfg Config) (*ClusterInfo, error) {
 			},
 			NodeResourceGroup: pulumi.String("node-resource-group"),
 			ServicePrincipalProfile: cs.ManagedClusterServicePrincipalProfileArgs{
-				ClientId: adApp.ApplicationId,
+				ClientId: adApp.ClientId,
 				Secret:   adSpPassword.Value,
 			},
 		})

@@ -7,7 +7,6 @@ open Pulumi.Azure.ContainerService.Inputs
 open Pulumi.Azure.Network
 open Pulumi.Azure.Authorization
 open Pulumi.FSharp
-open Pulumi.Random
 open Pulumi.Tls
 
 [<RequireQualifiedAccess>]
@@ -27,7 +26,7 @@ module Helpers =
 
     let createServicePrincipal name (app: Application) =
         ServicePrincipal(name,
-            ServicePrincipalArgs(ApplicationId = io app.ApplicationId))
+            ServicePrincipalArgs(ClientId = io app.ClientId))
 
     let createServicePrincipalPassword name  (servicePrincipal: ServicePrincipal) =
         ServicePrincipalPassword(name,
@@ -39,7 +38,7 @@ module Helpers =
     let assignNetworkContributorRole name (servicePrincipal: ServicePrincipal) (resourceGroup: ResourceGroup) =
         Assignment(name,
             AssignmentArgs(
-                PrincipalId = io servicePrincipal.Id,
+                PrincipalId = io servicePrincipal.ObjectId,
                 Scope = io resourceGroup.Id,
                 RoleDefinitionName = input "Network Contributor"))
 
@@ -84,7 +83,7 @@ module Helpers =
 
         let servicePrincipalArgs =
             KubernetesClusterServicePrincipalArgs(
-                ClientId = io app.ApplicationId,
+                ClientId = io app.ClientId,
                 ClientSecret = io servicePrincipalPassword.Value
             )
 

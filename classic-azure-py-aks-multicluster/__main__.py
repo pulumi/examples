@@ -1,12 +1,8 @@
 from pulumi import Config, get_stack, export, Output
 import pulumi_azuread as ad
-import pulumi_random as random
 from pulumi_azure import core, containerservice
 
 config = Config()
-password = (
-    config.get_secret("password") or random.RandomPassword("pwd", length=20, special=True).result
-)
 ssh_public_key = config.require("sshPublicKey")
 
 resource_group = core.ResourceGroup("aksresourcegroup")
