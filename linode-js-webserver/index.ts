@@ -19,7 +19,7 @@ const stackscript = new linode.StackScript("simple-server", {
 });
 
 const linodeInstance = new linode.Instance("instance", {
-  instanceType: "g6-nanode-1",
+  type: "g6-nanode-1",
   stackscriptId: stackscript.id,
   image: debian13,
   region: "us-east",
