@@ -1,6 +1,7 @@
 // Copyright 2016-2025, Pulumi Corporation.  All rights reserved.
 
 import * as bodyParser from "body-parser";
+import crypto = require("crypto");
 import express = require("express");
 import * as gcp from "@pulumi/gcp";
 import * as gfirestore from "@google-cloud/firestore";
@@ -16,7 +17,7 @@ const firestoreMentionUsersCollectionName = "mentionUsers";
 
 const config = new pulumi.Config("mentionbot");
 const slackToken = config.get("slackToken");
-const verificationToken = config.get("verificationToken");
+const signingSecret = config.get("signingSecret");
 
 // Slack has strict requirements on how fast you must be when responding to their messages. In order
 // to ensure we don't respond too slowly, all we do is enqueue messages to this topic, and then
@@ -27,7 +28,6 @@ const messageTopic = new gcp.pubsub.Topic("messages");
 
 interface SlackRequest {
     type: "url_verification" | "event_callback";
-    token: string;
 }
 
 interface UrlVerificationRequest extends SlackRequest {
@@ -42,7 +42,6 @@ interface EventCallbackRequest extends SlackRequest {
     event: Event;
     event_id: string;
     event_time: number;
-    authed_users: string[];
 }
 
 interface Event {
@@ -79,6 +78,16 @@ const endpoint = new gcp.cloudfunctions.HttpCallbackFunction("mentionbot", {
 
 async function handleIncomingHttpRequest(req: express.Request, res: express.Response) {
     try {
+        if (!signingSecret) {
+            throw new Error("mentionbot:signingSecret was not provided");
+        }
+
+        if (!isSignedBySlack(req, signingSecret)) {
+            console.log("Error: Invalid signature");
+            res.status(401).json({ status: "Invalid signature" });
+            return;
+        }
+
         switch (req.body.type) {
             case "url_verification":
                 // url_verification is the simple message slack sends to our endpoint to
@@ -96,15 +105,6 @@ async function handleIncomingHttpRequest(req: express.Request, res: express.Resp
                     throw new Error("mentionbot:slackToken was not provided");
                 }
 
-                if (!verificationToken) {
-                    throw new Error("mentionbot:verificationToken was not provided");
-                }
-
-                if (eventRequest.token !== verificationToken) {
-                    console.log("Error: Invalid verification token");
-                    res.status(401).json({ status: "Invalid verification token" });
-                }
-
                 await onEventCallback(eventRequest);
                 break;
 
@@ -120,6 +120,28 @@ async function handleIncomingHttpRequest(req: express.Request, res: express.Resp
 
     // Always return success so that Slack doesn't just immediately resend this message to us.
     res.status(200).end();
+}
+
+// Slack signs each request with the signing secret of the app.  Check the signature as described in
+// https://docs.slack.dev/authentication/verifying-requests-from-slack/
+function isSignedBySlack(req: express.Request, secret: string) {
+    const timestamp = req.header("X-Slack-Request-Timestamp");
+    const signature = req.header("X-Slack-Signature");
+    // Cloud Functions parses the body, and keeps the bytes that Slack signed in `rawBody`.
+    const body: Buffer | undefined = (<any>req).rawBody;
+    if (!timestamp || !signature || !body) {
+        return false;
+    }
+
+    // Do not accept old requests: somebody could have recorded them to send them again.
+    if (Math.abs(Date.now() / 1000 - Number(timestamp)) > 5 * 60) {
+        return false;
+    }
+
+    const digest = crypto.createHmac("sha256", secret).update(`v0:${timestamp}:`).update(body).digest("hex");
+    const expected = Buffer.from(`v0=${digest}`);
+    const actual = Buffer.from(signature);
+    return actual.length === expected.length && crypto.timingSafeEqual(actual, expected);
 }
 
 async function onEventCallback(request: EventCallbackRequest) {
