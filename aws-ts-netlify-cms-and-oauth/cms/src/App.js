@@ -1,11 +1,11 @@
 import React, { Component } from "react";
 
-import NetlifyCMS from "./components/NetlifyCMS";
+import DecapCMS from "./components/DecapCMS";
 
 class App extends Component {
   render() {
     return (
-      <NetlifyCMS />
+      <DecapCMS />
     );
   }
 }
