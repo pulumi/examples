@@ -11,7 +11,7 @@ It provisions:
 - An **IAM role** scoped to least privilege - the function may call `bedrock:InvokeModel` on the configured model and nothing else.
 - A **CloudWatch log group** with a retention policy for the function's logs.
 
-The function code lives in `lambda/` and uses the AWS SDK for JavaScript's Bedrock Runtime client (bundled with the Lambda Node.js 20 runtime).
+The function code lives in `lambda/` and uses the AWS SDK for JavaScript's Bedrock Runtime client (bundled with the Lambda Node.js 24 runtime).
 
 ## Prerequisites
 
