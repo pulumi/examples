@@ -18,7 +18,7 @@ function buildVMScaleSetApp({ cosmosAccount, database, container, opts }: Global
     const file = readFileSync("./vm/vmCustomData.yaml").toString();
 
     return ({ location }: RegionalContext) => {
-        const domainName = new random.RandomString(`pipdns${location}`, { length: 10, special: false, upper: false, number: false }).result;
+        const domainName = new random.RandomString(`pipdns${location}`, { length: 10, special: false, upper: false, numeric: false }).result;
 
         const publicIp = new azure.network.PublicIp(`pip-${location}`, {
             resourceGroupName: resourceGroup.name,
@@ -67,6 +67,23 @@ function buildVMScaleSetApp({ cosmosAccount, database, container, opts }: Global
             virtualNetworkName: vnet.name,
         }, opts);
 
+        // A Standard load balancer lets nothing through to the machines unless a security group allows it
+        const securityGroup = new azure.network.NetworkSecurityGroup(`nsg-${location}`, {
+            resourceGroupName: resourceGroup.name,
+            location,
+            securityRules: [{
+                name: "http",
+                priority: 100,
+                direction: "Inbound",
+                access: "Allow",
+                protocol: "Tcp",
+                sourceAddressPrefix: "*",
+                sourcePortRange: "*",
+                destinationAddressPrefix: "*",
+                destinationPortRange: "80",
+            }],
+        }, opts);
+
         const customData = pulumi.all([cosmosAccount.endpoint, cosmosAccount.primaryKey, database.name, container.name])
             .apply(([endpoint, key, databaseName, collectionName]) => {
                 const s = file.replace("${ENDPOINT}", endpoint)
@@ -74,13 +91,22 @@ function buildVMScaleSetApp({ cosmosAccount, database, container, opts }: Global
                     .replace("${DATABASE}", databaseName)
                     .replace("${COLLECTION}", collectionName)
                     .replace("${LOCATION}", location);
-                return s;
+                return Buffer.from(s).toString("base64");
             });
 
-        const scaleSet = new azure.compute.ScaleSet(`vs-${location}`, {
+        const adminPassword = new random.RandomPassword(`pwd-${location}`, {
+            length: 20,
+            minLower: 1,
+            minNumeric: 1,
+            minSpecial: 1,
+            minUpper: 1,
+        }).result;
+
+        // The machines install packages at their first start. They reach the Internet through the load balancer rule.
+        const scaleSet = new azure.compute.LinuxVirtualMachineScaleSet(`vs-${location}`, {
             resourceGroupName: resourceGroup.name,
             location,
-            networkProfiles: [{
+            networkInterfaces: [{
                 ipConfigurations: [{
                     loadBalancerBackendAddressPoolIds: [bpepool.id],
                     name: "IPConfiguration",
@@ -88,50 +114,41 @@ function buildVMScaleSetApp({ cosmosAccount, database, container, opts }: Global
                     subnetId: subnet.id,
                 }],
                 name: "networkprofile",
+                networkSecurityGroupId: securityGroup.id,
                 primary: true,
             }],
-            osProfile: {
-                adminUsername: "neo",
-                adminPassword: "SEcurePwd$3",
-                computerNamePrefix: "lab",
-                customData,
-            },
-            osProfileLinuxConfig: {
-                disablePasswordAuthentication: false,
-            },
-            sku: {
-                capacity: 1,
-                name: "Standard_DS1_v2",
-                tier: "Standard",
-            },
-            storageProfileDataDisks: [{
+            adminUsername: "neo",
+            adminPassword,
+            disablePasswordAuthentication: false,
+            computerNamePrefix: "lab",
+            customData,
+            sku: "Standard_B2ats_v2",
+            instances: 1,
+            dataDisks: [{
+                storageAccountType: "Standard_LRS",
                 caching: "ReadWrite",
                 createOption: "Empty",
                 diskSizeGb: 10,
                 lun: 0,
             }],
-            storageProfileImageReference: {
-                offer: "UbuntuServer",
+            sourceImageReference: {
+                offer: "ubuntu-24_04-lts",
                 publisher: "Canonical",
-                sku: "18.04-LTS",
+                sku: "server-gen1",
                 version: "latest",
             },
-            storageProfileOsDisk: {
+            osDisk: {
                 caching: "ReadWrite",
-                createOption: "FromImage",
-                managedDiskType: "Standard_LRS",
-                name: "",
+                storageAccountType: "Standard_LRS",
             },
-            upgradePolicyMode: "Automatic",
-        }, { dependsOn: [bpepool], ...opts });
+            upgradeMode: "Automatic",
+        }, { dependsOn: [rule], ...opts });
 
         const autoscale = new azure.monitoring.AutoscaleSetting(`as-${location}`, {
             resourceGroupName: resourceGroup.name,
             notification: {
                 email: {
                     customEmails: ["admin@contoso.com"],
-                    sendToSubscriptionAdministrator: true,
-                    sendToSubscriptionCoAdministrator: true,
                 },
             },
             profiles: [{
