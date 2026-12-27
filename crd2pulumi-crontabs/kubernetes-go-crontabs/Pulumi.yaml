@@ -1,3 +1,10 @@
 name: kubernetes-go-crontabs
 runtime: go
 description: A minimal Kubernetes Go Pulumi program
+packages:
+  crontabs:
+    source: kubernetes
+    version: 4.35.2
+    extensions:
+      - name=crontabs
+      - crd-manifest=../crontab.yaml
