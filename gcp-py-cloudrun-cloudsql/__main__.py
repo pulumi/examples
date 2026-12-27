@@ -10,9 +10,13 @@ config = Config()
 
 cloud_sql_instance = pulumi_gcp.sql.DatabaseInstance(
     "my-cloud-sql-instance",
-    database_version="POSTGRES_12",
+    database_version="POSTGRES_18",
     deletion_protection=False,
-    settings=pulumi_gcp.sql.DatabaseInstanceSettingsArgs(tier="db-f1-micro"),
+    settings=pulumi_gcp.sql.DatabaseInstanceSettingsArgs(
+        # This small tier does not exist in the default edition, Enterprise Plus.
+        edition="ENTERPRISE",
+        tier="db-f1-micro",
+    ),
 )
 
 database = pulumi_gcp.sql.Database(
