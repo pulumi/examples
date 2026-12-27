@@ -7,7 +7,6 @@ using Pulumi.Azure.AppService.Inputs;
 using Pulumi.Azure.Bot;
 using Pulumi.Azure.Core;
 using Pulumi.AzureAD;
-using Pulumi.AzureAD.Inputs;
 using Pulumi.Random;
 using Cognitive = Pulumi.Azure.Cognitive;
 using Storage = Pulumi.Azure.Storage;
@@ -69,17 +68,18 @@ class BotStack : Stack
             SkuName = "S0"
         });
 
+        // Azure no longer creates multi-tenant bots, so the bot belongs to the tenant that it is deployed to.
+        var tenantId = Pulumi.AzureAD.GetClientConfig.Invoke().Apply(c => c.TenantId);
+
         var msa = new Application("msapp", new ApplicationArgs
         {
-            PublicClient = new ApplicationPublicClientArgs
-            {
-                RedirectUris =
-                {
-                    "https://address1.com",
-                },
-            },
-            FallbackPublicClientEnabled = true,
             DisplayName = "msapp"
+        });
+
+        // Without a service principal, the bot does not get tokens from this tenant.
+        new ServicePrincipal("msapp", new ServicePrincipalArgs
+        {
+            ClientId = msa.ClientId,
         });
 
         var msaSecret = new ApplicationPassword("msasecret", new Pulumi.AzureAD.ApplicationPasswordArgs
@@ -94,18 +94,28 @@ class BotStack : Stack
             AppSettings =
             {
                 {"WEBSITE_RUN_FROM_PACKAGE", codeBlobUrl},
-                {"MicrosoftAppId", msa.Id},
+                {"MicrosoftAppType", "SingleTenant"},
+                {"MicrosoftAppTenantId", tenantId},
+                {"MicrosoftAppId", msa.ClientId},
                 {"MicrosoftAppPassword", msaSecret.Value},
                 {"LuisApiKey", luis.PrimaryAccessKey},
             },
             HttpsOnly = true,
-            SiteConfig = new LinuxWebAppSiteConfigArgs { },
+            SiteConfig = new LinuxWebAppSiteConfigArgs
+            {
+                ApplicationStack = new LinuxWebAppSiteConfigApplicationStackArgs
+                {
+                    DotnetVersion = "10.0",
+                },
+            },
         });
 
-        var bot = new WebApp(botName, new WebAppArgs
+        var bot = new ServiceAzureBot(botName, new ServiceAzureBotArgs
         {
             DisplayName = botName,
-            MicrosoftAppId = msa.Id,
+            MicrosoftAppType = "SingleTenant",
+            MicrosoftAppTenantId = tenantId,
+            MicrosoftAppId = msa.ClientId,
             ResourceGroupName = resourceGroup.Name,
             Sku = "F0",
             Location = "global",
@@ -116,7 +126,7 @@ class BotStack : Stack
         });
 
         this.BotEndpoint = bot.Endpoint;
-        this.MicrosoftAppId = msa.Id;
+        this.MicrosoftAppId = msa.ClientId;
         this.MicrosoftAppPassword = msaSecret.Value;
     }
 
