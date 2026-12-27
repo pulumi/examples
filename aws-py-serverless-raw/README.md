@@ -4,9 +4,8 @@
 # Serverless C# app
 
 This example deploys a complete serverless C# application using raw `aws.apigateway.RestApi`, `aws.lambda_.Function` and
-`aws.dynamodb.Table` resources from `pulumi_aws`. Although this doesn't feature any of the higher-level abstractions
-from the `pulumi_cloud` package, it demonstrates that you can program the raw resources directly available in AWS
-to accomplish all of the same things this higher-level package offers.
+`aws.dynamodb.Table` resources from `pulumi_aws`. It demonstrates how to program AWS resources directly to build
+serverless applications.
 
 The deployed Lambda function is a simple C# application, highlighting the ability to manage existing application code
 in a Pulumi application, even if your Pulumi code is written in a different language like JavaScript or Python.
