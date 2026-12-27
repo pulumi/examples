@@ -55,12 +55,6 @@ class BotStack : Stack
             ResourceGroupName = resourceGroup.Name
         });
 
-        var appInsightApiKey = new ApiKey("ai", new ApiKeyArgs
-        {
-            ApplicationInsightsId = appInsights.Id,
-            ReadPermissions = "api",
-        });
-
         var clu = new Cognitive.Account("cs", new Cognitive.AccountArgs
         {
             Kind = "AIServices", // includes conversational language understanding (CLU), the successor of LUIS
@@ -121,8 +115,6 @@ class BotStack : Stack
             Sku = "F0",
             Location = "global",
             Endpoint = Output.Format($"https://{app.DefaultHostname}/api/messages"),
-            DeveloperAppInsightsApiKey = appInsightApiKey.Key,
-            DeveloperAppInsightsApplicationId = appInsights.AppId,
             DeveloperAppInsightsKey = appInsights.InstrumentationKey
         });
 

@@ -60,8 +60,8 @@ This will deploy the echo bot code within the `~/bot` directory - you can tweak 
 
     Performing changes:
     ...
-    info: 14 changes performed:
-        + 14 resources created
+    info: 13 changes performed:
+        + 13 resources created
     Update duration: 1m22s
     ```
 
