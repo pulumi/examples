@@ -41,7 +41,8 @@ const cartsDb = new k8s.apps.v1.Deployment("carts-db", {
                 containers: [
                     {
                         name: "carts-db",
-                        image: "mongo",
+                        // The carts service is from 2017. Its MongoDB driver does not work with MongoDB 5.1 or later.
+                        image: "mongo:4.4",
                         ports: [
                             {
                                 name: "mongo",
@@ -442,7 +443,8 @@ const ordersDb = new k8s.apps.v1.Deployment("orders-db", {
                 containers: [
                     {
                         name: "orders-db",
-                        image: "mongo",
+                        // The orders service is from 2017. Its MongoDB driver does not work with MongoDB 5.1 or later.
+                        image: "mongo:4.4",
                         ports: [
                             {
                                 name: "mongo",
