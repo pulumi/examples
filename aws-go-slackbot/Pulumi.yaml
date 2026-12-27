@@ -9,6 +9,6 @@ template:
     mentionbot:slackToken:
       description: The Slack bot user OAuth token
       secret: true
-    mentionbot:verificationToken:
-      description: The Slack app verification token
+    mentionbot:signingSecret:
+      description: The Slack app signing secret
       secret: true

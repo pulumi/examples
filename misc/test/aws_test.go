@@ -490,8 +490,8 @@ func TestAccAwsTsSlackbot(t *testing.T) {
 		With(integration.ProgramTestOptions{
 			Dir: path.Join(getCwd(t), "..", "..", "aws-ts-slackbot"),
 			Config: map[string]string{
-				"mentionbot:slackToken":        "XXX",
-				"mentionbot:verificationToken": "YYY",
+				"mentionbot:slackToken":    "XXX",
+				"mentionbot:signingSecret": "YYY",
 			},
 		})
 
