@@ -11,7 +11,7 @@ This example deploys an Amazon EKS Distro cluster using a [dynamic provider](htt
 2. [Configure AWS credentials](https://www.pulumi.com/docs/intro/cloud-providers/aws/setup/)
 3. [Install Node.js](https://www.pulumi.com/docs/intro/languages/javascript/)
 4. [Install Kops](https://kops.sigs.k8s.io/getting_started/install/)
-5. [Install `aws-iam-authenticator`](https://docs.aws.amazon.com/eks/latest/userguide/install-aws-iam-authenticator.html)
+5. [Install `aws-iam-authenticator`](https://github.com/kubernetes-sigs/aws-iam-authenticator)
 
 ## Deploying the example
 

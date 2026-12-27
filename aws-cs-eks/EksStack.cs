@@ -39,11 +39,14 @@ class EksStack : Stack
             ""user"": {{
                 ""exec"": {{
                     ""apiVersion"": ""client.authentication.k8s.io/v1beta1"",
-                    ""command"": ""aws-iam-authenticator"",
+                    ""command"": ""aws"",
                     ""args"": [
-                        ""token"",
-                        ""-i"",
+                        ""eks"",
+                        ""get-token"",
+                        ""--cluster-name"",
                         ""{clusterName}"",
+                        ""--output"",
+                        ""json"",
                     ],
                 }},
             }},
