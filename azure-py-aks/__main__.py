@@ -47,7 +47,6 @@ managed_cluster = containerservice.ManagedCluster(
         }
     ],
     enable_rbac=True,
-    kubernetes_version="1.26.3",
     linux_profile={
         "admin_username": "testuser",
         "ssh": {
