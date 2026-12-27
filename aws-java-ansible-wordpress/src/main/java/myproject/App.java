@@ -13,6 +13,7 @@ import com.pulumi.aws.ec2.*;
 import com.pulumi.aws.ec2.inputs.*;
 import com.pulumi.command.local.*;
 import com.pulumi.command.remote.*;
+import com.pulumi.command.remote.inputs.ConnectionArgs;
 import com.pulumi.core.*;
 import com.pulumi.resources.CustomResourceOptions;
 import com.pulumi.aws.rds.SubnetGroup;
@@ -228,8 +229,15 @@ public class App {
             )
             .build());
 
-        var updatePythonCmd = new com.pulumi.command.local.Command("updatePythonCmd", com.pulumi.command.local.CommandArgs.builder()
-            .create("echo 'This runs locally, not on the EC2 instance.'")
+        // Run a script to update Python on the remote machine. This command also waits until the machine accepts SSH connections.
+        var updatePythonCmd = new com.pulumi.command.remote.Command("updatePythonCmd", com.pulumi.command.remote.CommandArgs.builder()
+            .connection(ConnectionArgs.builder()
+                .host(wordpressEip.publicIp())
+                .port(22.0)
+                .user("ec2-user")
+                .privateKey(privateKey)
+                .build())
+            .create("(sudo dnf update -y || true);\n(sudo dnf install python3 -y)\n")
             .build());
 
         var playAnsiblePlaybookCmd = new com.pulumi.command.local.Command("playAnsiblePlaybookCmd", com.pulumi.command.local.CommandArgs.builder()
