@@ -54,7 +54,7 @@ This example demonstrates how to deploy a simple LangChain app to AWS using Pulu
         url: "http://<dns>.elb.amazonaws.com"
 
     Resources:
-        + 27 created
+        + 31 created
     ```
 
     You can now ask the model a question:

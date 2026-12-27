@@ -56,7 +56,7 @@ This example demonstrates how to deploy a simple LangChain app using Pulumi in P
         url: "http://<dns>.elb.amazonaws.com"
 
     Resources:
-        + 27 created
+        + 31 created
     ```
 
     You can now ask the model a question:
