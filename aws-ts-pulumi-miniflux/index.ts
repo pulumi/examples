@@ -12,26 +12,30 @@ const dbPassword = config.require("db_password");
 const adminUsername = config.require("admin_username");
 const adminPassword = config.require("admin_password");
 
-// Get the default VPC and ECS Cluster for your account.
-// const vpcId = aws.ec2.getVpc({ default: true }, { async: true }).then(r => r.id);
-// const vpc = aws.ec2.getVpcOutput({ default: true }, { async: true });
+// Get the default VPC of your account and its subnets.
 const vpc = new aws.ec2.DefaultVpc("defaultVpc", {});
-const subnet = new aws.ec2.Subnet("defaultSubnet", { vpcId: vpc.id });
+const subnets = aws.ec2.getSubnetsOutput({ filters: [{ name: "vpc-id", values: [vpc.id] }] });
 
 // Create a new subnet group for the database.
 const subnetGroup = new aws.rds.SubnetGroup("dbsubnets", {
-    subnetIds: [subnet.id],
+    subnetIds: subnets.ids,
+});
+
+// Create a security group that lets the service, which runs in the same VPC, connect to the database.
+const dbSecurityGroup = new aws.ec2.SecurityGroup("dbsecuritygroup", {
+    vpcId: vpc.id,
+    ingress: [{ protocol: "tcp", fromPort: 5432, toPort: 5432, cidrBlocks: [vpc.cidrBlock] }],
 });
 
 const cluster = new aws.ecs.Cluster("cluster", {});
 
-// Create a new database, using the subnet and cluster groups.
+// Create a new database, using the subnet and security groups.
 const db = new aws.rds.Instance("db", {
     engine: "postgres",
     instanceClass: aws.rds.InstanceType.T3_Micro,
-    allocatedStorage: 5,
+    allocatedStorage: 20,
     dbSubnetGroupName: subnetGroup.id,
-    // vpcSecurityGroupIds: cluster.securityGroups.map(g => g.id),
+    vpcSecurityGroupIds: [dbSecurityGroup.id],
     dbName: dbName,
     username: dbUsername,
     password: dbPassword,
@@ -39,15 +43,16 @@ const db = new aws.rds.Instance("db", {
 });
 
 // Assemble a connection string for the Miniflux service.
-const connectionString = pulumi.interpolate `postgres://${dbUsername}:${dbPassword}@${db.endpoint}/${dbName}?sslmode=disable`;
+const connectionString = pulumi.interpolate `postgres://${dbUsername}:${dbPassword}@${db.endpoint}/${dbName}?sslmode=require`;
 
-const loadBalancer = new awsx.lb.ApplicationLoadBalancer("loadbalancer", {});
+const loadBalancer = new awsx.lb.ApplicationLoadBalancer("loadbalancer", { defaultTargetGroupPort: 8080 });
 
 // Create a Fargate service consisting of just one container instance (since that's all we
 // really need), passing it the cluster, DB connection and Pulumi config settings.
 const service = new awsx.ecs.FargateService("service", {
     cluster: cluster.arn,
     desiredCount: 1,
+    assignPublicIp: true,
     taskDefinitionArgs: {
         container: {
             name: "service",
@@ -73,4 +78,4 @@ const service = new awsx.ecs.FargateService("service", {
 });
 
 // Export the publicly accessible URL.
-export const url = pulumi.interpolate `http://${loadBalancer.loadBalancer.dnsName}:8080}`;
+export const url = pulumi.interpolate `http://${loadBalancer.loadBalancer.dnsName}:8080`;
