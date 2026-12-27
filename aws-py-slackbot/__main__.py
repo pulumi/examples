@@ -26,12 +26,6 @@ subscriptions_table = aws.dynamodb.Table(
     hash_key="id",
 )
 
-# Slack has strict requirements on how fast you must be when responding to their messages. In order
-# to ensure we don't respond too slowly, all we do is enqueue messages to this topic, and then
-# return immediately.
-# message_bus = aws.cloudwatch.EventBus('messages')
-# message_bus =
-
 ##################
 ## Lambda Function
 ##################
@@ -55,13 +49,19 @@ lambda_role_policy = aws.iam.RolePolicy(
     }""",
 )
 
-# Create a Lambda function, using code from the `./app` folder.
+# Create a Lambda function, using the code from `mention_processing_lambda.py`. The packages that this
+# code imports are part of the Python runtime of AWS Lambda.
 lambda_func = aws.lambda_.Function(
     "mention-processing-lambda",
     role=iam.lambda_role.arn,
     runtime="python3.13",
     handler="mention_processing_lambda.webhook_handler",
-    code=pulumi.AssetArchive({".": pulumi.FileArchive(".")}),
+    # Slack waits only three seconds for an answer. A function with more memory also gets more
+    # processor time. With the default of 128 MB, the first event can take too long.
+    memory_size=512,
+    code=pulumi.AssetArchive(
+        {"mention_processing_lambda.py": pulumi.FileAsset("mention_processing_lambda.py")}
+    ),
     environment={
         "variables": {
             "SLACK_TOKEN": slack_token,
@@ -134,3 +134,5 @@ invoke_permission = aws.lambda_.Permission(
     principal="apigateway.amazonaws.com",
     source_arn=stage.execution_arn.apply(lambda arn: arn + "*/*"),
 )
+
+pulumi.export("url", stage.invoke_url)
