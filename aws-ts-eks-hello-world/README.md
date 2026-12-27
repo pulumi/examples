@@ -12,7 +12,7 @@ It does this by configuring a Pulumi [Kubernetes provider](https://www.pulumi.co
 1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/)
 1. [Configure AWS credentials](https://www.pulumi.com/docs/intro/cloud-providers/aws/setup/)
 1. [Install Node.js](https://www.pulumi.com/docs/intro/languages/javascript/)
-1. [Install `aws-iam-authenticator`](https://docs.aws.amazon.com/eks/latest/userguide/install-aws-iam-authenticator.html)
+1. [Install the AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
 
 ## Deploying the example
 
@@ -182,11 +182,25 @@ After cloning this repo, from this working directory, run these commands:
                         exec: {
                             apiVersion: "client.authentication.k8s.io/v1beta1"
                             args      : [
-                                [0]: "token"
-                                [1]: "-i"
-                                [2]: "helloworld-eksCluster-e9e1711"
+                                [0]: "--region"
+                                [1]: "us-west-2"
+                                [2]: "eks"
+                                [3]: "get-token"
+                                [4]: "--cluster-name"
+                                [5]: "helloworld-eksCluster-e9e1711"
+                                [6]: "--output"
+                                [7]: "json"
                             ]
-                            command   : "aws-iam-authenticator"
+                            command   : "aws"
+                            env       : [
+                                [0]: {
+                                    name : "KUBERNETES_EXEC_INFO"
+                                    value: (json) {
+                                        apiVersion: "client.authentication.k8s.io/v1beta1"
+                                    }
+
+                                }
+                            ]
                         }
                     }
                 }
