@@ -56,7 +56,6 @@ This example deploys an EKS Kubernetes cluster inside an AWS VPC with proper Nod
     +   ├─ aws:iam:RolePolicyAttachment   eks-workernode-policy-attachment    created
     +   ├─ aws:iam:RolePolicyAttachment   eks-cni-policy-attachment           created
     +   ├─ aws:iam:RolePolicyAttachment   ec2-container-ro-policy-attachment  created
-    +   ├─ aws:iam:RolePolicyAttachment   eks-service-policy-attachment       created
     +   ├─ aws:iam:RolePolicyAttachment   eks-cluster-policy-attachment       created
     +   ├─ aws:ec2:InternetGateway        vpc-ig                              created
     +   ├─ aws:ec2:Subnet                 vpc-sn-1                            created
@@ -72,7 +71,7 @@ This example deploys an EKS Kubernetes cluster inside an AWS VPC with proper Nod
         cluster-name: "eks-cluster-96b87e8"
 
     Resources:
-        + 18 created
+        + 17 created
 
     Duration: 14m15s
     ```

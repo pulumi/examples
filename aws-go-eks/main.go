@@ -46,18 +46,12 @@ func main() {
 		if err != nil {
 			return err
 		}
-		eksPolicies := []string{
-			"arn:aws:iam::aws:policy/AmazonEKSServicePolicy",
-			"arn:aws:iam::aws:policy/AmazonEKSClusterPolicy",
-		}
-		for i, eksPolicy := range eksPolicies {
-			_, err := iam.NewRolePolicyAttachment(ctx, fmt.Sprintf("rpa-%d", i), &iam.RolePolicyAttachmentArgs{
-				PolicyArn: pulumi.String(eksPolicy),
-				Role:      eksRole.Name,
-			})
-			if err != nil {
-				return err
-			}
+		_, err = iam.NewRolePolicyAttachment(ctx, "rpa-1", &iam.RolePolicyAttachmentArgs{
+			PolicyArn: pulumi.String("arn:aws:iam::aws:policy/AmazonEKSClusterPolicy"),
+			Role:      eksRole.Name,
+		})
+		if err != nil {
+			return err
 		}
 		// Create the EC2 NodeGroup Role
 		nodeGroupRole, err := iam.NewRole(ctx, "nodegroup-iam-role", &iam.RoleArgs{
