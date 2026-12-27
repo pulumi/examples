@@ -5,6 +5,10 @@
 
 This example deploys LocalAI and Flowise on an Amazon EKS cluster using Pulumi in TypeScript.
 
+> The makers of Flowise [archived the project in August 2026](https://github.com/FlowiseAI/Flowise/discussions/6727), so
+> it gets no more updates. This example installs version 1.3.4 from 2023 without a login, and this version has known
+> security problems. Use it only for a short test, and stop `kubectl port-forward` after the test.
+
 ## Prerequisites
 
 1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/)
@@ -44,12 +48,29 @@ This example deploys LocalAI and Flowise on an Amazon EKS cluster using Pulumi i
 
     ```bash
     pulumi stack output kubeconfig --show-secrets > kubeconfig.yaml
+    export KUBECONFIG=$PWD/kubeconfig.yaml
     ```
 
     As the program does not deploy a LoadBalancer, you need to port forward the UI to your local machine:
 
     ```bash
-    kubectl port-forward svc/flowise-ui 3000:3000
+    kubectl port-forward -n flowise $(kubectl get service -n flowise -o name) 3000:3000
+    ```
+
+1.  Open http://localhost:3000 and use the model in a chat flow. LocalAI downloads the model (2.4 GB) when it starts, so
+    it can take a few minutes until it answers. In the ChatLocalAI node, set the model name to
+    `Phi-3-mini-4k-instruct-q4.gguf` and the base path to `http://SERVICE.local-ai/v1`. To get the name of the service,
+    run this command in a second terminal:
+
+    ```bash
+    KUBECONFIG=./kubeconfig.yaml kubectl get service -n local-ai
+    ```
+
+    The default nodes are small (`t3.large`), so the model writes only a few words per second. For faster answers, set a
+    larger instance type before you deploy the example:
+
+    ```bash
+    pulumi config set eksNodeInstanceType m6i.2xlarge
     ```
 
 ## Cleaning up
