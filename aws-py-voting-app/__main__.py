@@ -1,6 +1,5 @@
 # Copyright 2016-2020, Pulumi Corporation.  All rights reserved.
 
-import base64
 import json
 
 import pulumi
@@ -258,18 +257,7 @@ flask_listener = aws.lb.Listener(
 
 # Creating a Docker image from "./frontend/Dockerfile", which we will use
 # to upload our app
-def get_registry_info(rid):
-    creds = aws.ecr.get_credentials(registry_id=rid)
-    decoded = base64.b64decode(creds.authorization_token).decode()
-    parts = decoded.split(":")
-    if len(parts) != 2:
-        raise Exception("Invalid credentials")
-    return docker_build.RegistryArgs(
-        address=creds.proxy_endpoint, username=parts[0], password=parts[1]
-    )
-
-
-app_registry = app_ecr_repo.registry_id.apply(get_registry_info)
+app_registry_token = aws.ecr.get_authorization_token_output(registry_id=app_ecr_repo.registry_id)
 
 flask_image_dockerbuild = docker_build.Image(
     "flask-dockerimage",
@@ -282,7 +270,13 @@ flask_image_dockerbuild = docker_build.Image(
     # Fargate uses x86_64 by default. Without this line, an ARM machine builds an ARM image.
     platforms=[docker_build.Platform.LINUX_AMD64],
     push=True,
-    registries=[app_registry],
+    registries=[
+        docker_build.RegistryArgs(
+            address=app_registry_token.proxy_endpoint,
+            username=app_registry_token.user_name,
+            password=pulumi.Output.secret(app_registry_token.password),
+        )
+    ],
 )
 
 # Creating a task definition for the Flask instance.
