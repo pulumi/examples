@@ -17,8 +17,6 @@ await Deployment.RunAsync<MyStack>();
 
 class MyStack : Stack
 {
-    [Output]
-    public Output<string> Result { get; set; } 
     public MyStack()
     {
         var resourceGroup = new ResourceGroup("registry-rg");
