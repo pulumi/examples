@@ -52,7 +52,7 @@ let infra () =
                         Name = input "hello-world",
                         Ports = inputList [input (GroupContainerPortArgs(Port = input 80, Protocol = input "TCP"))]
                        ))],
-                IpAddressType = input "public",
+                IpAddressType = input "Public",
                 DnsNameLabel = input "acifsharp"))
 
     dict [("endpoint", group.Fqdn :> obj)]
