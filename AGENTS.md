@@ -1,6 +1,6 @@
 <!-- FOR AI AGENTS - Human readability is a side effect, not a goal -->
 <!-- Managed by agent: keep sections and order; edit content, not structure -->
-<!-- Last updated: 2026-03-21 -->
+<!-- Last updated: 2026-12-26 -->
 
 # Pulumi Examples
 
@@ -39,7 +39,7 @@ Collection of 300+ Pulumi infrastructure-as-code examples spanning AWS, Azure, G
 | Run cloud+lang set | `make specific_test_set TestSet=AwsTs` | |
 | Show what CI will run for a PR | `make changed_examples` | Same selection as `pull-request.yml` |
 | PR preview (changed only) | `make pr_preview` | Local aid only; CI does not use it |
-| Lint TypeScript | `tslint -c tslint.json **/*.ts` | CI gate |
+| Lint TypeScript | `make lint_ts` | CI gate; run `npm ci` first |
 
 ## Repository Structure
 - `<cloud>-<lang>-<name>/` — individual Pulumi examples (300+ directories)
@@ -90,14 +90,14 @@ Every example is one of three types, and the README structure follows the type:
 ## Code Conventions
 
 ### TypeScript copyright header (required)
-All `.ts` files must start with: `// Copyright YYYY(-YYYY), Pulumi Corporation.`
-Enforced by `tslint.json` `file-header` rule. CI will fail without it.
+All `.ts` files must start with: `// Copyright 2016-YYYY, Pulumi Corporation.  All rights reserved.` (two spaces before "All")
+Enforced by the `header/header` rule in `eslint.config.mjs`. CI will fail without it.
 
 ### Python formatting
 Black (line-length 100, skip string normalization). Config: `black.toml`. CI: `make check_python_formatting`.
 
 ### TypeScript style
-Double quotes, trailing commas, semicolons. `prefer-const`, `no-var-keyword`, ordered imports. Full config: `tslint.json`.
+Double quotes, trailing commas, semicolons. `prefer-const`, `no-var`, `sort-imports`. Full config: `eslint.config.mjs`.
 
 ### Indentation
 TypeScript/JSON: 2 spaces | Python/C#: 4 spaces | Go: tabs | YAML: 2 spaces (`.editorconfig`)
@@ -125,7 +125,7 @@ TypeScript/JSON: 2 spaces | Python/C#: 4 spaces | Go: tabs | YAML: 2 spaces (`.e
 | What changed | Run |
 |---|---|
 | Any Python file | `make check_python_formatting` |
-| Any TypeScript file | `tslint -c tslint.json <file>` (check copyright header) |
+| Any TypeScript file | `npx eslint <file>` (check copyright header) |
 | A specific example | `make test_example.TestAcc<TestName>` |
 | `misc/test/*.go` | `cd misc/test && go build -tags all ./...` |
 | `misc/test/helpers/` | `cd misc/test && go test ./helpers/...` |
