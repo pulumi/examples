@@ -20,7 +20,7 @@ export function requireApprovedAmisById(
         enforcementLevel: "mandatory",
         validateResource: [
             validateResourceOfType(aws.ec2.Instance, (instance, args, reportViolation) => {
-                if (amis && !amis.has(instance.ami)) {
+                if (amis && instance.ami !== undefined && !amis.has(instance.ami)) {
                     reportViolation("EC2 Instances should use approved AMIs.");
                 }
             }),
@@ -79,7 +79,7 @@ export function requireInstanceTenancy(
                     if (instance.tenancy !== tenancy) {
                         reportViolation(`EC2 Instance with host ID '${instance.hostId}' not using tenancy '${tenancy}'.`);
                     }
-                } else if (images !== undefined && images.has(instance.ami)) {
+                } else if (images !== undefined && instance.ami !== undefined && images.has(instance.ami)) {
                     if (instance.tenancy !== tenancy) {
                         reportViolation(`EC2 Instance with AMI '${instance.ami}' not using tenancy '${tenancy}'.`);
                     }
@@ -108,7 +108,7 @@ export function requireInstanceType(
         enforcementLevel: "mandatory",
         validateResource: [
             validateResourceOfType(aws.ec2.Instance, (instance, args, reportViolation) => {
-                if (!types.has(instance.instanceType)) {
+                if (instance.instanceType !== undefined && !types.has(instance.instanceType)) {
                     reportViolation("EC2 Instance should use the approved instance types.");
                 }
             }),
