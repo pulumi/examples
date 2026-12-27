@@ -37,7 +37,7 @@ const dotnetBlob = new storage.Blob("dotnetBlob", {
     resourceGroupName: resourceGroup.name,
     accountName: storageAccount.name,
     containerName: container.name,
-    source: new pulumi.asset.FileArchive("./dotnet/bin/Debug/net8.0/publish"),
+    source: new pulumi.asset.FileArchive("./dotnet/bin/Release/net10.0/publish"),
 });
 
 const dotnetBlobSignedURL = signedBlobReadUrl(dotnetBlob, container, storageAccount, resourceGroup);
@@ -49,10 +49,12 @@ const dotnetApp = new web.WebApp("httpdotnet", {
     siteConfig: {
         appSettings: [
             { name: "AzureWebJobsStorage", value: storageConnectionString },
-            { name: "FUNCTIONS_WORKER_RUNTIME", value: "dotnet" },
+            { name: "FUNCTIONS_WORKER_RUNTIME", value: "dotnet-isolated" },
             { name: "WEBSITE_RUN_FROM_PACKAGE", value: dotnetBlobSignedURL },
-            { name: "FUNCTIONS_EXTENSION_VERSION", value: "~3" },
+            { name: "FUNCTIONS_EXTENSION_VERSION", value: "~4" },
         ],
+        netFrameworkVersion: "v10.0",
+        use32BitWorkerProcess: false,
     },
 });
 
@@ -185,7 +187,7 @@ const premiumBlob = new storage.Blob("premiumBlob", {
     resourceGroupName: resourceGroup.name,
     accountName: storageAccount.name,
     containerName: container.name,
-    source: new pulumi.asset.FileArchive("./dotnet/bin/Debug/net8.0/publish"),
+    source: new pulumi.asset.FileArchive("./dotnet/bin/Release/net10.0/publish"),
 });
 
 const premiumBlobSignedURL = signedBlobReadUrl(premiumBlob, container, storageAccount, resourceGroup);
@@ -197,9 +199,12 @@ const premiumApp = new web.WebApp("httppremium", {
     siteConfig: {
         appSettings: [
             { name: "AzureWebJobsStorage", value: storageConnectionString },
+            { name: "FUNCTIONS_WORKER_RUNTIME", value: "dotnet-isolated" },
             { name: "WEBSITE_RUN_FROM_PACKAGE", value: premiumBlobSignedURL },
-            { name: "FUNCTIONS_EXTENSION_VERSION", value: "~3" },
+            { name: "FUNCTIONS_EXTENSION_VERSION", value: "~4" },
         ],
+        netFrameworkVersion: "v10.0",
+        use32BitWorkerProcess: false,
     },
 });
 
