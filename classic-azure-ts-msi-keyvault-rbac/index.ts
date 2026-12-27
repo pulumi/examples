@@ -47,7 +47,7 @@ const blob = new azure.storage.Blob("zip", {
     storageContainerId: storageContainer.id,
     type: "Block",
 
-    source: new pulumi.asset.FileArchive("./webapp/bin/Release/net8.0/publish"),
+    source: new pulumi.asset.FileArchive("./webapp/bin/Release/net10.0/publish"),
 });
 
 const clientConfig = azure.core.getClientConfig({ async: true });
@@ -92,7 +92,7 @@ const app = new azure.appservice.WindowsWebApp("app", {
         alwaysOn: false,
         applicationStack: {
             currentStack: "dotnet",
-            dotnetVersion: "v8.0",
+            dotnetVersion: "v10.0",
         },
     },
 

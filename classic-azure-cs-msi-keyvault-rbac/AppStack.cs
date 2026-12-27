@@ -64,7 +64,7 @@ class AppStack : Stack
         {
             StorageContainerId = storageContainer.Id,
             Type = "Block",
-            Source = new FileArchive("./webapp/bin/Release/net8.0/publish"),
+            Source = new FileArchive("./webapp/bin/Release/net10.0/publish"),
         });
 
         var clientConfig = Output.Create(GetClientConfig.InvokeAsync());
@@ -109,7 +109,7 @@ class AppStack : Stack
             {
                 // Start the application with the first request: by then it has access to the Key Vault
                 AlwaysOn = false,
-                ApplicationStack = new LinuxWebAppSiteConfigApplicationStackArgs { DotnetVersion = "8.0" },
+                ApplicationStack = new LinuxWebAppSiteConfigApplicationStackArgs { DotnetVersion = "10.0" },
             },
             AppSettings =
             {

@@ -58,7 +58,7 @@ blob = storage.Blob(
     "zip",
     storage_container_id=container.id,
     type="Block",
-    source=asset.FileArchive("./webapp/bin/Release/net8.0/publish"),
+    source=asset.FileArchive("./webapp/bin/Release/net10.0/publish"),
 )
 
 client_config = core.get_client_config()
@@ -124,7 +124,7 @@ app = appservice.LinuxWebApp(
         # Start the application with the first request: by then it has access to the Key Vault
         always_on=False,
         application_stack=appservice.LinuxWebAppSiteConfigApplicationStackArgs(
-            dotnet_version="8.0",
+            dotnet_version="10.0",
         ),
     ),
     app_settings={

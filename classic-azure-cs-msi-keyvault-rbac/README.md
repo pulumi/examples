@@ -19,7 +19,7 @@ The application consists of several parts:
 
 1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/)
 2. [Configure Azure credentials](https://www.pulumi.com/docs/intro/cloud-providers/azure/setup/)
-3. [Install .NET](https://www.pulumi.com/docs/intro/languages/dotnet/)
+3. [Install .NET 10](https://www.pulumi.com/docs/iac/languages-sdks/dotnet/)
 
 ## Deploying the example
 
