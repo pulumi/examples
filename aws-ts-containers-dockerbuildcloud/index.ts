@@ -11,7 +11,7 @@
 // - *Recommended* Pulumi Cloud account (https://app.pulumi.com/signup)
 
 // This Pulumi template is meant to be copied via:
-// $ pulumi new https://github.com/pulumi/examples/tree/master/aws-ts-containers-dbc
+// $ pulumi new https://github.com/pulumi/examples/tree/master/aws-ts-containers-dockerbuildcloud
 // Once copied to your machine, feel free to edit as needed.
 
 // As a good practice, update any dependencies to the latest version.
