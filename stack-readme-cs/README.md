@@ -20,18 +20,18 @@ class MyStack : Stack
 {
     public MyStack()
     {
-        this.StrVar = "foo";
-        this.ArrVar = new string[] { "fizz", "buzz" };
-        this.Readme = System.IO.File.ReadAllText("./Pulumi.README.md");
+        this.StrVar = Output.Create("foo");
+        this.ArrVar = Output.Create(new string[] { "fizz", "buzz" });
+        this.Readme = Output.Create(System.IO.File.ReadAllText("./Pulumi.README.md"));
     }
 
-    [Output]
+    [Output("strVar")]
     public Output<string> StrVar { get; set; }
 
-    [Output]
+    [Output("arrVar")]
     public Output<string[]> ArrVar { get; set; }
 
-    [Output]
+    [Output("readme")]
     public Output<string> Readme { get; set; }
 
 }
