@@ -77,7 +77,7 @@ crawlDirectory(
 
 // logsBucket is an S3 bucket that will contain the CDN's request logs.
 const logsBucket = new aws.s3.Bucket(`${config.targetDomain}-logs`);
-configureACL("requestLogs", logsBucket, "private");
+const logsBucketAcl = configureACL("requestLogs", logsBucket, "private");
 
 const tenMinutes = 60 * 10;
 
@@ -207,8 +207,9 @@ const distributionArgs: aws.cloudfront.DistributionArgs = {
 
     // You can customize error responses. When CloudFront receives an error from the origin (e.g. S3 or some other
     // web service) it can return a different error code, and return the response for a different resource.
+    // For a file that does not exist, S3 answers 403 and not 404, because CloudFront has no permission to list the bucket.
     customErrorResponses: [
-        { errorCode: 404, responseCode: 404, responsePagePath: "/404.html" },
+        { errorCode: 403, responseCode: 404, responsePagePath: "/404.html" },
     ],
 
     restrictions: {
@@ -229,7 +230,8 @@ const distributionArgs: aws.cloudfront.DistributionArgs = {
     },
 };
 
-const cdn = new aws.cloudfront.Distribution("cdn", distributionArgs);
+// CloudFront only accepts a log bucket that has ACLs enabled.
+const cdn = new aws.cloudfront.Distribution("cdn", distributionArgs, { dependsOn: logsBucketAcl });
 
 // Split a domain name into its subdomain and parent domain names.
 // e.g "example.com" => "", "example.com".

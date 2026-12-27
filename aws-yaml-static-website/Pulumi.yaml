@@ -15,13 +15,18 @@ resources:
     properties:
       websiteConfiguration:
         indexDocument: index.html
+      # New buckets block public access by default, and S3 then rejects the public policy below.
+      publicAccessBlockConfiguration:
+        blockPublicAcls: false
+        blockPublicPolicy: false
+        ignorePublicAcls: false
+        restrictPublicBuckets: false
   index.html:
     type: aws:s3:BucketObject
     properties:
       bucket: ${site-bucket}
       source:
         fn::fileAsset: ./www/index.html
-      acl: public-read
       contentType: text/html
   favicon.png:
     type: aws:s3:BucketObject
@@ -29,7 +34,6 @@ resources:
       bucket: ${site-bucket}
       source:
         fn::fileAsset: ./www/favicon.png
-      acl: public-read
       contentType: image/png
   bucketPolicy:
     type: aws:s3:BucketPolicy
