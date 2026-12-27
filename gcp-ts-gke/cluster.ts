@@ -15,6 +15,8 @@ export const k8sCluster = new gcp.container.Cluster("gke-cluster", {
     datapathProvider: "ADVANCED_DATAPATH",
 
     minMasterVersion: masterVersion,
+    // Lets `pulumi destroy` delete the cluster. In production, keep the default, `true`.
+    deletionProtection: false,
 });
 
 const nodePool = new gcp.container.NodePool("primary-node-pool", {

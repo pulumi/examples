@@ -38,6 +38,8 @@ const cluster = new gcp.container.Cluster(name, {
     datapathProvider: "ADVANCED_DATAPATH",
 
     minMasterVersion: masterVersion,
+    // Lets `pulumi destroy` delete the cluster. In production, keep the default, `true`.
+    deletionProtection: false,
 });
 
 const nodePool = new gcp.container.NodePool("primary-node-pool", {
