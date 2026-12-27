@@ -4,8 +4,8 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using Pulumi;
-using Pulumi.AzureNative.DocumentDB;
-using Pulumi.AzureNative.DocumentDB.Inputs;
+using Pulumi.AzureNative.CosmosDB;
+using Pulumi.AzureNative.CosmosDB.Inputs;
 
 public class CosmosDBMongoDB : ComponentResource
 {
@@ -24,6 +24,7 @@ public class CosmosDBMongoDB : ComponentResource
             ResourceGroupName = args.ResourceGroupName,
             DatabaseAccountOfferType = DatabaseAccountOfferType.Standard,
             Kind = DatabaseAccountKind.MongoDB,
+            ApiProperties = new ApiPropertiesArgs { ServerVersion = "7.0" },
             ConsistencyPolicy = new ConsistencyPolicyArgs
             {
                 DefaultConsistencyLevel = DefaultConsistencyLevel.BoundedStaleness,
@@ -66,7 +67,7 @@ public class CosmosDBMongoDB : ComponentResource
     {
         // Per the official docs[1], the format of this connection string is:
         //
-        //   mongodb://username:password@host:port/[database]?ssl=true
+        //   mongodb://username:password@host:port/[database]?options
         //
         // For instance:
         //
@@ -77,20 +78,21 @@ public class CosmosDBMongoDB : ComponentResource
         //   {
         //     username: "cosmosdb93a4133a",
         //     password: "23maXrWsrzZ1LmPe4w6XNGRJJTHsqGZPDTjyVQNbPaw119KCoCNpStH0DQms5MKdyAecisBM9uWbpV7lUnyNeQ==",
-        //     host: "cosmosdb93a4133a.documents.azure.com",
+        //     host: "cosmosdb93a4133a.mongo.cosmos.azure.com",
         //     port: "10255",
-        //     database: "mydatabase"
+        //     database: "mydatabase",
+        //     options: "ssl=true&replicaSet=globaldb&retrywrites=false&maxIdleTimeMS=120000&appName=@cosmosdb93a4133a@"
         //   }
         //
-        // There are a few subtleties involved in getting the Bitnami node Chart to actually be able to
+        // There are a few subtleties involved in getting the node Chart to actually be able to
         // use this:
         //
         //   1. The `database` field is optional, we default to `test`, as the API expects.
         //   2. The node Chart expects the components of this connection string to be parsed and
-        //      presented in files in a `Secret`. The CosmosDb API doesn't natively expose this, so we
+        //      presented as keys in a `Secret`. The CosmosDb API doesn't natively expose this, so we
         //      must parse it ourselves.
         //   3. The node Chart uses mongoose to speak the MongoDB wire protocol to CosmosDB. Mongoose
-        //      fails to parse base64-encoded passwords because it doesn't like the `=` character. This
+        //      fails to parse base64-encoded passwords because it doesn't like the `/` character. This
         //      means we have to (1) URI-encode the password component ourselves, and (2) base64-encode
         //      that URI-encoded password, because this is the format Kubernetes expects.
         //
@@ -102,6 +104,7 @@ public class CosmosDBMongoDB : ComponentResource
         var subParts = parts[1].Split("@", 2);
         var (password, host) = (subParts[0], subParts[1]);
         var port = parts[2].Split("/", 2)[0];
+        var options = parts[2].Split("?", 2)[1];
         return new Dictionary<string, string>
         {
             {"host", toBase64(host)},
@@ -109,6 +112,7 @@ public class CosmosDBMongoDB : ComponentResource
             {"username", toBase64(userName)},
             {"password", toBase64(Uri.EscapeDataString(password))},
             {"database", toBase64(database)},
+            {"options", toBase64(options)},
         }.ToImmutableDictionary();
 
         static string toBase64(string plainText)

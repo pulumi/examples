@@ -8,7 +8,6 @@ using Pulumi.AzureAD;
 using Pulumi.AzureNative.ContainerService;
 using Pulumi.AzureNative.ContainerService.Inputs;
 using Pulumi.AzureNative.Resources;
-using Pulumi.Random;
 using Pulumi.Tls;
 using K8s = Pulumi.Kubernetes;
 
@@ -28,19 +27,12 @@ public class AksCluster : ComponentResource
 
         var adSp = new ServicePrincipal("service-principal", new ServicePrincipalArgs
         {
-            ApplicationId = adApp.ApplicationId
-        }, new CustomResourceOptions { Parent = this });
-
-        var pw = new RandomPassword("pw", new RandomPasswordArgs
-        {
-            Length = 20,
-            Special = true
+            ClientId = adApp.ClientId
         }, new CustomResourceOptions { Parent = this });
 
         var adSpPassword = new ServicePrincipalPassword("sp-password", new ServicePrincipalPasswordArgs
         {
             ServicePrincipalId = adSp.Id,
-            Value = pw.Result,
             EndDate = "2099-01-01T00:00:00Z"
         }, new CustomResourceOptions { Parent = this });
 
@@ -53,10 +45,6 @@ public class AksCluster : ComponentResource
         var k8sCluster = new ManagedCluster(name, new ManagedClusterArgs
         {
             ResourceGroupName = args.ResourceGroupName,
-            AddonProfiles =
-            {
-                ["KubeDashboard"] = new ManagedClusterAddonProfileArgs { Enabled = true }
-            },
             AgentPoolProfiles =
             {
                  new ManagedClusterAgentPoolProfileArgs
@@ -73,7 +61,6 @@ public class AksCluster : ComponentResource
             },
             DnsPrefix = args.ResourceGroupName,
             EnableRBAC = true,
-            KubernetesVersion = args.KubernetesVersion,
             LinuxProfile = new ContainerServiceLinuxProfileArgs
             {
                 AdminUsername = "testuser",
@@ -88,7 +75,7 @@ public class AksCluster : ComponentResource
             NodeResourceGroup = $"{name}-node-rg",
             ServicePrincipalProfile = new ManagedClusterServicePrincipalProfileArgs
             {
-                ClientId = adApp.ApplicationId,
+                ClientId = adApp.ClientId,
                 Secret = adSpPassword.Value
             }
         }, new CustomResourceOptions { Parent = this });
@@ -115,7 +102,6 @@ public class AksCluster : ComponentResource
 public class AksClusterArgs
 {
     public Input<string> ResourceGroupName { get; set; }
-    public string KubernetesVersion { get; set; }
     public int NodeCount { get; set; }
     public string NodeSize { get; set; }
 }
