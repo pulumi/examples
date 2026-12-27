@@ -46,9 +46,11 @@ export = async () => {
             `${lambda.language}-lambda`,
             {
                 role: role.arn,
-                code: new pulumi.asset.AssetArchive({
-                    ".": new pulumi.asset.FileArchive(`./dist/${lambda.language}`),
-                }),
+                code: lambda.zipFile
+                    ? new pulumi.asset.FileArchive(`./dist/${lambda.language}/${lambda.zipFile}`)
+                    : new pulumi.asset.AssetArchive({
+                        ".": new pulumi.asset.FileArchive(`./dist/${lambda.language}`),
+                    }),
                 runtime: lambda.runtime,
                 handler: lambda.handler,
             },
