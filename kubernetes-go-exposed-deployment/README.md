@@ -83,8 +83,8 @@ address, in this example we are also able to use `curl` to reach the `nginx` ser
     ```
 
     > _Note_: minikube does not support type `LoadBalancer`; if you are deploying to minikube, make
-    > sure to run `kubectl port-forward svc/frontend 8080:80` to forward the cluster port to the
-    > local machine and access the service via `localhost:8080`.
+    > sure to run `kubectl port-forward $(kubectl get service -l app=nginx -o name) 8080:80` to
+    > forward the cluster port to the local machine and access the service via `localhost:8080`.
 
 ## Cleaning up
 

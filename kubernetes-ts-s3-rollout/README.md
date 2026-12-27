@@ -59,7 +59,7 @@ NGINX `Deployment`.
      +   └─ kubernetes:core:Service         nginx                 created
 
         ---outputs:---
-        defaultConfUrl: "nginx-configs-4b9ea08.s3.amazonaws.com/default.conf"
+        nginxConfigUrl: "https://nginx-configs-4b9ea08.s3.amazonaws.com/default.conf"
         frontendIp    : "35.224.120.207"
 
     info: 7 changes performed:
@@ -72,11 +72,11 @@ NGINX `Deployment`.
     and `grep` to retrieve the `<title>` of the site the proxy points at:
 
     ```bash
-    curl -sL $(pulumi stack output frontendIp):80 | grep -C 1 "<title>"
+    curl -sL $(pulumi stack output frontendIp):80 | grep -o -m 1 "<title>[^<]*</title>"
     ```
 
     ```
-    <title>Pulumi. Serverless // Containers // Infrastructure // Cloud // DevOps</title>
+    <title>Infrastructure as code for humans and agents | Pulumi</title>
     ```
 
 ### Trigger a rollout by changing the data
@@ -105,37 +105,36 @@ server {
 }
 ```
 
-Running `preview` now shows that this change will cause us to replace the S3 bucket with a new one
-containing the new data, and subsequently trigger a rollout in the `Deployment`.
+Running `preview` now shows that this change will cause us to update the object in the S3 bucket
+with the new data, and subsequently trigger a rollout in the `Deployment`.
 
 > NOTE: This rollout is safe! Pulumi executes this plan with the following steps:
 >
-> 1. Create a new S3 bucket with a new name and the new data.
-> 1. Update the `PodTemplate` of the `Deployment` to point at the new S3 bucket. This update
+> 1. Update the object `default.conf` in the S3 bucket with the new data.
+> 1. Update the `PodTemplate` of the `Deployment`, which contains a hash of the data. This update
 >    triggers the `Deployment` controller to try to roll out a new set of containers with mounts
 >    that contain this new data.
-> 1. Only once that succeeds, delete the old S3 bucket.
+> 1. Only once that succeeds, the `Deployment` controller deletes the old containers.
 
 ```
 Previewing update of stack 's3-kube'
-     Type                           Name                                     Status        Info
- *   pulumi:pulumi:Stack            configmap-rollout-configmap-rollout-dev  no change
- +-  ├─ kubernetes:core:ConfigMap   nginx                                    replace       changes: ~ data,metadata
- ~   └─ kubernetes:apps:Deployment  nginx                                    update        changes: ~ spec
+     Type                           Name                  Status        Info
+ *   pulumi:pulumi:Stack            data-from-s3-s3-kube  no change
+ ~   ├─ aws:s3:BucketObject         default.conf          update        changes: ~ source,versionId
+ ~   └─ kubernetes:apps:Deployment  nginx                 update        changes: ~ spec
 
 info: 2 changes previewed:
-    ~ 1 resource to update
-    +-1 resource to replace
-      2 resources unchanged
+    ~ 2 resources to update
+      5 resources unchanged
 ```
 
 Running `pulumi up` would actually attempt to achieve these results.
 
 Now, if we `curl` the IP address once more, we see that it points at google.com!
 
-> *Note*: minikube does not support type `LoadBalancer`; if you are deploying to minikube, make sure
-> to run `kubectl port-forward svc/frontend 8080:80` to forward the cluster port to the local
-> machine and access the service via `localhost:8080`.
+> *Note*: minikube does not support type `LoadBalancer`; if you are deploying to minikube, make
+> sure to run `kubectl port-forward $(kubectl get service -l app=nginx -o name) 8080:80` to
+> forward the cluster port to the local machine and access the service via `localhost:8080`.
 
 ```bash
 curl -sL $(pulumi stack output frontendIp) | grep -o "<title>Google</title>"

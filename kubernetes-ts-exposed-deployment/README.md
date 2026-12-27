@@ -68,9 +68,9 @@ address, in this example we are also able to use `curl` to reach the `nginx` ser
     case `35.226.79.225`. It is exported with a stack output variable, `frontendIp`. Use `curl`
     and `grep` to retrieve the `<title>` of the site the proxy points at:
 
-    > _Note_: minikube does not support type `LoadBalancer`; if you are deploying to minikube, make sure
-    > to run `kubectl port-forward svc/frontend 8080:80` to forward the cluster port to the local
-    > machine and access the service via `localhost:8080`.
+    > _Note_: minikube does not support type `LoadBalancer`; if you are deploying to minikube, make
+    > sure to run `kubectl port-forward $(kubectl get service -l app=nginx -o name) 8080:80` to
+    > forward the cluster port to the local machine and access the service via `localhost:8080`.
 
     ```bash
     curl -sL $(pulumi stack output frontendIp) | grep "<title>"
