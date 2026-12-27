@@ -1,12 +1,12 @@
 [![Deploy this example with Pulumi](https://www.pulumi.com/images/deploy-with-pulumi/dark.svg)](https://app.pulumi.com/new?template=https://github.com/pulumi/examples/blob/master/azure-cs-net5-aks-webapp/README.md#gh-light-mode-only)
 [![Deploy this example with Pulumi](https://get.pulumi.com/new/button-light.svg)](https://app.pulumi.com/new?template=https://github.com/pulumi/examples/blob/master/azure-cs-net5-aks-webapp/README.md#gh-dark-mode-only)
 
-# Deploy containerized web applications using the native Azure provider, .NET 5, and C# 9
+# Deploy containerized web applications using the native Azure provider, .NET, and C#
 
 The example demonstrate several Pulumi features:
 
 - Azure-Native provider
-- Running on .NET 5
+- Running on .NET 10
 - Using C# 9 constructs like top-level statements, implicit constuctors, and records
 - Defining and using components with Pulumi
 

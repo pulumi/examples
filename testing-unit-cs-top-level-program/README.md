@@ -1,6 +1,6 @@
 # C# unit testing with top-level statements
 
-In this example project, we examine how to unit test C# Pulumi programs that are using top-level statements with dotnet SDK v6. These programs look like this
+In this example project, we examine how to unit test C# Pulumi programs that are using top-level statements. These programs look like this
 
 ```csharp
 using Pulumi;
