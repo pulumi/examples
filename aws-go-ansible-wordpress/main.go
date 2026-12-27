@@ -4,7 +4,7 @@ package main
 
 import (
 	"fmt"
-	"io/ioutil"
+	"os"
 
 	"github.com/pulumi/pulumi-aws/sdk/v7/go/aws"
 	"github.com/pulumi/pulumi-aws/sdk/v7/go/aws/ec2"
@@ -70,13 +70,13 @@ func main() {
 		}
 
 		// Read in the public key for easy use below.
-		publicKeyBytes, err := ioutil.ReadFile(publicKeyPath)
+		publicKeyBytes, err := os.ReadFile(publicKeyPath)
 		if err != nil {
 			return err
 		}
 		publicKey := pulumi.String(string(publicKeyBytes))
 		// Read in the private key for easy use below (and to ensure it's marked a secret!)
-		privateKeyBytes, err := ioutil.ReadFile(privateKeyPath)
+		privateKeyBytes, err := os.ReadFile(privateKeyPath)
 		if err != nil {
 			return err
 		}
