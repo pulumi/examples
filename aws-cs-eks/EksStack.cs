@@ -85,7 +85,6 @@ class EksStack : Stack
 
         var eksPolicies = new Dictionary<string, string>
         {
-            {"service-policy", "arn:aws:iam::aws:policy/AmazonEKSServicePolicy"},
             {"cluster-policy", "arn:aws:iam::aws:policy/AmazonEKSClusterPolicy"}
         };
 
