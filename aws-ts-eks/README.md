@@ -3,7 +3,7 @@
 
 # Amazon EKS cluster
 
-This example deploys an EKS Kubernetes cluster with an EBS-backed StorageClass and deploys the Kubernetes Dashboard into the cluster.
+This example deploys an EKS Kubernetes cluster with an EBS-backed StorageClass.
 
 ## Prerequisites
 
@@ -11,16 +11,6 @@ This example deploys an EKS Kubernetes cluster with an EBS-backed StorageClass a
 2. [Configure AWS credentials](https://www.pulumi.com/docs/intro/cloud-providers/aws/setup/)
 3. [Install Node.js](https://www.pulumi.com/docs/intro/languages/javascript/)
 4. [Install `aws-iam-authenticator`](https://docs.aws.amazon.com/eks/latest/userguide/install-aws-iam-authenticator.html)
-
-If you'd like to follow the optional instructions in step 5 in order to deploy a Helm chart into your cluster, you'll
-also need to set up the Helm client:
-
-1. [Install the Helm client binaries](https://docs.helm.sh/using_helm/#installing-helm)
-2. If you are using Helm v2, initialize the Helm client:
-
-    ```bash
-    helm init --client-only
-    ```
 
 ## Deploying the example
 
@@ -56,7 +46,7 @@ After cloning this repo, from this working directory, run these commands:
 
     We are tracking enabling the creation of VPCs limited to specific AZs to unblock this in `us-east-1`: pulumi/pulumi-awsx#32
 
-1. Stand up the EKS cluster, which will also deploy the Kubernetes Dashboard:
+1. Stand up the EKS cluster:
 
     ```bash
     pulumi up
@@ -75,79 +65,38 @@ After cloning this repo, from this working directory, run these commands:
     KUBECONFIG=./kubeconfig.json kubectl get nodes
     ```
 
-1. You can now connect to the Kubernetes Dashboard by fetching an authentication token and starting the kubectl proxy.
-
-    - Fetch an authentication token:
-
-        ```bash
-        KUBECONFIG=./kubeconfig.json kubectl -n kube-system get secret | grep eks-admin | awk '{print $1}'
-        ```
-
-        ```
-        eks-admin-token-b5zv4
-        ```
-
-        ```bash
-        KUBECONFIG=./kubeconfig.json kubectl -n kube-system describe secret eks-admin-token-b5zv4
-        ```
-
-        ```
-        Name:         eks-admin-token-b5zv4
-        Namespace:    kube-system
-        Labels:       <none>
-        Annotations:  kubernetes.io/service-account.name=eks-admin
-                      kubernetes.io/service-account.uid=bcfe66ac-39be-11e8-97e8-026dce96b6e8
-
-        Type:  kubernetes.io/service-account-token
-
-        Data
-        ====
-        token:      <authentication_token>
-        ca.crt:     1025 bytes
-        namespace:  11 bytes
-        ```
-
-    - Run the kubectl proxy:
-
-        ```bash
-        KUBECONFIG=./kubeconfig.json kubectl proxy
-        ```
-
-    - Open `http://localhost:8001/api/v1/namespaces/kube-system/services/https:kubernetes-dashboard:/proxy/` in a web
-      browser.
-    - Choose `Token` authentication, paste the token retrieved earlier into the `Token` field, and sign in.
-
 1. From there, feel free to experiment. Make edits and run `pulumi up` to incrementally update your stack.
-   For example, in order to deploy a Helm chart into your cluster, import the `@pulumi/kubernetes/helm` package,
-   add a `Chart` resource that targets the EKS cluster to `index.ts`, and run `pulumi up`. Note that the Helm client
-   must be set up in order for the chart to deploy. For more details, see the [Prerequisites](#prerequisites) list.
+   For example, in order to deploy a Helm chart into your cluster, run `npm install @pulumi/kubernetes`, add a `Chart`
+   resource that targets the EKS cluster to `index.ts`, and run `pulumi up`. The Kubernetes provider renders the chart
+   itself, so you don't need to install Helm.
 
     ```typescript
-    import * as helm from "@pulumi/kubernetes/helm";
+    import * as k8s from "@pulumi/kubernetes";
 
     // ... existing code here ...
 
-    const myk8s = new k8s.Provider("myk8s", {
-        kubeconfig: cluster.kubeconfig.apply(JSON.stringify),
-    });
-
-    const postgres = new helm.v2.Chart("postgres", {
-        // stable/postgresql@0.15.0
-        repo: "stable",
-        chart: "postgresql",
-        version: "0.15.0",
+    const podinfo = new k8s.helm.v4.Chart("podinfo", {
+        chart: "podinfo",
+        version: "7.1.0",
+        repositoryOpts: {
+            repo: "https://stefanprodan.github.io/podinfo",
+        },
         values: {
-            // Use a stable password.
-            postgresPassword: "some-password",
-            // Expose the postgres server via a load balancer.
+            // Expose the podinfo web app via a load balancer.
             service: {
                 type: "LoadBalancer",
+                externalPort: 80,
             },
         },
-    }, { providers: { kubernetes: myk8s } });
+    }, { provider: cluster.provider });
     ```
 
-    Once the chart has been deployed, you can find its public, load-balanced endpoint via the Kubernetes Dashboard.
+    Once the chart has been deployed, you can find its public, load-balanced endpoint in the `EXTERNAL-IP` column of the
+    service:
+
+    ```bash
+    KUBECONFIG=./kubeconfig.json kubectl get service podinfo
+    ```
 
 ## Cleaning up
 

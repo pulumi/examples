@@ -35,7 +35,7 @@ After cloning this repo, from this working directory, run these commands:
     pulumi config set aws:region us-west-2
     ```
 
-1. Stand up the EKS cluster, which will also deploy the Kubernetes Dashboard:
+1. Stand up the EKS cluster:
 
     ```bash
     pulumi up
@@ -55,36 +55,6 @@ After cloning this repo, from this working directory, run these commands:
     ```
 
 1. From there, feel free to experiment. Make edits and run `pulumi up` to incrementally update your stack.
-   For example, in order to deploy a Helm chart into your cluster, import the `@pulumi/kubernetes/helm` package,
-   add a `Chart` resource that targets the EKS cluster to `index.ts`, and run `pulumi up`. Note that the Helm client
-   must be set up in order for the chart to deploy.
-
-    ```typescript
-    import * as helm from "@pulumi/kubernetes/helm";
-
-    // ... existing code here ...
-
-    const myk8s = new k8s.Provider("myk8s", {
-        kubeconfig: cluster.kubeconfig.apply(JSON.stringify),
-    });
-
-    const postgres = new helm.v2.Chart("postgres", {
-        // stable/postgresql@0.15.0
-        repo: "stable",
-        chart: "postgresql",
-        version: "0.15.0",
-        values: {
-            // Use a stable password.
-            postgresPassword: "some-password",
-            // Expose the postgres server via a load balancer.
-            service: {
-                type: "LoadBalancer",
-            },
-        },
-    }, { providers: { kubernetes: myk8s } });
-    ```
-
-    Once the chart has been deployed, you can find its public, load-balanced endpoint via the Kubernetes Dashboard.
 
 ## Cleaning up
 
