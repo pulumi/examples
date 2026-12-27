@@ -5,7 +5,7 @@ import * as pulumi from "@pulumi/pulumi";
 export interface AiAppArgs {
     /** Prefix applied to the names of the resources this component creates. */
     namePrefix: string;
-    /** The Amazon Bedrock foundation model ID the function invokes. */
+    /** The ID of the Amazon Bedrock inference profile or foundation model the function invokes. */
     modelId: string;
     /** Tags applied to every resource that supports them. */
     tags?: Record<string, string>;
@@ -43,8 +43,13 @@ export class AiApp extends pulumi.ComponentResource {
             policyArn: aws.iam.ManagedPolicy.AWSLambdaBasicExecutionRole,
         }, parent);
 
-        // Allow the function to invoke only the configured Bedrock model.
+        // Allow the function to invoke only the configured Bedrock model. If the ID names an
+        // inference profile, such as "us.anthropic.claude-haiku-5-5", Bedrock passes each request
+        // on to the model "anthropic.claude-haiku-5-5" in one of several regions. The second
+        // statement allows this, but only through the profile. For a plain model ID, it has no effect.
         const modelArn = pulumi.interpolate`arn:aws:bedrock:${aws.config.region}:*:foundation-model/${args.modelId}`;
+        const profileArn = pulumi.interpolate`arn:aws:bedrock:${aws.config.region}:*:inference-profile/${args.modelId}`;
+        const profileModelId = args.modelId.slice(args.modelId.indexOf(".") + 1);
         new aws.iam.RolePolicy(`${name}-bedrock`, {
             role: role.id,
             policy: pulumi.jsonStringify({
@@ -52,7 +57,12 @@ export class AiApp extends pulumi.ComponentResource {
                 Statement: [{
                     Effect: "Allow",
                     Action: "bedrock:InvokeModel",
-                    Resource: modelArn,
+                    Resource: [modelArn, profileArn],
+                }, {
+                    Effect: "Allow",
+                    Action: "bedrock:InvokeModel",
+                    Resource: `arn:aws:bedrock:*::foundation-model/${profileModelId}`,
+                    Condition: { ArnLike: { "bedrock:InferenceProfileArn": profileArn } },
                 }],
             }),
         }, parent);

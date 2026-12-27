@@ -32,9 +32,11 @@ The function code lives in `lambda/` and uses the AWS SDK for JavaScript's Bedro
 
     ```bash
     pulumi config set aws:region us-west-2
-    # Optional - defaults to anthropic.claude-haiku-4-5-20251001-v1:0
-    pulumi config set modelId anthropic.claude-haiku-4-5-20251001-v1:0
+    # Optional - defaults to us.anthropic.claude-haiku-5-5
+    pulumi config set modelId us.anthropic.claude-haiku-5-5
     ```
+
+    In most regions, Bedrock offers Claude Haiku 5.5 only through an [inference profile](https://docs.aws.amazon.com/bedrock/latest/userguide/cross-region-inference.html), which sends each request to one of several regions. The prefix of the ID must fit your region: `us.` in the United States and Canada, `ca.` in Canada only, `eu.` in Europe, `au.` in Australia, `jp.` in Japan, and `in.` in India. The prefix `global.` fits every commercial region that offers the model, but Bedrock can then process your requests in any part of the world. The [model card](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-haiku-5-5.html) lists all IDs and regions.
 
 1.  Install dependencies:
 
