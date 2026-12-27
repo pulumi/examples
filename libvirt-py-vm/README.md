@@ -1,20 +1,16 @@
 [![Deploy this example with Pulumi](https://www.pulumi.com/images/deploy-with-pulumi/dark.svg)](https://app.pulumi.com/new?template=https://github.com/pulumi/examples/blob/master/libvirt-py-vm/README.md#gh-light-mode-only)
 [![Deploy this example with Pulumi](https://get.pulumi.com/new/button-light.svg)](https://app.pulumi.com/new?template=https://github.com/pulumi/examples/blob/master/libvirt-py-vm/README.md#gh-dark-mode-only)
 
-# Using the Pulumi libvirt provider to deploy a VM on a KVM server
+# Using the libvirt provider to deploy a VM on a KVM server
 
 Deploys a KVM server in Azure and then deploys a small Linux VM on that KVM server.
-It uses the [Pulumi libvirt provider](https://www.pulumi.com/registry/packages/libvirt/) and nested virtualization that is supported by certain Azure instance types to accomplish this.
+It uses the [libvirt provider for Terraform](https://search.opentofu.org/provider/dmacvicar/libvirt/v0.8.3) and nested virtualization that is supported by certain Azure instance types to accomplish this.
 
 ## Prerequisites
 
 1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/)
 2. [Configure Azure credentials](https://www.pulumi.com/docs/intro/cloud-providers/azure/setup/)
 3. [Install Python](https://www.pulumi.com/docs/intro/languages/python/)
-4. Install libvirt. The libvirt provider uses the libvirt module, so libvirt must be installed on the machine from which you run Pulumi.
-   - Mac: `brew install libvirt`
-   - Windows: See https://libvirt.org/windows.html
-   - Others: See https://libvirt.org/downloads.html
 
 ## Deploying the example
 
@@ -33,10 +29,10 @@ It uses the [Pulumi libvirt provider](https://www.pulumi.com/registry/packages/l
 1. Install dependencies:
 
    ```bash
-   python3 -m venv venv
-   source venv/bin/activate
-   pip install -r requirements.txt
+   pulumi install
    ```
+
+   This also [generates the Python SDK](https://www.pulumi.com/docs/iac/concepts/providers/any-terraform-provider/) for the libvirt provider in the `sdks` folder. The provider and its version are in `Pulumi.yaml`, where `pulumi package add terraform-provider registry.opentofu.org/dmacvicar/libvirt 0.8.3` added them.
 
 1. Set the Azure region location to use:
 
