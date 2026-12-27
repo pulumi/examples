@@ -120,7 +120,7 @@ class MyStack : Stack
             NodeCount = 3,
             NodeSize = "Small",
             NodeSizeFamily = "MemoryOptimized",
-            SparkVersion = "2.4"
+            SparkVersion = "3.5"
         });
     }
 }
