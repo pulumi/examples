@@ -1,14 +1,13 @@
 {
     "name": "exposed-deployment",
     "devDependencies": {
-        "@types/node": "22.13.14"
+        "@types/node": "22.13.14",
+        "typescript": "^5.0.0"
     },
     "dependencies": {
         "@pulumi/azure": "6.33.0",
         "@pulumi/azuread": "6.9.1",
         "@pulumi/kubernetes": "4.28.0",
-        "@pulumi/pulumi": "3.228.0",
-        "@types/mongoose": "^5.2.11",
-        "mongoose": "^8.0.0"
+        "@pulumi/pulumi": "3.228.0"
     }
 }

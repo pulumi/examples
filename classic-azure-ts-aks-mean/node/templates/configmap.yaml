@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}
+  namespace: {{ .Release.Namespace }}
+data:
+  server.mjs: |
+{{ .Files.Get "server.mjs" | indent 4 }}
+  index.html: |
+{{ .Files.Get "index.html" | indent 4 }}
