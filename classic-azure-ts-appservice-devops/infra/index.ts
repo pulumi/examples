@@ -44,7 +44,7 @@ const blob = new azure.storage.Blob(`${prefix}-b`, {
     storageContainerId: storageContainer.id,
     type: "Block",
 
-    source: new pulumi.asset.FileArchive("../src/bin/Release/net8.0/publish"),
+    source: new pulumi.asset.FileArchive("../src/bin/Release/net10.0/publish"),
 });
 
 const codeBlobUrl = azure.storage.signedBlobReadUrl(blob, storageAccount);
@@ -86,7 +86,7 @@ const app = new azure.appservice.WindowsWebApp(`${prefix}-as`, {
         alwaysOn: false,
         applicationStack: {
             currentStack: "dotnet",
-            dotnetVersion: "v8.0",
+            dotnetVersion: "v10.0",
         },
     },
 

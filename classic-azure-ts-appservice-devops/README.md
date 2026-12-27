@@ -12,6 +12,7 @@ Provisions Azure SQL Database and Azure Application Insights to be used in combi
 1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/)
 2. [Configure Azure credentials](https://www.pulumi.com/docs/intro/cloud-providers/azure/setup/)
 3. [Install Node.js](https://www.pulumi.com/docs/intro/languages/javascript/)
+4. [Install .NET 10](https://www.pulumi.com/docs/iac/languages-sdks/dotnet/) (to build and publish the ASP.NET Core web app)
 
 ## Deploying the example
 
