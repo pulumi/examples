@@ -32,15 +32,14 @@ let infra () =
     let container = 
         Container("zips", 
             ContainerArgs
-               (StorageAccountName = io storageAccount.Name,
+               (StorageAccountId = io storageAccount.Id,
                 ContainerAccessType = input "private"))
 
     let archive = FileArchive("wwwroot") :> AssetOrArchive
     let blob =
         Blob("zip", 
             BlobArgs
-               (StorageAccountName = io storageAccount.Name,
-                StorageContainerName = io container.Name,
+               (StorageContainerId = io container.Id,
                 Type = input "Block",
                 Source = input archive))
 
