@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log"
 	"net/http"
@@ -61,7 +62,8 @@ func handler(ctx context.Context, event events.CloudWatchEvent) {
 
 	_, err = http.Post(os.Getenv("SLACK_WEBHOOK_URL"), "application/json", bytes.NewBuffer(bytesRepresentation))
 	if err != nil {
-		log.Fatalln(err)
+		// The text of the error contains the address of the webhook, which is a secret. Thus, log only the cause.
+		log.Fatalln(errors.Unwrap(err))
 	}
 }
 

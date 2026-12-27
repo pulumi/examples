@@ -58,7 +58,7 @@ func getRegions(pctx *pulumi.Context) ([]string, error) {
 func upRegion(ctx *pulumi.Context, regionName string) error {
 
 	config := config.New(ctx, "")
-	slackWebhookURL := config.Require("slackWebhookURL")
+	slackWebhookURL := config.RequireSecret("slackWebhookURL")
 	slackMessageUsername := config.Get("slackMessageUsername")
 	slackMessageText := config.Get("slackMessageText")
 	trailObjectExpirationInDays := config.GetInt("trailObjectExpirationInDays")
@@ -201,7 +201,7 @@ func upRegion(ctx *pulumi.Context, regionName string) error {
 		Role:    lambdaRole.Arn,
 		Environment: &lambda.FunctionEnvironmentArgs{
 			Variables: pulumi.StringMap{
-				"SLACK_WEBHOOK_URL":      pulumi.String(slackWebhookURL),
+				"SLACK_WEBHOOK_URL":      slackWebhookURL,
 				"SLACK_WEBHOOK_USERNAME": pulumi.String(slackMessageUsername),
 				"SLACK_MESSAGE_TEXT":     pulumi.String(slackMessageText),
 			},
