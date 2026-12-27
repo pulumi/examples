@@ -7,8 +7,8 @@ using Pulumi.Azure.AppService.Inputs;
 using Pulumi.Azure.Authorization;
 using Pulumi.Azure.Core;
 using Pulumi.Azure.KeyVault;
-using Pulumi.Azure.KeyVault.Inputs;
 using Pulumi.Azure.MSSql;
+using Pulumi.Azure.MSSql.Inputs;
 using Pulumi.Azure.Storage;
 using Pulumi.Random;
 
@@ -33,28 +33,15 @@ class AppStack : Stack
             ContainerAccessType = "private",
         });
 
-        // Azure SQL Server that we want to access from the application
-        var administratorLoginPassword = new RandomPassword("password",
-            new RandomPasswordArgs { Length = 16, Special = true }).Result;
-        var sqlServer = new Server("sqlserver", new ServerArgs
-        {
-            ResourceGroupName = resourceGroup.Name,
-            // The login and password are required but won't be used in our application
-            AdministratorLogin = "manualadmin",
-            AdministratorLoginPassword = administratorLoginPassword,
-            Version = "12.0",
-        });
-
-        // Azure SQL Database that we want to access from the application
-        var database = new Database("db", new DatabaseArgs
-        {
-            ServerId = sqlServer.Id,
-            SkuName = "S0",
-        });
+        // The App Service is the admin of the SQL Server, so it is created first. Its connection string contains the names of the
+        // server and the database, so we choose them here. The name of a SQL Server has to be globally unique.
+        var sqlServerName = new RandomId("sqlserver-name",
+            new RandomIdArgs { Prefix = "sqlserver", ByteLength = 4 }).Hex;
+        var databaseName = "db";
 
         // The connection string that has no credentials in it: authertication will come through MSI
         var connectionString =
-            Output.Format($"Server=tcp:{sqlServer.Name}.database.windows.net;Database={database.Name};");
+            Output.Format($"Server=tcp:{sqlServerName}.database.windows.net;Database={databaseName};");
 
         // A file in Blob Storage that we want to access from the application
         var textBlob = new Blob("text", new BlobArgs
@@ -79,7 +66,7 @@ class AppStack : Stack
             StorageAccountName = storageAccount.Name,
             StorageContainerName = storageContainer.Name,
             Type = "Block",
-            Source = new FileArchive("./webapp/bin/Debug/net8.0/publish"),
+            Source = new FileArchive("./webapp/bin/Release/net8.0/publish"),
         });
 
         var clientConfig = Output.Create(GetClientConfig.InvokeAsync());
@@ -92,17 +79,16 @@ class AppStack : Stack
             ResourceGroupName = resourceGroup.Name,
             SkuName = "standard",
             TenantId = tenantId,
-            AccessPolicies =
-            {
-                new KeyVaultAccessPolicyArgs
-                {
-                    TenantId = tenantId,
-                    // The current principal has to be granted permissions to Key Vault so that it can actually add and then remove
-                    // secrets to/from the Key Vault. Otherwise, 'pulumi up' and 'pulumi destroy' operations will fail.
-                    ObjectId = currentPrincipal,
-                    SecretPermissions = {"Delete", "Get", "List", "Set"},
-                }
-            },
+        });
+
+        // The current principal has to be granted permissions to Key Vault so that it can actually add and then remove
+        // secrets to/from the Key Vault. Otherwise, 'pulumi up' and 'pulumi destroy' operations will fail.
+        var currentPolicy = new AccessPolicy("current-policy", new AccessPolicyArgs
+        {
+            KeyVaultId = vault.Id,
+            TenantId = tenantId,
+            ObjectId = currentPrincipal,
+            SecretPermissions = { "Delete", "Get", "List", "Purge", "Set" },
         });
 
         // Put the URL of the zip Blob to KV
@@ -110,7 +96,7 @@ class AppStack : Stack
         {
             KeyVaultId = vault.Id,
             Value = SharedAccessSignature.SignedBlobReadUrl(blob, storageAccount),
-        });
+        }, new CustomResourceOptions { DependsOn = { currentPolicy } });
         var secretUri = Output.Format($"{vault.VaultUri}secrets/{secret.Name}/{secret.Version}");
 
 
@@ -121,7 +107,12 @@ class AppStack : Stack
             ServicePlanId = appServicePlan.Id,
             // A system-assigned managed service identity to be used for authentication and authorization to the SQL Database and the Blob Storage
             Identity = new LinuxWebAppIdentityArgs { Type = "SystemAssigned" },
-            SiteConfig = new LinuxWebAppSiteConfigArgs { },
+            SiteConfig = new LinuxWebAppSiteConfigArgs
+            {
+                // Start the application with the first request: by then it has access to the Key Vault
+                AlwaysOn = false,
+                ApplicationStack = new LinuxWebAppSiteConfigApplicationStackArgs { DotnetVersion = "8.0" },
+            },
             AppSettings =
             {
                 // Website is deployed from a URL read from the Key Vault
@@ -153,6 +144,34 @@ class AppStack : Stack
             SecretPermissions = { "Get" },
         });
 
+        // Azure SQL Server that we want to access from the application
+        var administratorLoginPassword = new RandomPassword("password",
+            new RandomPasswordArgs { Length = 16, Special = true }).Result;
+        var sqlServer = new Server("sqlserver", new ServerArgs
+        {
+            Name = sqlServerName,
+            ResourceGroupName = resourceGroup.Name,
+            // The login and password are required but won't be used in our application
+            AdministratorLogin = "manualadmin",
+            AdministratorLoginPassword = administratorLoginPassword,
+            Version = "12.0",
+            // Make the App Service the admin of the SQL Server (double check if you want a more fine-grained security model in your real app)
+            AzureadAdministrator = new ServerAzureadAdministratorArgs
+            {
+                LoginUsername = "adadmin",
+                ObjectId = principalId,
+                TenantId = tenantId,
+            },
+        });
+
+        // Azure SQL Database that we want to access from the application
+        var database = new Database("db", new DatabaseArgs
+        {
+            Name = databaseName,
+            ServerId = sqlServer.Id,
+            SkuName = "Basic",
+        });
+
         // Grant access from App Service to the container in the storage
         var blobPermission = new Assignment("readblob", new AssignmentArgs
         {
@@ -173,7 +192,9 @@ class AppStack : Stack
             ).ToList());
 
         this.Endpoint = Output.Format($"https://{app.DefaultHostname}");
+        this.AppId = app.Id;
     }
 
     [Output] public Output<string> Endpoint { get; set; }
+    [Output] public Output<string> AppId { get; set; }
 }

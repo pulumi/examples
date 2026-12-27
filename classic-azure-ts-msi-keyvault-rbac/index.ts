@@ -20,23 +20,13 @@ const storageContainer = new azure.storage.Container("files", {
     containerAccessType: "private",
 });
 
-// Azure SQL Server that we want to access from the application
-const administratorLoginPassword = new random.RandomPassword("password", { length: 16, special: true }).result;
-const sqlServer = new azure.mssql.Server("sqlserver", {
-    resourceGroupName: resourceGroup.name,
-    // The login and password are required but won't be used in our application
-    administratorLogin: "manualadmin",
-    administratorLoginPassword,
-    version: "12.0",
-});
-
-// Azure SQL Database that we want to access from the application
-const database = new azure.mssql.Database("sqldb", {
-    serverId: sqlServer.id,
-});
+// The App Service is the admin of the SQL Server, so it is created first. Its connection string contains the names of the
+// server and the database, so we choose them here. The name of a SQL Server has to be globally unique.
+const sqlServerName = new random.RandomId("sqlserver-name", { prefix: "sqlserver", byteLength: 4 }).hex;
+const databaseName = "sqldb";
 
 // The connection string that has no credentials in it: authertication will come through MSI
-const connectionString = pulumi.interpolate`Server=tcp:${sqlServer.name}.database.windows.net;Database=${database.name};`;
+const connectionString = pulumi.interpolate`Server=tcp:${sqlServerName}.database.windows.net;Database=${databaseName};`;
 
 // A file in Blob Storage that we want to access from the application
 const textBlob = new azure.storage.Blob("text", {
@@ -62,7 +52,7 @@ const blob = new azure.storage.Blob("zip", {
     storageContainerName: storageContainer.name,
     type: "Block",
 
-    source: new pulumi.asset.FileArchive("./webapp/bin/Debug/net8.0/publish"),
+    source: new pulumi.asset.FileArchive("./webapp/bin/Release/net8.0/publish"),
 });
 
 const clientConfig = azure.core.getClientConfig({ async: true });
@@ -74,20 +64,22 @@ const vault = new azure.keyvault.KeyVault("vault", {
     resourceGroupName: resourceGroup.name,
     skuName: "standard",
     tenantId: tenantId,
-    accessPolicies: [{
-        tenantId,
-        // The current principal has to be granted permissions to Key Vault so that it can actually add and then remove
-        // secrets to/from the Key Vault. Otherwise, 'pulumi up' and 'pulumi destroy' operations will fail.
-        objectId: currentPrincipal,
-        secretPermissions: ["Delete", "Get", "List", "Set"],
-    }],
+});
+
+// The current principal has to be granted permissions to Key Vault so that it can actually add and then remove
+// secrets to/from the Key Vault. Otherwise, 'pulumi up' and 'pulumi destroy' operations will fail.
+const currentPolicy = new azure.keyvault.AccessPolicy("current-policy", {
+    keyVaultId: vault.id,
+    tenantId: tenantId,
+    objectId: currentPrincipal,
+    secretPermissions: ["Delete", "Get", "List", "Purge", "Set"],
 });
 
 // Put the URL of the zip Blob to KV
 const secret = new azure.keyvault.Secret("deployment-zip", {
     keyVaultId: vault.id,
     value: azure.storage.signedBlobReadUrl(blob, storageAccount),
-});
+}, { dependsOn: currentPolicy });
 const secretUri = pulumi.interpolate`${vault.vaultUri}secrets/${secret.name}/${secret.version}`;
 
 // The application hosted in App Service
@@ -127,12 +119,28 @@ const policy = new azure.keyvault.AccessPolicy("app-policy", {
     secretPermissions: ["Get"],
 });
 
-// Make the App Service the admin of the SQL Server (double check if you want a more fine-grained security model in your real app)
-const sqlAdmin = new azure.mssql.ManagedInstanceActiveDirectoryAdministrator("adadmin", {
-    managedInstanceId: sqlServer.id,
-    tenantId: tenantId,
-    objectId: principalId,
-    loginUsername: "adadmin",
+// Azure SQL Server that we want to access from the application
+const administratorLoginPassword = new random.RandomPassword("password", { length: 16, special: true }).result;
+const sqlServer = new azure.mssql.Server("sqlserver", {
+    name: sqlServerName,
+    resourceGroupName: resourceGroup.name,
+    // The login and password are required but won't be used in our application
+    administratorLogin: "manualadmin",
+    administratorLoginPassword,
+    version: "12.0",
+    // Make the App Service the admin of the SQL Server (double check if you want a more fine-grained security model in your real app)
+    azureadAdministrator: {
+        loginUsername: "adadmin",
+        objectId: principalId,
+        tenantId: tenantId,
+    },
+});
+
+// Azure SQL Database that we want to access from the application
+const database = new azure.mssql.Database("sqldb", {
+    name: databaseName,
+    serverId: sqlServer.id,
+    skuName: "Basic",
 });
 
 // Grant access from App Service to the container in the storage
@@ -153,3 +161,4 @@ const firewallRules = app.outboundIpAddresses.apply(
     ));
 
 export const endpoint = pulumi.interpolate `https://${app.defaultSiteHostname}`;
+export const appId = app.id;
