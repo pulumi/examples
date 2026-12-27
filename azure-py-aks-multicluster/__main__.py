@@ -30,13 +30,13 @@ aks_cluster_configs = [
         "name": "east",
         "location": "eastus",
         "node_count": 2,
-        "node_size": containerservice.ContainerServiceVMSizeTypes.STANDARD_D2_V2,
+        "node_size": "Standard_D2als_v7",
     },
     {
         "name": "west",
         "location": "westus",
         "node_count": 2,
-        "node_size": containerservice.ContainerServiceVMSizeTypes.STANDARD_D2_V2,
+        "node_size": "Standard_D2als_v7",
     },
 ]
 

@@ -25,7 +25,7 @@ class MyConfig
 
         this.K8SVersion = cfg.Get("k8sVersion");
         this.NodeCount = cfg.GetInt32("nodeCount") ?? 2;
-        this.NodeSize = cfg.Get("nodeSize") ?? "Standard_D2_v2";
+        this.NodeSize = cfg.Get("nodeSize") ?? "Standard_D2als_v7";
 
         this.GeneratedKeyPair = new PrivateKey("ssh-key", new PrivateKeyArgs
         {

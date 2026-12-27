@@ -79,7 +79,7 @@ func configure(ctx *pulumi.Context) (Config, error) {
 
 	out.NodeSize = cfg.Get("nodeSize")
 	if out.NodeSize == "" {
-		out.NodeSize = "Standard_D2_v2"
+		out.NodeSize = "Standard_D2als_v7"
 	}
 
 	return out, nil

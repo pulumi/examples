@@ -43,7 +43,7 @@ managed_cluster = containerservice.ManagedCluster(
             "os_disk_size_gb": 30,
             "os_type": "Linux",
             "type": "VirtualMachineScaleSets",
-            "vm_size": "Standard_DS2_v2",
+            "vm_size": "Standard_D2als_v7",
         }
     ],
     enable_rbac=True,
