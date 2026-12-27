@@ -101,11 +101,11 @@ Provisions Azure SQL Database and Azure Application Insights to be used in combi
 
 ## Integrating with Azure DevOps
 
-`azure-pipeline.yml` in the root folder of this example shows a configuration for Azure DevOps using the [Pulumi task](https://marketplace.visualstudio.com/items?itemName=pulumi.build-and-release-task).
+`azure-pipelines.yml` in the root folder of this example shows a configuration for Azure DevOps using the [Pulumi task](https://marketplace.visualstudio.com/items?itemName=pulumi.build-and-release-task).
 
 The Pulumi task expects a Pulumi access token to be configured as a build variable. Copy your token from the [Access Tokens page](https://app.pulumi.com/account/tokens) and put it into the `pulumi.access.token` build variable.
 
-The `alternative-pipeline` folder contains custom scripts and a pipeline to run the Pulumi program in environments that do not have access to the marketplace.
+The `alternative-pipeline` folder contains custom scripts and a pipeline to run the Pulumi program in environments that do not have access to the marketplace. This pipeline also needs the build variables `arm.client.id`, `arm.client.secret`, `arm.subscription.id`, `arm.tenant.id`, `sql.username`, and `sql.password`. Select **Keep this value secret** for `pulumi.access.token`, `arm.client.secret`, and `sql.password`.
 
 Follow the [Azure DevOps](https://www.pulumi.com/docs/guides/continuous-delivery/azure-devops/) guide for more details.
 
