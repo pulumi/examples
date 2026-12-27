@@ -133,7 +133,7 @@ async function onEventCallback(request: EventCallbackRequest) {
     // slack and they will resend messages if we don't get back to them ASAP.
     const pubSub: gpubsub.PubSub = new gpubsub.PubSub();
     const topic = pubSub.topic(messageTopic.name.get());
-    await topic.publish(Buffer.from(JSON.stringify(request)));
+    await topic.publishMessage({ data: Buffer.from(JSON.stringify(request)) });
 }
 
 // Hook up a cloud-function that will then process the topic when possible.
