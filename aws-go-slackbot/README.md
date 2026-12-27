@@ -48,11 +48,7 @@ First, we'll set up the Pulumi app. Then, we'll go create and configure a Slack 
     make build
     ```
 
-1.  Deploy the stack:
-
-    ```bash
-    pulumi up
-    ```
+The program requires two secrets from the Slack App, so we'll create the app first, and then deploy the stack.
 
 ### Create a new Slackbot
 
@@ -86,13 +82,6 @@ Next, create a bot user like so:
 <img src=https://user-images.githubusercontent.com/4564579/55648827-32c51b00-5796-11e9-9abc-086a3760f6af.png>
 </p>
 
-Next, we'll enable 'Event Subscriptions'. This will tell Slack to push events to your ApiGateway endpoint when changes happen. Note that we put the Stack-Output `url` shown above (along with the `events` suffix). This corresponds to the specific ApiGateway Route that was defined in the Pulumi app. Note that Slack will test this endpoint to ensure it is accepting Slack notifications and responding to them in a valid manner. The bot also checks the signature of this test, so first supply the two secrets as shown below, and update the stack. We'll also setup notifications for the events we care about. Importantly, our Slackbot will have to hear about when people mention it (for subscribing/unsubscribing), as well as hearing about all messages (so it can look for @-mentions):
-
-<p align=center>
-<img src=https://user-images.githubusercontent.com/4564579/55648880-58522480-5796-11e9-95fd-edfc9d12c381.png>
-<img src=https://user-images.githubusercontent.com/4564579/55648902-63a55000-5796-11e9-8cf6-8e8f4909d600.png>
-</p>
-
 Next, we'll go to 'Permissions'. Here, we can find the OAuth tokens your Pulumi App will need. Specifically, we'll need the 'Bot User OAuth Token' listed here:
 
 <p align=center>
@@ -105,7 +94,13 @@ Underneath this, we'll set the following Scopes defining the permissions of the 
    <img src=https://user-images.githubusercontent.com/4564579/55647362-55edcb80-5792-11e9-8f60-ae5261fa9c9a.png>
 </p>
 
-Now, we're almost done. The only thing left to do is supply your Pulumi App with the appropriate secrets/tokens. We'll need the Bot OAuth token (shown above), and the 'Signing Secret' (found under 'Basic Information'). Supply these both like so, and update the stack:
+Next, install the Slack App into your workspace to generate the tokens:
+
+<p align=center>
+   <img src=https://user-images.githubusercontent.com/4564579/55647599-eaf0c480-5792-11e9-88c5-83daefb32580.png>
+</p>
+
+Now, supply your Pulumi App with the appropriate secrets/tokens. We'll need the Bot OAuth token (shown above), and the 'Signing Secret' (found under 'Basic Information'). Supply these both like so, and deploy the stack:
 
 ```bash
 pulumi config set --secret mentionbot:slackToken xoxb-...
@@ -113,11 +108,14 @@ pulumi config set --secret mentionbot:signingSecret ...
 pulumi up
 ```
 
-Next, install the Slack App into your workspace:
+Next, we'll enable 'Event Subscriptions'. This will tell Slack to push events to your ApiGateway endpoint when changes happen. Note that we put the Stack-Output `invocation URL` shown by `pulumi up` (along with the `/events` suffix). This corresponds to the specific ApiGateway Route that was defined in the Pulumi app. Note that Slack will test this endpoint to ensure it is accepting Slack notifications and responding to them in a valid manner. The bot also checks the signature of this test. We'll also setup notifications for the events we care about. Importantly, our Slackbot will have to hear about when people mention it (for subscribing/unsubscribing), as well as hearing about all messages (so it can look for @-mentions):
 
 <p align=center>
-   <img src=https://user-images.githubusercontent.com/4564579/55647599-eaf0c480-5792-11e9-88c5-83daefb32580.png>
+<img src=https://user-images.githubusercontent.com/4564579/55648880-58522480-5796-11e9-95fd-edfc9d12c381.png>
+<img src=https://user-images.githubusercontent.com/4564579/55648902-63a55000-5796-11e9-8cf6-8e8f4909d600.png>
 </p>
+
+Then, reinstall the Slack App into your workspace, so that it gets the permissions for these events.
 
 And we're done!
 
