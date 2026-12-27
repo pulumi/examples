@@ -29,7 +29,7 @@ export class NextJsSite extends pulumi.ComponentResource {
             // TODO: Can we avoid running this on every preview+update?
             // Perhaps we can do a rough hash of the target deployment path and only
             // rebuild if there are changes?
-            execSync("npm install && npx --yes open-next@2.0.5 build", {
+            execSync("npm install && npx --yes @opennextjs/aws@4.3.1 build", {
                 stdio: "inherit",
                 cwd: this.path,
             });
@@ -164,6 +164,12 @@ export class NextJsSite extends pulumi.ComponentResource {
             readOnly: true,
             cachePolicyId: "658327ea-f89d-4fab-a63d-7e88639e58f6",
         });
+        const faviconBehaviour = makeBehaviour({
+            pathPattern: "favicon.ico",
+            origin: staticOrigin,
+            readOnly: true,
+            cachePolicyId: "658327ea-f89d-4fab-a63d-7e88639e58f6",
+        });
         const nextSvgBehaviour = makeBehaviour({
             pathPattern: "next.svg",
             origin: staticOrigin,
@@ -227,20 +233,20 @@ export class NextJsSite extends pulumi.ComponentResource {
         }, { parent: this });
 
         const serverFunction = new aws.lambda.Function(`${name}-server-function`, {
-            code: new pulumi.asset.FileArchive(path.join(this.path, "./.open-next/server-function")),
+            code: new pulumi.asset.FileArchive(path.join(this.path, "./.open-next/server-functions/default")),
             role: serverFunctionRole.arn,
             architectures: ["arm64"],
             handler: "index.handler",
             memorySize: 1024,
-            runtime: "nodejs18.x",
+            runtime: "nodejs24.x",
             timeout: 10,
             environment: {
                 variables: {
                     "CACHE_BUCKET_NAME": bucket.bucket,
                     "CACHE_BUCKET_KEY_PREFIX": "_cache",
-                    "CACHE_BUCKET_REGION": "us-west-2",
+                    "CACHE_BUCKET_REGION": bucket.region,
                     "REVALIDATION_QUEUE_URL": queue.id,
-                    "REVALIDATION_QUEUE_REGION": "us-west-2",
+                    "REVALIDATION_QUEUE_REGION": queue.region,
                     ...this.environment,
                 },
             },
@@ -277,11 +283,11 @@ export class NextJsSite extends pulumi.ComponentResource {
             architectures: ["arm64"],
             handler: "index.handler",
             memorySize: 1536,
-            runtime: "nodejs18.x",
+            runtime: "nodejs24.x",
             timeout: 25,
             environment: {
                 variables: {
-                    "BUCKET_NAME": bucket.arn,
+                    "BUCKET_NAME": bucket.bucket,
                     "BUCKET_KEY_PREFIX": "_assets",
                 },
             },
@@ -324,6 +330,7 @@ export class NextJsSite extends pulumi.ComponentResource {
                 imagesBehaviour,
                 buildIdBehaviour,
                 nextBehaviour,
+                faviconBehaviour,
                 nextSvgBehaviour,
                 vercelSvgBehaviour,
             ],
