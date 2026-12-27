@@ -23,7 +23,7 @@ nginxDeployment = Deployment(
                 containers=[
                     ContainerArgs(
                         name="nginx",
-                        image="nginx:1.7.9",
+                        image="nginx:1.30",
                         ports=[ContainerPortArgs(container_port=80)],
                     )
                 ],
