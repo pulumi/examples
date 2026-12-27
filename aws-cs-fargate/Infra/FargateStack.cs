@@ -128,7 +128,9 @@ class FargateStack : Stack
         {
             Build = new Docker.Inputs.DockerBuildArgs
             {
-                Context = "../App"
+                Context = "../App",
+                // Fargate uses x86_64 by default. Without this line, an ARM machine builds an ARM image.
+                Platform = "linux/amd64"
             },
             ImageName = appRepo.RepositoryUrl,
             Registry = new Docker.Inputs.RegistryArgs
@@ -148,12 +150,12 @@ class FargateStack : Stack
             NetworkMode = "awsvpc",
             RequiresCompatibilities = { "FARGATE" },
             ExecutionRoleArn = taskExecRole.Arn,
-            ContainerDefinitions = image.ImageName.Apply(imageName => JsonSerializer.Serialize(new[]
+            ContainerDefinitions = image.RepoDigest.Apply(repoDigest => JsonSerializer.Serialize(new[]
             {
                 new
                 {
                     name = "my-app",
-                    image = imageName,
+                    image = repoDigest,
                     portMappings = new[]
                     {
                         new
