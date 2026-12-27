@@ -1,3 +1,3 @@
-FROM puckel/docker-airflow@sha256:e3012994e4e730dccf56878094ff5524bffbe347e5870832dd6f7636eb0292a4
+FROM apache/airflow:3.4.1@sha256:027275fd9c9e4a646b4a91e1b2a0cf4cf3bf04b3c6a7f22e7894f1d04ede55f7
 
-ADD dags /usr/local/airflow/dags
+COPY dags /opt/airflow/dags

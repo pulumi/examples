@@ -245,13 +245,18 @@ func TestAccAwsPyWebserver(t *testing.T) {
 }
 
 func TestAccAwsTsAirflow(t *testing.T) {
-	t.Skip("Skip as this example no longer works: 'Unable to satisfy 100% MinSuccessfulInstancesPercent requirement.'")
-	// https://github.com/pulumi/examples/issues/1346
 	test := getAWSBase(t).
 		With(integration.ProgramTestOptions{
 			Dir: path.Join(getCwd(t), "..", "..", "aws-ts-airflow"),
 			Config: map[string]string{
 				"airflow:dbPassword": "secretP4ssword",
+			},
+			ExtraRuntimeValidation: func(t *testing.T, stack integration.RuntimeValidationStackInfo) {
+				maxWait := 10 * time.Minute
+				endpoint := stack.Outputs["airflowEndpoint"].(string)
+				helpers.AssertHTTPResultWithRetry(t, endpoint+"/api/v2/monitor/health", nil, maxWait, func(body string) bool {
+					return assert.Contains(t, body, `"scheduler":{"status":"healthy"`)
+				})
 			},
 		})
 

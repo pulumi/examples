@@ -5,11 +5,14 @@
 
 A Pulumi program to deploy an RDS Postgres instance and containerized Airflow.
 
+Airflow runs on ECS with Fargate, in three services: a controller (the API server, the scheduler and the DAG processor), three Celery workers, and Flower, which monitors the workers. The workers get their tasks from an ElastiCache Redis cluster.
+
 ## Prerequisites
 
 1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/)
 2. [Configure AWS credentials](https://www.pulumi.com/docs/intro/cloud-providers/aws/setup/)
 3. [Install Node.js](https://www.pulumi.com/docs/intro/languages/javascript/)
+4. [Install Docker](https://docs.docker.com/get-docker/)
 
 ## Deploying the example
 
@@ -51,6 +54,18 @@ A Pulumi program to deploy an RDS Postgres instance and containerized Airflow.
      +   pulumi:pulumi:Stack                            airflow                           create
     ...
     ```
+
+1. Open the address in the `airflowEndpoint` output, and log in as `admin`. This command shows the password:
+
+    ```bash
+    pulumi stack output airflowPassword --show-secrets
+    ```
+
+    The first page shows `Triggerer` in red, because this example does not run a triggerer. Add one if your DAGs use [deferrable operators](https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/deferring.html).
+
+1. The `tutorial` DAG from `airflow-container/dags` is paused at first. Turn it on, and Airflow starts a run.
+
+1. Open the address in the `flowerEndpoint` output to see the workers. The user and the password are the same.
 
 ## Cleaning up
 
