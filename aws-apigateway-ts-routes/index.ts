@@ -10,7 +10,7 @@ import { helloHandler } from "./helloHandler";
 const userPool = new aws.cognito.UserPool("user-pool");
 const userPoolClient = new aws.cognito.UserPoolClient("user-pool-client", {
     userPoolId: userPool.id,
-    explicitAuthFlows: ["ADMIN_NO_SRP_AUTH"],
+    explicitAuthFlows: ["ALLOW_ADMIN_USER_PASSWORD_AUTH", "ALLOW_REFRESH_TOKEN_AUTH"],
 });
 
 const api = new apigateway.RestAPI("api", {

@@ -24,7 +24,7 @@ func main() {
 
 		userPoolClient, err := cognito.NewUserPoolClient(ctx, "user-pool-client", &cognito.UserPoolClientArgs{
 			UserPoolId:        userPool.ID(),
-			ExplicitAuthFlows: pulumi.ToStringArray([]string{"ADMIN_NO_SRP_AUTH"}),
+			ExplicitAuthFlows: pulumi.ToStringArray([]string{"ALLOW_ADMIN_USER_PASSWORD_AUTH", "ALLOW_REFRESH_TOKEN_AUTH"}),
 		})
 		if err != nil {
 			return err
