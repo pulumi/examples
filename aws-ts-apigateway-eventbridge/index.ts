@@ -193,6 +193,7 @@ const stage = new aws.apigateway.Stage("stage", {
 
 // Create a Lambda function handler with permission to log to CloudWatch.
 const lambda = new aws.lambda.CallbackFunction("lambda", {
+    runtime: aws.lambda.Runtime.NodeJS24dX,
     policies: [aws.iam.ManagedPolicy.CloudWatchLogsFullAccess],
     callback: async (event: any) => {
 
