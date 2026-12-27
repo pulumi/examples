@@ -101,7 +101,7 @@ class LlmServer(pulumi.ComponentResource):
                 name="download-model",
                 # Uses uvx to run hf download without baking huggingface-cli into a custom image.
                 # hf download is idempotent — skips files already on the PVC.
-                image="ghcr.io/astral-sh/uv:python3.12-bookworm-slim",
+                image="ghcr.io/astral-sh/uv:python3.12-trixie-slim",
                 command=[
                     "sh",
                     "-c",
