@@ -8,7 +8,11 @@ from pulumi_policy import (
 
 
 def s3_no_public_read_validator(args: ResourceValidationArgs, report_violation: ReportViolation):
-    if args.resource_type == "aws:s3/bucket:Bucket" and "acl" in args.props:
+    # The ACL can be on the bucket itself (deprecated) or in a separate resource.
+    if (
+        args.resource_type in ("aws:s3/bucket:Bucket", "aws:s3/bucketAcl:BucketAcl")
+        and "acl" in args.props
+    ):
         acl = args.props["acl"]
         if acl == "public-read" or acl == "public-read-write":
             report_violation(
