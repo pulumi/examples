@@ -65,8 +65,8 @@ func main() {
 			return err
 		}
 		availabilityZones := []string{
-			fmt.Sprintf("%va", region.Name),
-			fmt.Sprintf("%vb", region.Name),
+			fmt.Sprintf("%va", region.Region),
+			fmt.Sprintf("%vb", region.Region),
 		}
 		current, err := aws.GetCallerIdentity(ctx, nil, nil)
 		if err != nil {
@@ -566,7 +566,7 @@ func main() {
 							"logDriver": "awslogs",
 							"options": map[string]interface{}{
 								"awslogs-group":         langserveLogGroupName,
-								"awslogs-region":        region.Name,
+								"awslogs-region":        region.Region,
 								"awslogs-stream-prefix": "pulumi-langserve",
 							},
 						},

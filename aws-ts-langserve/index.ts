@@ -24,7 +24,7 @@ const subnet2Cidr = config.get("subnet-2-cidr") || "10.0.1.0/24";
 const containerContext = config.get("container-context") || ".";
 const containerFile = config.get("container-file") || "./Dockerfile";
 const openApiKey = config.get("open-api-key") || "CHANGEME";
-const region = aws.getRegion({}).then(region => region.name);
+const region = aws.getRegion({}).then(region => region.region);
 
 const availabilityZones = [
     pulumi.interpolate`${region}a`,

@@ -347,7 +347,7 @@ resources:
               logDriver: awslogs
               options:
                 awslogs-group: ${langserve-log-group.name}
-                awslogs-region: ${region.name}
+                awslogs-region: ${region.region}
                 awslogs-stream-prefix: pulumi-langserve
             name: ${pulumi-project}-${pulumi-stack}-service
             portMappings:
@@ -422,8 +422,8 @@ variables:
       function: aws:getRegion
   accountId: ${current.accountId}
   availability-zones:
-    - ${region.name}a
-    - ${region.name}b
+    - ${region.region}a
+    - ${region.region}b
   current:
     fn::invoke:
       arguments: {}
