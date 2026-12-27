@@ -13,7 +13,6 @@
     "@pulumi/newrelic": "latest",
     "@pulumi/pulumi": "latest",
     "ip-address": "^10.0.0",
-    "jsbn": "^1.1.0",
     "mime": "^4.0.0"
   },
   "scripts": {

@@ -45,16 +45,6 @@ def connect_to_internet():
         return "I CAN'T connect to " + hostname
 
 
-@app.route("/env-variables")
-def list_all_env_variables():
-    html = ""
-
-    for key in os.environ.keys():
-        html = html + "<p>" + key + ": " + os.environ[key] + "<p>"
-
-    return html
-
-
 @app.route("/public-ip")
 def get_my_public_ip():
     html = ""
