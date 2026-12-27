@@ -9,7 +9,7 @@ template:
       description: The Google Cloud region
       default: us-central1
     docker-config-file:
-      description: Path to your Docker config.json used to authenticate to GCR
+      description: Path to your Docker config.json used to authenticate to Artifact Registry
     image-name:
-      description: The name of the image to pull from GCR
+      description: The name of the image to pull from Artifact Registry
       default: ruby-app

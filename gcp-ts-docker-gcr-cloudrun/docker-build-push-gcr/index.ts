@@ -4,12 +4,19 @@ import * as dockerbuild from "@pulumi/docker-build";
 import * as gcp from "@pulumi/gcp";
 import * as pulumi from "@pulumi/pulumi";
 
-// Build and push image to gcr repository
+// Create an Artifact Registry repository, then build the image and push it there
+
+const repository = new gcp.artifactregistry.Repository("images", {
+    location: gcp.config.region || "us-central1",
+    // The cloud-run-deploy project looks for the image in this repository
+    repositoryId: "docker-cloudrun-example",
+    format: "DOCKER",
+});
 
 const imageName = "ruby-app";
 
 const myImage = new dockerbuild.Image(imageName, {
-    tags: [pulumi.interpolate`gcr.io/${gcp.config.project}/${imageName}:latest`],
+    tags: [pulumi.interpolate`${repository.registryUri}/${imageName}:latest`],
     context: {
         location: "./app",
     },

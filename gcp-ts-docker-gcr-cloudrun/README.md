@@ -1,16 +1,16 @@
 [![Deploy this example with Pulumi](https://www.pulumi.com/images/deploy-with-pulumi/dark.svg)](https://app.pulumi.com/new?template=https://github.com/pulumi/examples/tree/master/gcp-ts-docker-gcr-cloudrun/docker-build-push-gcr#gh-light-mode-only)
 [![Deploy this example with Pulumi](https://get.pulumi.com/new/button-light.svg)](https://app.pulumi.com/new?template=https://github.com/pulumi/examples/tree/master/gcp-ts-docker-gcr-cloudrun/docker-build-push-gcr#gh-dark-mode-only)
 
-# Docker build and push to GCR and deploy to Google Cloud Run using separate projects
+# Docker build and push to Artifact Registry and deploy to Google Cloud Run using separate projects
 
-An example of building a custom Docker image and pushing it into a Google Cloud Container Registry and then in a separate project deploying that image with the Google Cloud Run service using TypeScript.
+An example of building a custom Docker image and pushing it into Google Artifact Registry and then in a separate project deploying that image with the Google Cloud Run service using TypeScript.
 
 > Note this is an adaptation of the [gcp-ts-cloudrun example](../gcp-ts-cloudrun).
 
 This example is split into two Pulumi projects, run in sequence:
 
-- [docker-build-push-gcr/](./docker-build-push-gcr) — builds a custom Docker image and pushes it to Google Container Registry (GCR).
-- [cloud-run-deploy/](./cloud-run-deploy) — deploys that image from GCR to Google Cloud Run.
+- [docker-build-push-gcr/](./docker-build-push-gcr) — creates an Artifact Registry repository, builds a custom Docker image and pushes it there.
+- [cloud-run-deploy/](./cloud-run-deploy) — deploys that image from Artifact Registry to Google Cloud Run.
 
 ## Prerequisites
 
@@ -18,8 +18,9 @@ This example is split into two Pulumi projects, run in sequence:
 2. [Configure GCP credentials](https://www.pulumi.com/docs/intro/cloud-providers/gcp/setup/)
 3. [Install Node.js](https://www.pulumi.com/docs/intro/languages/javascript/)
 4. [Install Docker](https://docs.docker.com/get-docker/)
-5. Enable Docker to deploy to Google Container Registry with `gcloud auth configure-docker`
-6. [Set up Docker auth with a JSON key to get the image from GCR](https://cloud.google.com/container-registry/docs/advanced-authentication#json-key)
+5. Enable the Artifact Registry and Cloud Run APIs with `gcloud services enable artifactregistry.googleapis.com run.googleapis.com`
+6. Enable Docker to deploy to Artifact Registry with `gcloud auth configure-docker <region>-docker.pkg.dev`. Use the same region for `gcp:region` below.
+7. [Set up Docker auth with a JSON key to get the image from Artifact Registry](https://docs.cloud.google.com/artifact-registry/docs/docker/authentication#json-key)
 
 ## Building and pushing the Docker image
 
@@ -55,16 +56,17 @@ This example is split into two Pulumi projects, run in sequence:
     ...
 
     Updating (dev):
-        Type                         Name                 Status
-    +   pulumi:pulumi:Stack          gcr-build-image-dev  created
-    +   └─ docker-build:index:Image  ruby-app             created
+        Type                                Name                 Status
+    +   pulumi:pulumi:Stack                 gcr-build-image-dev  created
+    +   ├─ gcp:artifactregistry:Repository  images               created
+    +   └─ docker-build:index:Image         ruby-app             created
 
     Outputs:
         digest: "sha256:fee86d3d35fccf2ad4d86bbfcdd489acf7b1e4db0ebb8166378bd1fb0ca9cee6"
-        ref   : "gcr.io/velvety-rock-274215/ruby-app:latest@sha256:fee86d3d35fccf2ad4d86bbfcdd489acf7b1e4db0ebb8166378bd1fb0ca9cee6"
+        ref   : "us-central1-docker.pkg.dev/velvety-rock-274215/docker-cloudrun-example/ruby-app:latest@sha256:fee86d3d35fccf2ad4d86bbfcdd489acf7b1e4db0ebb8166378bd1fb0ca9cee6"
 
     Resources:
-        + 2 created
+        + 3 created
 
     Duration: 16s
     ```
@@ -85,7 +87,7 @@ This example is split into two Pulumi projects, run in sequence:
     pulumi stack init dev
     ```
 
-4.  Configure your GCP project, region, and Docker config file:
+4.  Configure the same GCP project and region as for the image, and your Docker config file:
 
     ```bash
     pulumi config set gcp:project <projectname>
@@ -103,7 +105,7 @@ This example is split into two Pulumi projects, run in sequence:
     Previewing update (dev):
         Type                         Name                   Plan
     +   pulumi:pulumi:Stack          cloud-run-deploy-dev   create
-    +   ├─ pulumi:providers:docker   gcr                    create
+    +   ├─ pulumi:providers:docker   artifact-registry      create
     +   ├─ docker:index:RemoteImage  ruby-app-docker-image  create
     +   ├─ gcp:cloudrun:Service      ruby                   create
     +   └─ gcp:cloudrun:IamMember    ruby-everyone          create
@@ -115,7 +117,7 @@ This example is split into two Pulumi projects, run in sequence:
     Updating (dev):
         Type                         Name                   Status
     +   pulumi:pulumi:Stack          cloud-run-deploy-dev   created
-    +   ├─ pulumi:providers:docker   gcr                    created
+    +   ├─ pulumi:providers:docker   artifact-registry      created
     +   ├─ docker:index:RemoteImage  ruby-app-docker-image  created
     +   ├─ gcp:cloudrun:Service      ruby                   created
     +   └─ gcp:cloudrun:IamMember    ruby-everyone          created
