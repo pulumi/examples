@@ -41,7 +41,7 @@ def update_aws_dep(go_mod_file, target_version):
     old_dep = aws_dep(go_mod_file)
     if old_dep:
         sp.check_call(["go", "mod", "edit", "-droprequire=" + old_dep["pkg"]], cwd=cdir)
-    new_pkg = re.sub(r"/v\d+$", "/v6", old_dep["pkg"])
+    new_pkg = re.sub(r"/v\d+$", "/" + target_version.split(".")[0], old_dep["pkg"])
     new_spec = new_pkg + "@" + target_version
     sp.check_call(["go", "mod", "edit", "-require=" + new_spec], cwd=cdir)
     sp.check_call(["go", "mod", "tidy"], cwd=cdir)
