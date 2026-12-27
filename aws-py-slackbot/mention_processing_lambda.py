@@ -1,7 +1,10 @@
 import urllib3
+import hashlib
+import hmac
 import json
 import os
 import re
+import time
 import boto3
 
 ###################################################
@@ -10,23 +13,29 @@ import boto3
 #
 ###################################################
 slack_token = os.environ["SLACK_TOKEN"]
-verification_token = os.environ["SLACK_VERIFICATION_CODE"]
+signing_secret = os.environ["SLACK_SIGNING_SECRET"]
 subscriptions_table_name = os.environ["SUBSCRIPTIONS_TABLE_NAME"]
 
 
 ########
 # Route slack requests
-#  - Initial verification of slack_token
-#  - Event callback with token verification
+#  - Verification of the signature
+#  - Initial verification of the endpoint
+#  - Event callback
 ########
 def webhook_handler(event, context):
     try:
         if not slack_token:
-            raise Exception("mentionbot:slack_token was not provided")
-        if not verification_token:
-            raise Exception("mentionbot:verification_token was not provided")
+            raise Exception("mentionbot:slackToken was not provided")
+        if not signing_secret:
+            raise Exception("mentionbot:signingSecret was not provided")
         if not subscriptions_table_name:
             raise Exception("mentionbot:subscriptions_table_name was not provided")
+
+        if not is_signed_by_slack(event["headers"], event["body"]):
+            print("Error: Invalid signature")
+
+            return {"statusCode": 401, "body": "Invalid signature"}
 
         request = json.loads(event["body"])
 
@@ -41,15 +50,9 @@ def webhook_handler(event, context):
             return {"statusCode": 200, "body": json.dumps({"challenge": challenge})}
 
         elif request["type"] == "event_callback":
-            if request["token"] != verification_token:
-                print("Error: Invalid verification token")
+            on_event_callback(request)
 
-                return {"statusCode": 401, "body": "Invalid verification token"}
-
-            else:
-                on_event_callback(request)
-
-                return {"statusCode": 200, "body": json.dumps({"challenge": challenge})}
+            return {"statusCode": 200, "body": json.dumps({"challenge": challenge})}
         else:
             print("Unknown event type: " + request.type)
     except Exception as err:
@@ -61,6 +64,25 @@ def webhook_handler(event, context):
 
         # Always return success so that Slack doesn't just immediately resend this message to us.
         return {"statusCode": 200, "body": err}
+
+
+#####
+# Slack signs each request with the signing secret of the app. Check the signature as described in
+# https://docs.slack.dev/authentication/verifying-requests-from-slack/
+#####
+def is_signed_by_slack(headers, body):
+    # The names of HTTP headers are not case-sensitive.
+    headers = {name.lower(): value for name, value in headers.items()}
+    timestamp = headers.get("x-slack-request-timestamp", "")
+    signature = headers.get("x-slack-signature", "")
+
+    # Do not accept old requests: somebody could have recorded them to send them again.
+    if not timestamp.isdecimal() or abs(time.time() - int(timestamp)) > 5 * 60:
+        return False
+
+    message = "v0:" + timestamp + ":" + body
+    digest = hmac.new(signing_secret.encode(), message.encode(), hashlib.sha256).hexdigest()
+    return hmac.compare_digest(("v0=" + digest).encode(), signature.encode())
 
 
 #####

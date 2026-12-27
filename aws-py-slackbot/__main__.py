@@ -10,7 +10,7 @@ import pulumi_aws as aws
 
 config = pulumi.Config("mentionbot")
 slack_token = config.get("slackToken")
-verification_token = config.get("verificationToken")
+signing_secret = config.get("signingSecret")
 
 #  Make a simple table that keeps track of which users have requested to be notified when their name
 #  is mentioned, and which channel they'll be notified in.
@@ -65,7 +65,7 @@ lambda_func = aws.lambda_.Function(
     environment={
         "variables": {
             "SLACK_TOKEN": slack_token,
-            "SLACK_VERIFICATION_CODE": verification_token,
+            "SLACK_SIGNING_SECRET": signing_secret,
             # TODO: is this "apply" necessary?
             "SUBSCRIPTIONS_TABLE_NAME": subscriptions_table.name.apply(lambda name: name),
         }
