@@ -17,7 +17,6 @@ for (let i = 0; i < dropletCount; i++) {
     droplets.push(new digitalocean.Droplet(`web-${i}`, {
         image: "ubuntu-24-04-x64",
         region: region,
-        privateNetworking: true,
         size: digitalocean.DropletSlug.DropletS1VCPU1GB,
         tags: [nameTag.id, dropletTypeTag.id],
         userData: userData,

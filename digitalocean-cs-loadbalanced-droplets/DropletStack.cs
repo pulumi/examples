@@ -26,7 +26,6 @@ sudo apt-get install -y nginx
             {
                 Image = "ubuntu-24-04-x64",
                 Region = region,
-                PrivateNetworking = true,
                 Size = "s-1vcpu-1gb",
                 Tags =
                 {
