@@ -11,7 +11,6 @@ import * as tls from "@pulumi/tls";
 // interface could be extended with e.g. agent pool settings.
 export interface AksClusterArgs {
     resourceGroupName: pulumi.Input<string>;
-    kubernetesVersion: pulumi.Input<string>;
     vmSize: pulumi.Input<string>;
     vmCount: pulumi.Input<number>;
 }
@@ -32,7 +31,7 @@ export class AksCluster extends pulumi.ComponentResource {
 
         // Create the AD service principal for the K8s cluster.
         const adApp = new azuread.Application("aks", {displayName: "aks"}, { parent: this });
-        const adSp = new azuread.ServicePrincipal("aksSp", { applicationId: adApp.clientId }, { parent: this });
+        const adSp = new azuread.ServicePrincipal("aksSp", { clientId: adApp.clientId }, { parent: this });
         const adSpPassword = new azuread.ServicePrincipalPassword("aksSpPassword", {
             servicePrincipalId: adSp.id,
             endDate: "2099-01-01T00:00:00Z",
@@ -69,10 +68,9 @@ export class AksCluster extends pulumi.ComponentResource {
                 },
             },
             servicePrincipal: {
-                clientId: adApp.applicationId,
+                clientId: adApp.clientId,
                 clientSecret: adSpPassword.value,
             },
-            kubernetesVersion: args.kubernetesVersion,
             roleBasedAccessControlEnabled: true,
             networkProfile: {
                 networkPlugin: "azure",
