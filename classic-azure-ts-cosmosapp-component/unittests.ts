@@ -7,23 +7,23 @@ import * as pulumi from "@pulumi/pulumi";
 let cosmosdbAccountLocation: string;
 
 pulumi.runtime.setMocks({
-    newResource: function(type: string, name: string, inputs: any): {id: string, state: any} {
-        if (type === "azure:cosmosdb/account:Account") {
-            cosmosdbAccountLocation = inputs.location;
+    newResource: function(args: pulumi.runtime.MockResourceArgs): {id: string, state: any} {
+        if (args.type === "azure:cosmosdb/account:Account") {
+            cosmosdbAccountLocation = args.inputs.location;
         }
 
-        switch (type) {
+        switch (args.type) {
             default:
                 return {
-                    id: inputs.name + "_id",
+                    id: args.inputs.name + "_id",
                     state: {
-                        ...inputs,
+                        ...args.inputs,
                     },
                 };
         }
     },
-    call: function(token: string, args: any, provider?: string) {
-        return args;
+    call: function(args: pulumi.runtime.MockCallArgs) {
+        return args.inputs;
     },
 });
 
