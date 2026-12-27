@@ -14,7 +14,7 @@ import (
 )
 
 type Config struct {
-	K8sVersion       string
+	K8sVersion       pulumi.StringPtrInput
 	Password         pulumi.StringInput
 	GeneratedKeyPair *tls.PrivateKey
 	AdminUserName    string
@@ -28,9 +28,9 @@ func configure(ctx *pulumi.Context) (Config, error) {
 
 	cfg := config.New(ctx, "")
 
-	out.K8sVersion = cfg.Get("k8sVersion")
-	if out.K8sVersion == "" {
-		out.K8sVersion = "1.26.3"
+	// Without a version, AKS takes its default.
+	if v := cfg.Get("k8sVersion"); v != "" {
+		out.K8sVersion = pulumi.String(v)
 	}
 
 	generatedKeyPair, err := tls.NewPrivateKey(ctx, "ssh-key",

@@ -11,7 +11,7 @@ using Pulumi.Tls;
 /// </summary>
 class MyConfig
 {
-    public string K8SVersion { get; set; }
+    public string? K8SVersion { get; set; }
     public int NodeCount { get; set; }
     public string NodeSize { get; set; }
     public PrivateKey GeneratedKeyPair { get; set; }
@@ -23,7 +23,7 @@ class MyConfig
     {
         var cfg = new Pulumi.Config();
 
-        this.K8SVersion = cfg.Get("k8sVersion") ?? "1.26.3";
+        this.K8SVersion = cfg.Get("k8sVersion");
         this.NodeCount = cfg.GetInt32("nodeCount") ?? 2;
         this.NodeSize = cfg.Get("nodeSize") ?? "Standard_D2_v2";
 
