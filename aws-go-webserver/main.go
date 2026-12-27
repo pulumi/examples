@@ -45,6 +45,7 @@ func main() {
 			VpcSecurityGroupIds: pulumi.StringArray{group.ID()},
 			Ami:                 pulumi.String(ami.Id),
 			UserData: pulumi.String(`#!/bin/bash
+mkdir -p /srv/www && cd /srv/www || exit 1
 echo "Hello, World!" > index.html
 nohup python3 -m http.server 80 >/dev/null 2>&1 &`),
 		})

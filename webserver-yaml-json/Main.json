@@ -41,6 +41,7 @@
             "\n",
             [
               "#!/bin/bash",
+              "mkdir -p /srv/www && cd /srv/www || exit 1",
               "echo 'Hello, World from ${WebSecGrp.arn}!' > index.html",
               "nohup python3 -m http.server 80 >/dev/null 2>&1 &"
             ]
