@@ -12,6 +12,9 @@ The deployed Cloud Function allows you to notify a friend via SMS about how long
 1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/)
 2. [Configure GCP credentials](https://www.pulumi.com/docs/intro/cloud-providers/gcp/setup/)
 3. [Install Python](https://www.pulumi.com/docs/intro/languages/python/)
+4. Enable the Cloud Functions, Cloud Run, Cloud Build, and Artifact Registry APIs with `gcloud services enable cloudfunctions.googleapis.com run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com`
+
+In a project from July 2024 or later, the [build of a function](https://docs.cloud.google.com/functions/docs/building) may also need the role `roles/cloudbuild.builds.builder` for the default service account of Compute Engine.
 
 ## Deploying the example
 
@@ -55,7 +58,7 @@ The deployed Cloud Function allows you to notify a friend via SMS about how long
     ```
 
     ```
-    https://us-central1-pulumi-gcp-dev.cloudfunctions.net/eta_demo_function...
+    https://us-central1-pulumi-gcp-dev.cloudfunctions.net/eta-demo-function...
     ```
 
     You can specify a starting location via latitude and longitude coordinates via URL query parameters. (You can find your current location on [https://www.latlong.net/](https://www.latlong.net/).)

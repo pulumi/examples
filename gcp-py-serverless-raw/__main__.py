@@ -1,5 +1,7 @@
-from pulumi_gcp import storage, cloudfunctions
+from pulumi_gcp import cloudfunctionsv2, cloudrunv2, config, storage
 from pulumi import export, asset
+
+location = config.region or "us-central1"
 
 bucket = storage.Bucket("bucket", location="US")
 
@@ -9,26 +11,33 @@ py_bucket_object = storage.BucketObject(
     source=asset.AssetArchive({".": asset.FileArchive("./pythonfunc")}),
 )
 
-py_function = cloudfunctions.Function(
+py_function = cloudfunctionsv2.Function(
     "python-func",
-    source_archive_bucket=bucket.name,
-    runtime="python312",
-    source_archive_object=py_bucket_object.name,
-    entry_point="handler",
-    trigger_http=True,
-    available_memory_mb=128,
+    location=location,
+    build_config=cloudfunctionsv2.FunctionBuildConfigArgs(
+        runtime="python314",
+        entry_point="handler",
+        source=cloudfunctionsv2.FunctionBuildConfigSourceArgs(
+            storage_source=cloudfunctionsv2.FunctionBuildConfigSourceStorageSourceArgs(
+                bucket=bucket.name,
+                object=py_bucket_object.name,
+            ),
+        ),
+    ),
+    service_config=cloudfunctionsv2.FunctionServiceConfigArgs(available_memory="128Mi"),
 )
 
-py_invoker = cloudfunctions.FunctionIamMember(
+# Allow everyone to call the function, which is a Cloud Run service with the same name.
+py_invoker = cloudrunv2.ServiceIamMember(
     "py-invoker",
     project=py_function.project,
-    region=py_function.region,
-    cloud_function=py_function.name,
-    role="roles/cloudfunctions.invoker",
+    location=py_function.location,
+    name=py_function.name,
+    role="roles/run.invoker",
     member="allUsers",
 )
 
-export("python_endpoint", py_function.https_trigger_url)
+export("python_endpoint", py_function.url)
 
 go_bucket_object = storage.BucketObject(
     "go-zip",
@@ -36,23 +45,29 @@ go_bucket_object = storage.BucketObject(
     source=asset.AssetArchive({".": asset.FileArchive("./gofunc")}),
 )
 
-go_function = cloudfunctions.Function(
+go_function = cloudfunctionsv2.Function(
     "go-func",
-    source_archive_bucket=bucket.name,
-    runtime="go126",
-    source_archive_object=go_bucket_object.name,
-    entry_point="Handler",
-    trigger_http=True,
-    available_memory_mb=128,
+    location=location,
+    build_config=cloudfunctionsv2.FunctionBuildConfigArgs(
+        runtime="go127",
+        entry_point="Handler",
+        source=cloudfunctionsv2.FunctionBuildConfigSourceArgs(
+            storage_source=cloudfunctionsv2.FunctionBuildConfigSourceStorageSourceArgs(
+                bucket=bucket.name,
+                object=go_bucket_object.name,
+            ),
+        ),
+    ),
+    service_config=cloudfunctionsv2.FunctionServiceConfigArgs(available_memory="128Mi"),
 )
 
-go_invoker = cloudfunctions.FunctionIamMember(
+go_invoker = cloudrunv2.ServiceIamMember(
     "go-invoker",
     project=go_function.project,
-    region=go_function.region,
-    cloud_function=go_function.name,
-    role="roles/cloudfunctions.invoker",
+    location=go_function.location,
+    name=go_function.name,
+    role="roles/run.invoker",
     member="allUsers",
 )
 
-export("go_endpoint", go_function.https_trigger_url)
+export("go_endpoint", go_function.url)

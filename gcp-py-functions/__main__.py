@@ -9,7 +9,8 @@ import os
 import pulumi
 
 from pulumi_gcp import storage
-from pulumi_gcp import cloudfunctions
+from pulumi_gcp import cloudfunctionsv2
+from pulumi_gcp import cloudrunv2
 
 # Disable rule for that module-level exports be ALL_CAPS, for legibility.
 # pylint: disable=C0103
@@ -56,26 +57,32 @@ source_archive_object = storage.BucketObject(
 
 # Create the Cloud Function, deploying the source we just uploaded to Google
 # Cloud Storage.
-fxn = cloudfunctions.Function(
-    "eta_demo_function",
-    entry_point="get_demo",
-    environment_variables=config_values,
-    region="us-central1",
-    runtime="python312",
-    source_archive_bucket=bucket.name,
-    source_archive_object=source_archive_object.name,
-    trigger_http=True,
+fxn = cloudfunctionsv2.Function(
+    "eta-demo-function",
+    location="us-central1",
+    build_config=cloudfunctionsv2.FunctionBuildConfigArgs(
+        entry_point="get_demo",
+        runtime="python314",
+        source=cloudfunctionsv2.FunctionBuildConfigSourceArgs(
+            storage_source=cloudfunctionsv2.FunctionBuildConfigSourceStorageSourceArgs(
+                bucket=bucket.name,
+                object=source_archive_object.name,
+            ),
+        ),
+    ),
+    service_config=cloudfunctionsv2.FunctionServiceConfigArgs(environment_variables=config_values),
 )
 
-invoker = cloudfunctions.FunctionIamMember(
+# Allow everyone to call the function, which is a Cloud Run service with the same name.
+invoker = cloudrunv2.ServiceIamMember(
     "invoker",
     project=fxn.project,
-    region=fxn.region,
-    cloud_function=fxn.name,
-    role="roles/cloudfunctions.invoker",
+    location=fxn.location,
+    name=fxn.name,
+    role="roles/run.invoker",
     member="allUsers",
 )
 
 # Export the DNS name of the bucket and the cloud function URL.
 pulumi.export("bucket_name", bucket.url)
-pulumi.export("fxn_url", fxn.https_trigger_url)
+pulumi.export("fxn_url", fxn.url)

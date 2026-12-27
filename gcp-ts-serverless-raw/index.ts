@@ -3,6 +3,8 @@
 import * as gcp from "@pulumi/gcp";
 import { asset } from "@pulumi/pulumi";
 
+const location = gcp.config.region ?? "us-central1";
+
 const bucket = new gcp.storage.Bucket("bucket", {
   location: "US",
 });
@@ -16,24 +18,33 @@ const bucketObjectPython = new gcp.storage.BucketObject("python-zip", {
   }),
 });
 
-const functionPython = new gcp.cloudfunctions.Function("python-func", {
-  sourceArchiveBucket: bucket.name,
-  runtime: "python312",
-  sourceArchiveObject: bucketObjectPython.name,
-  entryPoint: "handler",
-  triggerHttp: true,
-  availableMemoryMb: 128,
+const functionPython = new gcp.cloudfunctionsv2.Function("python-func", {
+  location,
+  buildConfig: {
+    runtime: "python314",
+    entryPoint: "handler",
+    source: {
+      storageSource: {
+        bucket: bucket.name,
+        object: bucketObjectPython.name,
+      },
+    },
+  },
+  serviceConfig: {
+    availableMemory: "128Mi",
+  },
 });
 
-const pyInvoker = new gcp.cloudfunctions.FunctionIamMember("py-invoker", {
+// Allow everyone to call the function, which is a Cloud Run service with the same name.
+const pyInvoker = new gcp.cloudrunv2.ServiceIamMember("py-invoker", {
   project: functionPython.project,
-  region: functionPython.region,
-  cloudFunction: functionPython.name,
-  role: "roles/cloudfunctions.invoker",
+  location: functionPython.location,
+  name: functionPython.name,
+  role: "roles/run.invoker",
   member: "allUsers",
 });
 
-export const pythonEndpoint = functionPython.httpsTriggerUrl;
+export const pythonEndpoint = functionPython.url;
 
 // Google Cloud Function in Go
 
@@ -44,24 +55,32 @@ const bucketObjectGo = new gcp.storage.BucketObject("go-zip", {
   }),
 });
 
-const functionGo = new gcp.cloudfunctions.Function("go-func", {
-  sourceArchiveBucket: bucket.name,
-  runtime: "go126",
-  sourceArchiveObject: bucketObjectGo.name,
-  entryPoint: "Handler",
-  triggerHttp: true,
-  availableMemoryMb: 128,
+const functionGo = new gcp.cloudfunctionsv2.Function("go-func", {
+  location,
+  buildConfig: {
+    runtime: "go127",
+    entryPoint: "Handler",
+    source: {
+      storageSource: {
+        bucket: bucket.name,
+        object: bucketObjectGo.name,
+      },
+    },
+  },
+  serviceConfig: {
+    availableMemory: "128Mi",
+  },
 });
 
-const goInvoker = new gcp.cloudfunctions.FunctionIamMember("go-invoker", {
+const goInvoker = new gcp.cloudrunv2.ServiceIamMember("go-invoker", {
   project: functionGo.project,
-  region: functionGo.region,
-  cloudFunction: functionGo.name,
-  role: "roles/cloudfunctions.invoker",
+  location: functionGo.location,
+  name: functionGo.name,
+  role: "roles/run.invoker",
   member: "allUsers",
 });
 
-export const goEndpoint = functionGo.httpsTriggerUrl;
+export const goEndpoint = functionGo.url;
 
 // Google Cloud Function in TypeScript
 
@@ -72,21 +91,29 @@ const tsBucketObject = new gcp.storage.BucketObject("ts-zip", {
   }),
 });
 
-const tsFunction = new gcp.cloudfunctions.Function("ts-func", {
-  sourceArchiveBucket: bucket.name,
-  runtime: "nodejs22",
-  sourceArchiveObject: tsBucketObject.name,
-  entryPoint: "handler",
-  triggerHttp: true,
-  availableMemoryMb: 128,
+const tsFunction = new gcp.cloudfunctionsv2.Function("ts-func", {
+  location,
+  buildConfig: {
+    runtime: "nodejs24",
+    entryPoint: "handler",
+    source: {
+      storageSource: {
+        bucket: bucket.name,
+        object: tsBucketObject.name,
+      },
+    },
+  },
+  serviceConfig: {
+    availableMemory: "128Mi",
+  },
 });
 
-const tsInvoker = new gcp.cloudfunctions.FunctionIamMember("ts-invoker", {
+const tsInvoker = new gcp.cloudrunv2.ServiceIamMember("ts-invoker", {
   project: tsFunction.project,
-  region: tsFunction.region,
-  cloudFunction: tsFunction.name,
-  role: "roles/cloudfunctions.invoker",
+  location: tsFunction.location,
+  name: tsFunction.name,
+  role: "roles/run.invoker",
   member: "allUsers",
 });
 
-export const tsEndpoint = tsFunction.httpsTriggerUrl;
+export const tsEndpoint = tsFunction.url;
