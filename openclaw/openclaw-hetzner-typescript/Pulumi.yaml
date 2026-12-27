@@ -22,7 +22,7 @@ template:
       default: fsn1
     model:
       description: The LLM model identifier
-      default: anthropic/claude-sonnet-4
+      default: anthropic/claude-sonnet-5-6
     enableSandbox:
       description: Enable the Docker sandbox for code execution
       default: true

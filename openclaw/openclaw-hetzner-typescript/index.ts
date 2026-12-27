@@ -8,7 +8,7 @@ const config = new pulumi.Config();
 const serverType = config.get("serverType") ?? "cax21";
 const location = config.get("location") ?? "fsn1";
 const anthropicApiKey = config.requireSecret("anthropicApiKey");
-const model = config.get("model") ?? "anthropic/claude-sonnet-4";
+const model = config.get("model") ?? "anthropic/claude-sonnet-5-6";
 const enableSandbox = config.getBoolean("enableSandbox") ?? true;
 const gatewayPort = config.getNumber("gatewayPort") ?? 18789;
 const browserPort = config.getNumber("browserPort") ?? 18791;
@@ -100,10 +100,10 @@ curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash
 export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
 
-# Install Node.js 22
-nvm install 22
-nvm use 22
-nvm alias default 22
+# Install Node.js 24
+nvm install 24
+nvm use 24
+nvm alias default 24
 
 # Install OpenClaw
 npm install -g openclaw@latest
