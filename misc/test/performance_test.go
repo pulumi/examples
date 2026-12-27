@@ -34,7 +34,7 @@ func TestAccAwsGoS3Folder(t *testing.T) {
 	dir := path.Join(getCwd(t), "..", "..", benchmark.Name)
 
 	// Update AWS to latest.
-	cmd := exec.Command("go", "get", "-u", "github.com/pulumi/pulumi-aws/sdk/v6")
+	cmd := exec.Command("go", "get", "-u", "github.com/pulumi/pulumi-aws/sdk/v7")
 	cmd.Dir = dir
 	out, err := cmd.CombinedOutput()
 	require.NoErrorf(t, err, "Failed to update pulumi-aws to latest version: %s", out)
