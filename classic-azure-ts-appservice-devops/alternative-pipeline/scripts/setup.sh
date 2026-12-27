@@ -9,10 +9,9 @@ export PATH=$PATH:$HOME/.pulumi/bin
 # Login into pulumi. This will require the PULUMI_ACCESS_TOKEN environment variable
 pulumi login
 # update the GitLab Runner's packages
-apt-get update -y
-apt-get install sudo -y
+sudo apt-get update -y
 # nodejs
-curl -sL https://deb.nodesource.com/setup_8.x | sudo -E bash -
-apt-get install -y nodejs
+curl -sL https://deb.nodesource.com/setup_24.x | sudo -E bash -
+sudo apt-get install -y nodejs
 # yarn
-npm i -g yarn
+sudo npm i -g yarn
