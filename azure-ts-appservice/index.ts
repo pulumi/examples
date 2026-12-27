@@ -1,6 +1,6 @@
 // Copyright 2016-2025, Pulumi Corporation.  All rights reserved.
 
-import * as insights from "@pulumi/azure-native/insights";
+import * as applicationinsights from "@pulumi/azure-native/applicationinsights";
 import * as pulumi from "@pulumi/pulumi";
 import * as resource from "@pulumi/azure-native/resources";
 import * as sql from "@pulumi/azure-native/sql";
@@ -43,11 +43,11 @@ const blob = new storage.Blob("blob", {
 
 const codeBlobUrl = getSASToken(storageAccount.name, storageContainer.name, blob.name, resourceGroup.name);
 
-const appInsights = new insights.Component("ai", {
+const appInsights = new applicationinsights.Component("ai", {
     resourceGroupName: resourceGroup.name,
     kind: "web",
     ingestionMode: "ApplicationInsights",
-    applicationType: insights.ApplicationType.Web,
+    applicationType: applicationinsights.ApplicationType.Web,
 });
 
 const username = "pulumi";
