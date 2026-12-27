@@ -10,9 +10,9 @@ backend:
   
 publish_mode: editorial_workflow
 
-# Check https://www.netlifycms.org/docs/configuration-options/#media-and-public-folders for setting them
+# Check https://decapcms.org/docs/configuration-options/#media-and-public-folders for setting them
 media_folder: "some-media-folder"
 public_folder: "some-public-folder"
 
-# Check https://www.netlifycms.org/docs/configuration-options/#configuration-file for configure your CMS
+# Check https://decapcms.org/docs/configuration-options/#configuration-file for configure your CMS
 collections:
