@@ -16,7 +16,7 @@ wordpress = Release(
             repo="https://charts.bitnami.com/bitnami",
         ),
         # Use ClusterIP so no assumptions on support for load balancers, etc. is required.
-        version="13.0.6",
+        version="34.2.16",
         values={
             "service": {
                 "type": "ClusterIP",

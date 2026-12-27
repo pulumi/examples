@@ -10,7 +10,7 @@ func main() {
 	pulumi.Run(func(ctx *pulumi.Context) error {
 		// Deploy the bitnami/wordpress chart.
 		wordpress, err := helmv3.NewChart(ctx, "wpdev", helmv3.ChartArgs{
-			Version: pulumi.String("9.6.0"),
+			Version: pulumi.String("34.2.16"),
 			Chart:   pulumi.String("wordpress"),
 			FetchArgs: &helmv3.FetchArgs{
 				Repo: pulumi.String("https://charts.bitnami.com/bitnami"),
