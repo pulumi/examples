@@ -51,10 +51,8 @@ def webhook_handler(event, context):
 
         elif request["type"] == "event_callback":
             on_event_callback(request)
-
-            return {"statusCode": 200, "body": json.dumps({"challenge": challenge})}
         else:
-            print("Unknown event type: " + request.type)
+            print("Unknown event type: " + request["type"])
     except Exception as err:
         print("Error processing this request")
         print(err)
@@ -62,8 +60,8 @@ def webhook_handler(event, context):
         # Fall through. Even in the event of an error, we want to return '200' so that slack
         # doesn't just repeat the message, causing the same error.
 
-        # Always return success so that Slack doesn't just immediately resend this message to us.
-        return {"statusCode": 200, "body": err}
+    # Always return success so that Slack doesn't just immediately resend this message to us.
+    return {"statusCode": 200, "body": ""}
 
 
 #####
@@ -114,7 +112,8 @@ def process_match(event, match):
     print("Get match response")
     print(resp)
 
-    if not resp:
+    if "Item" not in resp:
+        # No subscription found for this user.
         return
 
     # print('Printing item')
@@ -126,14 +125,14 @@ def process_match(event, match):
     print(perma_link)
 
     message = "New mention at " + perma_link
-    send_channel_message(resp["Item"]["channel"], message)
+    send_channel_message(resp["Item"]["channel"]["S"], message)
 
 
 ######
 # Check whether the user is mentioned. If they are mentioned, process the mention
 ######
 def on_message_event_callback(event):
-    if not event["text"]:
+    if not event.get("text"):
         print("No text in message.")
         # No text for the message, so nothing to do.
         return
