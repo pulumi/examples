@@ -63,12 +63,17 @@ resources:
       type: 'Block'
       source:
         Fn::FileArchive: ./www
+  workspace:
+    type: azure-native:operationalinsights:Workspace
+    properties:
+      resourceGroupName: ${appservicegroup.name}
   appInsights:
     type: azure-native:applicationinsights:Component
     properties:
       resourceGroupName: ${appservicegroup.name}
       applicationType: web
       kind: web
+      workspaceResourceId: ${workspace.id}
   sqlPassword:
     type: random:RandomPassword
     properties:
@@ -97,10 +102,8 @@ resources:
         appSettings:
           - name: WEBSITE_RUN_FROM_PACKAGE
             value: https://${sa.name}.blob.core.windows.net/${container.name}/${blob.name}?${blobAccessToken}
-          - name: APPINSIGHTS_INSTRUMENTATIONKEY
-            value: ${appInsights.instrumentationKey}
           - name: APPLICATIONINSIGHTS_CONNECTION_STRING
-            value: InstrumentationKey=${appInsights.instrumentationKey}
+            value: ${appInsights.connectionString}
           - name: ApplicationInsightsAgent_EXTENSION_VERSION
             value: ~2
         connectionStrings:
