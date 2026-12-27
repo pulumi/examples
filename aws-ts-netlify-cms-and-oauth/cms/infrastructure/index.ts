@@ -116,7 +116,7 @@ if (config.certificateArn === undefined) {
      * created (or updated or deleted).
      *
      * See https://www.terraform.io/docs/providers/aws/r/acm_certificate_validation.html for slightly more detail
-     * and https://github.com/terraform-providers/terraform-provider-aws/blob/master/aws/resource_aws_acm_certificate_validation.go
+     * and https://github.com/hashicorp/terraform-provider-aws/blob/main/internal/service/acm/certificate_validation.go
      * for the actual implementation.
      */
     const certificateValidation = new aws.acm.CertificateValidation("certificateValidation", {
@@ -126,6 +126,18 @@ if (config.certificateArn === undefined) {
 
     certificateArn = certificateValidation.certificateArn;
 }
+
+// cachePolicy lets the CDN keep the files for up to ten minutes. It ignores cookies, headers and query strings.
+const cachePolicy = new aws.cloudfront.CachePolicy("cachePolicy", {
+    minTtl: 0,
+    defaultTtl: tenMinutes,
+    maxTtl: tenMinutes,
+    parametersInCacheKeyAndForwardedToOrigin: {
+        cookiesConfig: { cookieBehavior: "none" },
+        headersConfig: { headerBehavior: "none" },
+        queryStringsConfig: { queryStringBehavior: "none" },
+    },
+});
 
 // distributionArgs configures the CloudFront distribution. Relevant documentation:
 // https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/distribution-web-values-specify.html
@@ -163,14 +175,7 @@ const distributionArgs: aws.cloudfront.DistributionArgs = {
         allowedMethods: ["GET", "HEAD", "OPTIONS"],
         cachedMethods: ["GET", "HEAD", "OPTIONS"],
 
-        forwardedValues: {
-            cookies: { forward: "none" },
-            queryString: false,
-        },
-
-        minTtl: 0,
-        defaultTtl: tenMinutes,
-        maxTtl: tenMinutes,
+        cachePolicyId: cachePolicy.id,
     },
 
     // "All" is the most broad distribution, and also the most expensive.
