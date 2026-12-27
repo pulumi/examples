@@ -8,13 +8,13 @@ if test -f "$FILE"; then
 else
     echo "/persistentVolume is empty, and we need to initialize the postgresql database."
     cd /persistentVolume
-    su postgres -c "/usr/lib/postgresql/10/bin/initdb -D /persistentVolume/postgresqlDb"
+    su postgres -c "/usr/lib/postgresql/16/bin/initdb -D /persistentVolume/postgresqlDb"
     
     echo "host all  all    0.0.0.0/0  md5" >> /persistentVolume/postgresqlDb/pg_hba.conf
     echo "host all  all    ::/0       md5" >> /persistentVolume/postgresqlDb/pg_hba.conf
     echo "listen_addresses='*'" >> /persistentVolume/postgresqlDb/postgresql.conf
 
-    su postgres -c "/usr/lib/postgresql/10/bin/pg_ctl -D /persistentVolume/postgresqlDb --wait -l logfile start"
+    su postgres -c "/usr/lib/postgresql/16/bin/pg_ctl -D /persistentVolume/postgresqlDb --wait -l logfile start"
     
     set +x
     echo "psql -U postgres -c \"CREATE ROLE $ADMIN_NAME LOGIN SUPERUSER PASSWORD *********;\""
@@ -38,7 +38,7 @@ else
         INSERT INTO voting_app.choice (text, vote_count) VALUES('Tabs', 0);
         INSERT INTO voting_app.choice (text, vote_count) VALUES('Spaces', 0);
     "
-    su postgres -c "/usr/lib/postgresql/10/bin/pg_ctl -D /persistentVolume/postgresqlDb --wait -l logfile stop"
+    su postgres -c "/usr/lib/postgresql/16/bin/pg_ctl -D /persistentVolume/postgresqlDb --wait -l logfile stop"
 fi
 
-su postgres -c "/usr/lib/postgresql/10/bin/postgres -D /persistentVolume/postgresqlDb"
+su postgres -c "/usr/lib/postgresql/16/bin/postgres -D /persistentVolume/postgresqlDb"
