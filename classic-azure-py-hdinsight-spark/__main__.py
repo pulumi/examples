@@ -1,4 +1,4 @@
-from pulumi import Config, export
+from pulumi import Config, Output, export
 from pulumi_azure import core, storage, hdinsight
 
 config = Config()
@@ -15,7 +15,7 @@ storage_account = storage.Account(
 )
 
 storage_container = storage.Container(
-    "spark", storage_account_name=storage_account.name, container_access_type="private"
+    "spark", storage_account_id=storage_account.id, container_access_type="private"
 )
 
 spark_cluster = hdinsight.SparkCluster(
@@ -28,7 +28,9 @@ spark_cluster = hdinsight.SparkCluster(
         hdinsight.SparkClusterStorageAccountArgs(
             is_default=True,
             storage_account_key=storage_account.primary_access_key,
-            storage_container_id=storage_container.id,
+            storage_container_id=Output.concat(
+                storage_account.primary_blob_endpoint, storage_container.name
+            ),
         )
     ],
     gateway=hdinsight.SparkClusterGatewayArgs(username=username, password=password),

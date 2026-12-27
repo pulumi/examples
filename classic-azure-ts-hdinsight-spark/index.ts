@@ -18,7 +18,7 @@ const storageAccount = new azure.storage.Account("sparksa", {
 });
 
 const storageContainer = new azure.storage.Container("spark", {
-    storageAccountName: storageAccount.name,
+    storageAccountId: storageAccount.id,
     containerAccessType: "private",
 });
 
@@ -33,7 +33,7 @@ const sparkCluster = new azure.hdinsight.SparkCluster("myspark", {
     storageAccounts: [{
         isDefault: true,
         storageAccountKey: storageAccount.primaryAccessKey,
-        storageContainerId: storageContainer.id,
+        storageContainerId: pulumi.interpolate`${storageAccount.primaryBlobEndpoint}${storageContainer.name}`,
     }],
     gateway: {
         username,
