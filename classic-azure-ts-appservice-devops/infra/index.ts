@@ -49,7 +49,7 @@ const blob = new azure.storage.Blob(`${prefix}-b`, {
     storageContainerName: storageContainer.name,
     type: "Block",
 
-    source: new pulumi.asset.FileArchive("../src/bin/Debug/net8.0/publish"),
+    source: new pulumi.asset.FileArchive("../src/bin/Release/net8.0/publish"),
 });
 
 const codeBlobUrl = azure.storage.signedBlobReadUrl(blob, storageAccount);
@@ -66,7 +66,7 @@ const config = new pulumi.Config();
 const username = config.require("sqlUsername");
 const pwd = config.require("sqlPassword");
 
-const sqlServer = new azure.sql.SqlServer(`${prefix}-sql`, {
+const sqlServer = new azure.mssql.Server(`${prefix}-sql`, {
     ...resourceGroupArgs,
 
     administratorLogin: username,
@@ -74,10 +74,11 @@ const sqlServer = new azure.sql.SqlServer(`${prefix}-sql`, {
     version: "12.0",
 });
 
-const database = new azure.sql.Database(`${prefix}-db`, {
-    ...resourceGroupArgs,
-    serverName: sqlServer.name,
-    requestedServiceObjectiveName: "S0",
+const database = new azure.mssql.Database(`${prefix}-db`, {
+    serverId: sqlServer.id,
+    skuName: "Basic",
+    // The most that Basic allows. Without it, the update of an existing database keeps the old maximum, which can be higher.
+    maxSizeGb: 2,
 });
 
 const app = new azure.appservice.AppService(`${prefix}-as`, {
@@ -105,10 +106,9 @@ const app = new azure.appservice.AppService(`${prefix}-as`, {
 
 const firewallRules = app.outboundIpAddresses.apply(
     ips => ips.split(",").map(
-        ip => new azure.sql.FirewallRule(`FR${ip}`, {
+        ip => new azure.mssql.FirewallRule(`FR${ip}`, {
             endIpAddress: ip,
-            resourceGroupName: resourceGroup.name,
-            serverName: sqlServer.name,
+            serverId: sqlServer.id,
             startIpAddress: ip,
         }),
     ));

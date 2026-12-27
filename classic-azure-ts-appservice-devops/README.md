@@ -3,7 +3,7 @@
 
 # Todo app using Azure App Service with SQL Database integrated with Azure DevOps
 
-A Todo List application from Azure Samples GitHub: [.NET Core MVC sample for Azure App Service](https://github.com/azure-samples/dotnetcore-sqldb-tutorial), a web app built with ASP.NET Core, Entity Framework Core and a SQL database.
+A Todo List application from Azure Samples GitHub: [.NET Core MVC sample for Azure App Service](https://github.com/Azure-Samples/msdocs-app-service-sqldb-dotnetcore), a web app built with ASP.NET Core, Entity Framework Core and a SQL database.
 
 Provisions Azure SQL Database and Azure Application Insights to be used in combination with App Service. Defines an Azure DevOps pipeline to deploy in a CI/CD environment.
 
