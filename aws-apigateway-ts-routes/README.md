@@ -86,10 +86,10 @@ Hello, API Gateway!
 
 Testing a valid Cognito token is a little more involved.
 
-1. Create a random password
+1. Create a random password. It begins with `Aa1#` because Cognito's default password policy requires an uppercase letter, a lowercase letter, a number, and a symbol:
 
     ```bash
-    PASSWORD=$(curl -s https://www.passwordrandom.com/query?command=password&scheme=Llnn%23rrrrrrrrrr)
+    PASSWORD="Aa1#$(openssl rand -hex 16)"
     ```
 
 2. Create a user
