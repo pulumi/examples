@@ -2,10 +2,10 @@
 
 import * as apigateway from "@pulumi/aws-apigateway";
 import * as aws from "@pulumi/aws";
-import * as crypto from "crypto";
-import * as jwksClient from "jwks-rsa";
 import * as jwt from "jsonwebtoken";
 import * as pulumi from "@pulumi/pulumi";
+import crypto from "crypto";
+import jwksClient from "jwks-rsa";
 
 interface APIGatewayProxyEvent {
     headers: { [key: string]: string | undefined };
