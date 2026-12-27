@@ -25,7 +25,7 @@ public class App {
         final var ami = Ec2Functions.getAmi(GetAmiArgs.builder()
                 .filters(GetAmiFilterArgs.builder()
                         .name("name")
-                        .values("amzn2-ami-hvm-*-x86_64-ebs")
+                        .values("al2023-ami-2023.*-x86_64")
                         .build())
                 .owners("137112412989")
                 .mostRecent(true)
@@ -48,11 +48,11 @@ public class App {
         final var userData =
                 "#!/bin/bash\n" +
                         "echo \"Hello, World!\" > index.html\n" +
-                        "nohup python -m SimpleHTTPServer 80 >/dev/null 2>&1 &";
+                        "nohup python3 -m http.server 80 >/dev/null 2>&1 &";
 
         final var server = new Instance("web-server-www", InstanceArgs.builder()
                 .tags(Map.of("Name", "web-server-www"))
-                .instanceType(Output.ofRight(com.pulumi.aws.ec2.enums.InstanceType.T2_Micro))
+                .instanceType(Output.ofRight(com.pulumi.aws.ec2.enums.InstanceType.T3_Micro))
                 .vpcSecurityGroupIds(group.id().applyValue(List::of))
                 .ami(ami)
                 .userData(userData)

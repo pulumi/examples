@@ -28,7 +28,7 @@ func main() {
 			Filters: []ec2.GetAmiFilter{
 				{
 					Name:   "name",
-					Values: []string{"al2023-ami-*-x86_64"},
+					Values: []string{"al2023-ami-2023.*-x86_64"},
 				},
 			},
 			Owners:     []string{"137112412989"},
@@ -41,12 +41,12 @@ func main() {
 		// Create a simple web server using the startup script for the instance.
 		srv, err := ec2.NewInstance(ctx, "web-server-www", &ec2.InstanceArgs{
 			Tags:                pulumi.StringMap{"Name": pulumi.String("web-server-www")},
-			InstanceType:        pulumi.String("t2.micro"), // t2.micro is available in the AWS free tier.
+			InstanceType:        pulumi.String("t3.micro"), // t3.micro is available in the AWS free tier.
 			VpcSecurityGroupIds: pulumi.StringArray{group.ID()},
 			Ami:                 pulumi.String(ami.Id),
 			UserData: pulumi.String(`#!/bin/bash
 echo "Hello, World!" > index.html
-nohup python -m SimpleHTTPServer 80 >/dev/null 2>&1 &`),
+nohup python3 -m http.server 80 >/dev/null 2>&1 &`),
 		})
 
 		// Export the resulting server's IP address and DNS name.
