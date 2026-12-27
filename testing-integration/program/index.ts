@@ -5,9 +5,12 @@ import * as pulumi from "@pulumi/pulumi";
 import mime from "mime";
 
 // Create a bucket and expose a website index document
-const siteBucket = new aws.s3.Bucket("s3-website-bucket", {
-    website: {
-        indexDocument: "index.html",
+const siteBucket = new aws.s3.Bucket("s3-website-bucket");
+
+const siteBucketWebsiteConfig = new aws.s3.BucketWebsiteConfiguration("s3-website-bucket-config", {
+    bucket: siteBucket.bucket,
+    indexDocument: {
+        suffix: "index.html",
     },
 });
 
@@ -56,4 +59,4 @@ const bucketPolicy = new aws.s3.BucketPolicy("bucketPolicy", {
 });
 
 // Stack exports
-export const websiteUrl = siteBucket.websiteEndpoint;
+export const websiteUrl = siteBucketWebsiteConfig.websiteEndpoint;
