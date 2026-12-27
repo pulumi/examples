@@ -313,13 +313,13 @@ After cloning this repo, from this working directory, run these commands:
             ],
         },
         {
-            providers: { "kubernetes": clusterProvider },
+            providers: { "kubernetes": cluster.provider },
         },
     );
 
     // Export the Guestbook public LoadBalancer endpoint
-    export const guestbookPublicIP =
-        guestbook.getResourceProperty("v1/Service", "frontend", "status").apply(s => s.loadBalancer.ingress[0].ip);
+    export const guestbookHostname =
+        guestbook.getResourceProperty("v1/Service", "frontend", "status").apply(s => s.loadBalancer.ingress[0].hostname);
     ```
 
 ## Cleaning up
