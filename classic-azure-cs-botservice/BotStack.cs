@@ -37,14 +37,13 @@ class BotStack : Stack
 
         var container = new Storage.Container("zips", new Storage.ContainerArgs
         {
-            StorageAccountName = storageAccount.Name,
+            StorageAccountId = storageAccount.Id,
             ContainerAccessType = "private",
         });
 
         var blob = new Storage.Blob("zip", new Storage.BlobArgs
         {
-            StorageAccountName = storageAccount.Name,
-            StorageContainerName = container.Name,
+            StorageContainerId = container.Id,
             Type = "Block",
             Source = new FileArchive("bot/publish")
         });
