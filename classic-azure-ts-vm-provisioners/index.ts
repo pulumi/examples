@@ -40,7 +40,7 @@ const network = new azure.network.VirtualNetwork("server-network", {
 // Now allocate a public IP and assign it to our NIC.
 const pubIp = new azure.network.PublicIp("server-ip", {
     resourceGroupName,
-    allocationMethod: "Dynamic",
+    allocationMethod: "Static",
 });
 
 const networkInterface = new azure.network.NetworkInterface("server-nic", {
@@ -91,7 +91,7 @@ const sga = new azure.network.NetworkInterfaceSecurityGroupAssociation("assoc", 
 const vm = new azure.compute.VirtualMachine("server-vm", {
     resourceGroupName,
     networkInterfaceIds: [networkInterface.id],
-    vmSize: "Standard_A1_v2",
+    vmSize: "Standard_B2ats_v2",
     deleteDataDisksOnTermination: true,
     deleteOsDiskOnTermination: true,
     osProfile: {
@@ -114,22 +114,14 @@ const vm = new azure.compute.VirtualMachine("server-vm", {
     },
     storageImageReference: {
         publisher: "canonical",
-        offer: "UbuntuServer",
-        sku: "16.04-LTS",
+        offer: "ubuntu-24_04-lts",
+        sku: "server-gen1",
         version: "latest",
     },
-});
+    // Azure cannot change the network interface while it deletes the VM. So `pulumi destroy` deletes the VM first.
+}, { dependsOn: sga, deleteBeforeReplace: true });
 
-// The public IP address is not allocated until the VM is running, so wait for that
-// resource to create, and then lookup the IP address again to report its public IP.
-const done = pulumi.all({ _: vm.id, name: pubIp.name, resourceGroupName: pubIp.resourceGroupName });
-
-export const ipAddress = done.apply(d => {
-    return azure.network.getPublicIP({
-        name: d.name,
-        resourceGroupName: d.resourceGroupName,
-    }, { async: true }).then(ip => ip.ipAddress);
-});
+export const ipAddress = pubIp.ipAddress;
 
 const connection: command.types.input.remote.ConnectionArgs = {
     host: ipAddress,
@@ -142,7 +134,7 @@ const changeToken = getFileHash("myapp.conf");
 
 // Copy a config file to our server.
 const cpConfig = new command.remote.CopyToRemote("config", {
-    triggers: [changeToken],
+    triggers: [changeToken, vm.id],
     connection,
     source: new pulumi.asset.FileAsset("myapp.conf"),
     remotePath: `/home/${username}/myapp.conf`,
@@ -150,7 +142,7 @@ const cpConfig = new command.remote.CopyToRemote("config", {
 
 // Execute a basic command on our server.
 const catConfig = new command.remote.Command("cat-config", {
-    triggers: [changeToken],
+    triggers: [changeToken, vm.id],
     connection,
     create: `cat /home/${username}/myapp.conf`,
 }, { dependsOn: cpConfig });

@@ -55,21 +55,23 @@ can be composed into a higher-level, reusable abstraction.
     ```
     Updating (dev):
 
-        Type                                  Name                              Status
-    +   pulumi:pulumi:Stack                   azure-py-webserver-component-dev  created
-    +   ├─ custom:app:WebServer               server                            created
-    +   │  ├─ azure:network:PublicIp          server-ip                         created
-    +   │  ├─ azure:network:NetworkInterface  server-nic                        created
-    +   │  └─ azure:compute:VirtualMachine    server-vm                         created
-    +   └─ azure:core:ResourceGroup           server                            created
-    +      └─ azure:network:VirtualNetwork    server-network                    created
-    +         └─ azure:network:Subnet         server-subnet                     created
+        Type                                                          Name                              Status
+    +   pulumi:pulumi:Stack                                           azure-py-webserver-component-dev  created
+    +   ├─ custom:app:WebServer                                       server                            created
+    +   │  ├─ azure:network:PublicIp                                  server-ip                         created
+    +   │  ├─ azure:network:NetworkInterface                          server-nic                        created
+    +   │  ├─ azure:network:NetworkSecurityGroup                      server-nsg                        created
+    +   │  ├─ azure:network:NetworkInterfaceSecurityGroupAssociation  server-nic-nsg                    created
+    +   │  └─ azure:compute:VirtualMachine                            server-vm                         created
+    +   └─ azure:core:ResourceGroup                                   server                            created
+    +      └─ azure:network:VirtualNetwork                            server-network                    created
+    +         └─ azure:network:Subnet                                 server-subnet                     created
 
     Outputs:
         public_ip: "13.64.196.146"
 
     Resources:
-        + 8 created
+        + 10 created
 
     Duration: 2m9s
     ```

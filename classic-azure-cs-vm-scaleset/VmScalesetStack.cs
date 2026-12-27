@@ -84,6 +84,28 @@ class VmScalesetStack : Stack
                 Protocol = "Tcp",
             });
 
+        // A Standard load balancer lets nothing through to the machines unless a security group allows it.
+        var securityGroup = new NetworkSecurityGroup("nsg",
+            new NetworkSecurityGroupArgs
+            {
+                ResourceGroupName = resourceGroup.Name,
+                SecurityRules =
+                {
+                    new NetworkSecurityGroupSecurityRuleArgs
+                    {
+                        Name = "http",
+                        Priority = 100,
+                        Direction = "Inbound",
+                        Access = "Allow",
+                        Protocol = "Tcp",
+                        SourceAddressPrefix = "*",
+                        SourcePortRange = "*",
+                        DestinationAddressPrefix = "*",
+                        DestinationPortRange = applicationPort.ToString(),
+                    }
+                }
+            });
+
         var scaleSet = new LinuxVirtualMachineScaleSet("vmscaleset",
             new LinuxVirtualMachineScaleSetArgs
             {
@@ -101,6 +123,7 @@ class VmScalesetStack : Stack
                             }
                         },
                         Name = "networkprofile",
+                        NetworkSecurityGroupId = securityGroup.Id,
                         Primary = true
                     },
                 },
@@ -109,10 +132,12 @@ class VmScalesetStack : Stack
                 ComputerNamePrefix = "vmlab",
                 CustomData = System.Convert.ToBase64String(
                     System.Text.Encoding.UTF8.GetBytes(@"#!/bin/bash
+mkdir -p /srv/www && cd /srv/www
 echo ""Hello, World by $HOSTNAME!"" > index.html
-nohup python -m SimpleHTTPServer 80 >/dev/null 2>&1 &")),
+nohup python3 -m http.server 80 >/dev/null 2>&1 &")),
                 DisablePasswordAuthentication = false,
-                Sku = "Standard_DS1_V2",
+                Sku = "Standard_B2ats_v2",
+                Instances = 2,
                 OsDisk = new LinuxVirtualMachineScaleSetOsDiskArgs
                 {
                     Caching = "ReadWrite",
@@ -131,16 +156,12 @@ nohup python -m SimpleHTTPServer 80 >/dev/null 2>&1 &")),
                 },
                 SourceImageReference = new LinuxVirtualMachineScaleSetSourceImageReferenceArgs
                 {
-                    Offer = "UbuntuServer",
+                    Offer = "ubuntu-24_04-lts",
                     Publisher = "Canonical",
-                    Sku = "16.04-LTS",
+                    Sku = "server-gen1",
                     Version = "latest",
                 },
-                AutomaticOsUpgradePolicy = new LinuxVirtualMachineScaleSetAutomaticOsUpgradePolicyArgs
-                {
-                    DisableAutomaticRollback = false,
-                    EnableAutomaticOsUpgrade = false,
-                },
+                UpgradeMode = "Manual",
             }, new CustomResourceOptions { DeleteBeforeReplace = true, DependsOn = bpePool });
 
         var autoscale = new AutoscaleSetting("vmss-autoscale",

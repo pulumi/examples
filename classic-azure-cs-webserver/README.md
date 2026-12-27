@@ -32,6 +32,10 @@ This example deploys an Azure Virtual Machine and starts a HTTP server on it.
     pulumi config set azure:subscriptionId <YOUR_SUBSCRIPTION_ID>
     ```
 
+    Some subscriptions have no quota for the default size of the virtual machine, `Standard_B2ats_v2`. To use a different
+    size, run `pulumi config set vmSize <size>`. The size must support images of
+    [generation 1](https://learn.microsoft.com/en-us/azure/virtual-machines/generation-2).
+
 1. Deploy the stack:
 
     ```bash
@@ -45,7 +49,7 @@ This example deploys an Azure Virtual Machine and starts a HTTP server on it.
     Performing changes:
     ...
 
-    7 resources created
+    8 resources created
     ```
 
 1. Get the IP address of the newly-created instance from the stack's outputs:
