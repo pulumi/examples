@@ -29,9 +29,16 @@ function logRequest(req: APIGatewayProxyEvent) {
 // Webhooks can optionally be configured with a shared secret, so that webhook handlers like this app can authenticate
 // message integrity. Rejects any incoming requests that don't have a valid "pulumi-webhook-signature" header.
 function authenticateRequest(req: APIGatewayProxyEvent): APIGatewayProxyResult | undefined {
-    const webhookSig = req.headers !== undefined ? req.headers["pulumi-webhook-signature"] : "";
-    if (!stackConfig.sharedSecret || !webhookSig) {
+    if (!stackConfig.sharedSecret) {
         return undefined;
+    }
+
+    // API Gateway does not change the case of the header names.
+    const headers = req.headers || {};
+    const webhookSig = headers[Object.keys(headers).find(h => h.toLowerCase() === "pulumi-webhook-signature") || ""];
+    if (!webhookSig) {
+        console.log("The request does not have a signature.");
+        return { statusCode: 400, body: "Unable to authenticate message: No signature" };
     }
 
     const payload = Buffer.from(req.body!.toString(), req.isBase64Encoded ? "base64" : "utf8");
@@ -40,7 +47,7 @@ function authenticateRequest(req: APIGatewayProxyEvent): APIGatewayProxyResult |
 
     const result = timingSafeEqual(Buffer.from(webhookSig), Buffer.from(hmac));
     if (!result) {
-        console.log(`Mismatch between expected signature and HMAC: '${webhookSig}' vs. '${hmac}'.`);
+        console.log("Mismatch between expected signature and HMAC.");
         return { statusCode: 400, body: "Unable to authenticate message: Mismatch between signature and HMAC" };
     }
 
