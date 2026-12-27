@@ -16,7 +16,7 @@ const storageAccount = new azure.storage.Account("storage", {
 
 // The container to put our files into
 const storageContainer = new azure.storage.Container("files", {
-    storageAccountName: storageAccount.name,
+    storageAccountId: storageAccount.id,
     containerAccessType: "private",
 });
 
@@ -30,26 +30,21 @@ const connectionString = pulumi.interpolate`Server=tcp:${sqlServerName}.database
 
 // A file in Blob Storage that we want to access from the application
 const textBlob = new azure.storage.Blob("text", {
-    storageAccountName: storageAccount.name,
-    storageContainerName: storageContainer.name,
+    storageContainerId: storageContainer.id,
     type: "Block",
     source: "./README.md",
 });
 
 // A plan to host the App Service
-const appServicePlan = new azure.appservice.Plan("asp", {
+const appServicePlan = new azure.appservice.ServicePlan("asp", {
     resourceGroupName: resourceGroup.name,
-    kind: "App",
-    sku: {
-        tier: "Basic",
-        size: "B1",
-    },
+    osType: "Windows",
+    skuName: "B1",
 });
 
 // ASP.NET deployment package
 const blob = new azure.storage.Blob("zip", {
-    storageAccountName: storageAccount.name,
-    storageContainerName: storageContainer.name,
+    storageContainerId: storageContainer.id,
     type: "Block",
 
     source: new pulumi.asset.FileArchive("./webapp/bin/Release/net8.0/publish"),
@@ -83,18 +78,27 @@ const secret = new azure.keyvault.Secret("deployment-zip", {
 const secretUri = pulumi.interpolate`${vault.vaultUri}secrets/${secret.name}/${secret.version}`;
 
 // The application hosted in App Service
-const app = new azure.appservice.AppService("app", {
+const app = new azure.appservice.WindowsWebApp("app", {
     resourceGroupName: resourceGroup.name,
-    appServicePlanId: appServicePlan.id,
+    servicePlanId: appServicePlan.id,
 
     // A system-assigned managed service identity to be used for authentication and authorization to the SQL Database and the Blob Storage
     identity: {
         type: "SystemAssigned",
     },
 
+    siteConfig: {
+        // Start the application with the first request: by then it has access to the Key Vault
+        alwaysOn: false,
+        applicationStack: {
+            currentStack: "dotnet",
+            dotnetVersion: "v8.0",
+        },
+    },
+
     appSettings: {
         // Website is deployed from a URL read from the Key Vault
-        "WEBSITE_RUN_FROM_ZIP": pulumi.interpolate`@Microsoft.KeyVault(SecretUri=${secretUri})`,
+        "WEBSITE_RUN_FROM_PACKAGE": pulumi.interpolate`@Microsoft.KeyVault(SecretUri=${secretUri})`,
 
         // Note that we simply provide the URL without SAS or keys
         "StorageBlobUrl": textBlob.url,
@@ -160,5 +164,5 @@ const firewallRules = app.outboundIpAddresses.apply(
         }),
     ));
 
-export const endpoint = pulumi.interpolate `https://${app.defaultSiteHostname}`;
+export const endpoint = pulumi.interpolate `https://${app.defaultHostname}`;
 export const appId = app.id;
