@@ -1,9 +1,9 @@
 // Copyright 2016-2025, Pulumi Corporation.  All rights reserved.
 
 import * as awsx from "@pulumi/awsx";
-import * as crypto from "crypto";
 import * as pulumi from "@pulumi/pulumi";
 import { IncomingWebhook, IncomingWebhookSendArguments } from "@slack/webhook";
+import { createHmac, timingSafeEqual } from "crypto";
 import { formatSlackMessage } from "./util";
 
 const config = new pulumi.Config();
@@ -33,10 +33,10 @@ function authenticateRequest(req: awsx.classic.apigateway.Request): awsx.classic
     }
 
     const payload = Buffer.from(req.body!.toString(), req.isBase64Encoded ? "base64" : "utf8");
-    const hmacAlg = crypto.createHmac("sha256", stackConfig.sharedSecret);
+    const hmacAlg = createHmac("sha256", stackConfig.sharedSecret);
     const hmac = hmacAlg.update(payload).digest("hex");
 
-    const result = crypto.timingSafeEqual(Buffer.from(webhookSig), Buffer.from(hmac));
+    const result = timingSafeEqual(Buffer.from(webhookSig), Buffer.from(hmac));
     if (!result) {
         console.log(`Mismatch between expected signature and HMAC: '${webhookSig}' vs. '${hmac}'.`);
         return { statusCode: 400, body: "Unable to authenticate message: Mismatch between signature and HMAC" };

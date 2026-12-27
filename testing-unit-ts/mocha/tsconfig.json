@@ -3,8 +3,8 @@
         "strict": true,
         "outDir": "bin",
         "target": "es2016",
-        "module": "commonjs",
-        "moduleResolution": "node",
+        "module": "nodenext",
+        "moduleResolution": "nodenext",
         "declaration": true,
         "sourceMap": false,
         "stripInternal": true,
@@ -15,6 +15,14 @@
         "forceConsistentCasingInFileNames": true,
         "allowImportingTsExtensions": true,
         "noEmit": true
+    },
+    // For ts-node only, which runs the tests: with nodenext, import("./index.ts") stays
+    // in the compiled code, and Node.js before version 22.18 cannot import a .ts file.
+    "ts-node": {
+        "compilerOptions": {
+            "module": "commonjs",
+            "moduleResolution": "node"
+        }
     },
     "files": [
         "index.ts",
