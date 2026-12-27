@@ -3,6 +3,7 @@
     "version": "0.1.0",
     "main": "index.ts",
     "dependencies": {
+        "@aws-sdk/client-ecs": "^3.405.0",
         "@pulumi/aws": "7.23.0",
         "@pulumi/awsx": "2.22.0",
         "@pulumi/pulumi": "3.228.0"
