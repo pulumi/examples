@@ -88,6 +88,7 @@ export = async () => {
     function efsvpcCallback(name: string, f: aws.lambda.Callback<APIGatewayProxyEvent, APIGatewayProxyResult>) {
         return new aws.lambda.CallbackFunction(name, {
             role: lambdaRole,
+            runtime: aws.lambda.Runtime.NodeJS24dX,
 
             vpcConfig: {
                 subnetIds: vpc.privateSubnetIds,

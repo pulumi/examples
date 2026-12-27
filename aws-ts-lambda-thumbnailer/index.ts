@@ -40,6 +40,7 @@ export const bucketName = bucket.id;
 
 // When a new thumbnail is created, log a message.
 bucket.onObjectCreated("onNewThumbnail", new aws.lambda.CallbackFunction<aws.s3.BucketEvent, void>("onNewThumbnail", {
+    runtime: aws.lambda.Runtime.NodeJS24dX,
     callback: async bucketArgs => {
         console.log("onNewThumbnail called");
         if (!bucketArgs.Records) {

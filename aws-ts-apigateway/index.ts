@@ -15,6 +15,7 @@ const counterTable = new aws.dynamodb.Table("counterTable", {
 });
 
 const getHandler = new aws.lambda.CallbackFunction("GET", {
+    runtime: aws.lambda.Runtime.NodeJS24dX,
     policies: [aws.iam.ManagedPolicy.AWSLambdaVPCAccessExecutionRole, aws.iam.ManagedPolicy.LambdaFullAccess],
     callback: async (ev, ctx) => {
         const { DynamoDBClient } = require("@aws-sdk/client-dynamodb");

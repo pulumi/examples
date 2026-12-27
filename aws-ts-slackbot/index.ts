@@ -61,6 +61,7 @@ interface Event {
 }
 
 const handler = new aws.lambda.CallbackFunction("handler", {
+    runtime: aws.lambda.Runtime.NodeJS24dX,
     callback: async (ev) => {
         try {
             if (!slackToken) {
@@ -141,24 +142,27 @@ async function onEventCallback(request: EventCallbackRequest) {
 }
 
 // Hook up a lambda that will then process the topic when possible.
-messageTopic.onEvent("processTopicMessage", async ev => {
-    for (const record of ev.Records) {
-        try {
-            const request = <EventCallbackRequest>JSON.parse(record.Sns.Message);
+messageTopic.onEvent("processTopicMessage", new aws.lambda.CallbackFunction<aws.sns.TopicEvent, void>("processTopicMessage", {
+    runtime: aws.lambda.Runtime.NodeJS24dX,
+    callback: async ev => {
+        for (const record of ev.Records) {
+            try {
+                const request = <EventCallbackRequest>JSON.parse(record.Sns.Message);
 
-            switch (request.event.type) {
-                case "message":
-                    return await onMessageEventCallback(request);
-                case "app_mention":
-                    return await onAppMentionEventCallback(request);
-                default:
-                    console.log("Unknown event type: " + request.event.type);
+                switch (request.event.type) {
+                    case "message":
+                        return await onMessageEventCallback(request);
+                    case "app_mention":
+                        return await onAppMentionEventCallback(request);
+                    default:
+                        console.log("Unknown event type: " + request.event.type);
+                }
+            } catch (err) {
+                console.log("Error: " + (err.stack || err.message));
             }
-        } catch (err) {
-            console.log("Error: " + (err.stack || err.message));
         }
-    }
-});
+    },
+}));
 
 // Called when we hear about a message posted to slack.
 async function onMessageEventCallback(request: EventCallbackRequest) {

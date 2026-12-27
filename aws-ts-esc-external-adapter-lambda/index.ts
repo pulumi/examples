@@ -116,6 +116,7 @@ class ESCRequestValidator {
 }
 
 const adapterFunction = new aws.lambda.CallbackFunction("escExternalAdapter", {
+    runtime: aws.lambda.Runtime.NodeJS24dX,
     callback: async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
         try {
             // Initialize the validator (Lambda will cache across invocations)
