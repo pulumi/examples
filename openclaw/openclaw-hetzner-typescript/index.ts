@@ -219,5 +219,5 @@ export const privateKey = sshKey.privateKeyOpenssh;
 // Hetzner servers use their name as the hostname
 const tailscaleHostname = server.name;
 
-export const tailscaleUrlWithToken = pulumi.interpolate`https://${tailscaleHostname}.${tailnetDnsName}/?token=${gatewayToken}`;
+export const tailscaleUrlWithToken = pulumi.interpolate`https://${tailscaleHostname}.${tailnetDnsName}/#token=${gatewayToken}`;
 export const gatewayTokenOutput = gatewayToken;
