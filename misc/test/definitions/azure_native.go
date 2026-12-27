@@ -47,7 +47,7 @@ var AzureNativeTests = TestDefinitions{
 		Dir:  "azure-cs-sqlserver",
 		Options: integration.ProgramTestOptions{
 			ExtraRuntimeValidation: func(t *testing.T, stack integration.RuntimeValidationStackInfo) {
-				assertAppServiceResultContains(t, stack.Outputs["serverName"], "database.windows.net")
+				assert.Contains(t, stack.Outputs["serverName"], ".database.windows.net")
 			},
 		},
 	},
