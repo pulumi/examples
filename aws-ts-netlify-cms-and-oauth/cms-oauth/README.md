@@ -5,7 +5,7 @@
 
 This OAuth Server Project is connected with CMS project which deploy on AWS S3 rather than on Netlify. In this way, it requires us to create a OAuth Client Server for Decap CMS (formerly Netlify CMS). Netlify use the Netlify Identity Service which provides OAuth provider server. Based on [Decap CMS's instruction](https://decapcms.org/docs/external-oauth-clients/) of customize this step we need to provide our own OAuth client.
 
-In this example, we are using [Decap CMS's Github backends](https://decapcms.org/docs/github-backend/) for CMS, but the OAuth Provider code enabled more types of backends Bitbucket and Gitlab. If you are using these [backends](https://decapcms.org/docs/backends-overview/), simply update the callback url you are register Github OAuth Applicationc (See step 1 in the Getting Started section) to be https://{{the domain of your OAuth App}}/bitbucket/callback or https://{{the domain of your OAuth App}}/gitlab/callback
+In this example, we are using [Decap CMS's Github backends](https://decapcms.org/docs/github-backend/) for CMS, but the OAuth Provider code enabled more types of backends Bitbucket and Gitlab. If you are using these [backends](https://decapcms.org/docs/backends-overview/), simply update the callback url you are register Github OAuth Applicationc (See step 1 in the Getting Started section) to be https://{{the domain of your OAuth App}}/callback/bitbucket or https://{{the domain of your OAuth App}}/callback/gitlab
 
 ## References
 
@@ -44,7 +44,7 @@ These steps are now automated using the Github Workflow. If you push to the mast
 - Now it is using the OAuth Application in Pulumi's Github organization account
 - Steps are provided using this link https://docs.netlify.com/visitor-access/oauth-provider-tokens/#setup-and-settings
 - For the Home Page Url should be link to cms's website
-- For the Authorization callback URL enter https://{{the domain of your OAuth App}}/github/callback
+- For the Authorization callback URL enter https://{{the domain of your OAuth App}}/callback/github
 
 ### Step 2. Fill in the Pulumi configuration
 
@@ -60,7 +60,7 @@ pulumi stack init {{oauth-provider}} # any name you want for your pulumi stack
 ```bash
 pulumi config set aws:region us-east-1
 ```
-- It has to be set as us-east-1 because ACM certificate must be in the us-east-1 region.
+- You can also use another region. The certificate is created in the same region as the load balancer.
 
 4. Set Target Domain of OAuth Provider
 ```bash
