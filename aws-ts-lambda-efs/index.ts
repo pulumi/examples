@@ -78,10 +78,10 @@ export = async () => {
                 Effect: "Allow",
             }],
         }),
-        managedPolicyArns: [
-            aws.iam.ManagedPolicy.AWSLambdaVPCAccessExecutionRole,
-            aws.iam.ManagedPolicy.LambdaFullAccess,
-        ],
+    });
+    const lambdaVpcAccess = new aws.iam.RolePolicyAttachment("lambda-vpc-access", {
+        role: lambdaRole.name,
+        policyArn: aws.iam.ManagedPolicy.AWSLambdaVPCAccessExecutionRole,
     });
 
     // Lambda
@@ -96,7 +96,7 @@ export = async () => {
             },
             fileSystemConfig: { arn: ap.arn, localMountPath: "/mnt/storage" },
             callback: f,
-        }, { dependsOn: [ delay ]});
+        }, { dependsOn: [ delay, lambdaVpcAccess ]});
     }
 
     // API Gateway

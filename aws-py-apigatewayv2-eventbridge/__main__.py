@@ -37,9 +37,11 @@ api_gateway_role = aws.iam.Role(
             ],
         }
     ),
-    managed_policy_arns=[
-        "arn:aws:iam::aws:policy/AmazonEventBridgeFullAccess",
-    ],
+)
+api_gateway_role_policy = aws.iam.RolePolicyAttachment(
+    "api-gateway-role-policy",
+    role=api_gateway_role.name,
+    policy_arn="arn:aws:iam::aws:policy/AmazonEventBridgeFullAccess",
 )
 
 # Create an API Gateway integration to forward requests to EventBridge.
@@ -60,6 +62,7 @@ integration = aws.apigatewayv2.Integration(
         "DetailType": "my-detail-type",
         "Detail": "$request.body",
     },
+    opts=pulumi.ResourceOptions(depends_on=[api_gateway_role_policy]),
 )
 
 # Finally, define the route.

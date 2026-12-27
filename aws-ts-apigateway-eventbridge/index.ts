@@ -88,11 +88,12 @@ const apiGatewayRole = new aws.iam.Role(
                 },
             ],
         },
-        managedPolicyArns: [
-            "arn:aws:iam::aws:policy/AmazonEventBridgeFullAccess",
-        ],
     },
 );
+const apiGatewayRolePolicy = new aws.iam.RolePolicyAttachment("api-gateway-role-policy", {
+    role: apiGatewayRole.name,
+    policyArn: "arn:aws:iam::aws:policy/AmazonEventBridgeFullAccess",
+});
 
 // Get the currently configured region from the provider.
 const currentRegion = pulumi.output(aws.getRegion());
@@ -123,7 +124,7 @@ const integration = new aws.apigateway.Integration("integration", {
             ],
         },
     )},
-});
+}, { dependsOn: [apiGatewayRolePolicy] });
 
 // Define a method response to return HTTP 201 (created) for successful POSTs.
 const methodResponse = new aws.apigateway.MethodResponse("method-response", {

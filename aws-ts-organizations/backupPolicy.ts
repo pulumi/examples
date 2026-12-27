@@ -108,9 +108,15 @@ export class BackupPolicy extends pulumi.ComponentResource {
                     ],
                     Version: "2012-10-17",
                 },
-                managedPolicyArns: [
-                    "arn:aws:iam::aws:policy/service-role/AWSBackupServiceRolePolicyForBackup",
-                ],
+            },
+            { provider: accountProvider, parent: this },
+        );
+
+        const attachment = new aws.iam.RolePolicyAttachment(
+            `${accountName}BackupPolicyRPAttach`,
+            {
+                policyArn: "arn:aws:iam::aws:policy/service-role/AWSBackupServiceRolePolicyForBackup",
+                role: backupPolicyRole,
             },
             { provider: accountProvider, parent: this },
         );
