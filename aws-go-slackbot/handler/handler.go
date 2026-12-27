@@ -203,7 +203,7 @@ func processMatch(ctx context.Context, event slackevents.MessageEvent, match str
 		panic(fmt.Sprintf("Failed to unmarshal Record, %v", err))
 	}
 
-	fmt.Printf("\nItem: channel:" + item.channel + " - id:" + item.id + " \n")
+	fmt.Printf("\nItem: channel:" + item.Channel + " - id:" + item.ID + " \n")
 	fmt.Printf("\nBefore get permalink\n")
 
 	permaLink := getPermalink(event.Channel, event.TimeStamp)
@@ -214,8 +214,7 @@ func processMatch(ctx context.Context, event slackevents.MessageEvent, match str
 
 	message := "New mention at " + permaLink
 
-	// sendChannelMessage(item.channel, message)
-	sendChannelMessage(event.Channel, message)
+	sendChannelMessage(item.Channel, message)
 }
 
 func sendChannelMessage(channel string, text string) {
@@ -261,15 +260,15 @@ func unsubscribeFromMentions(ctx context.Context, user string, channel string) {
 
 // Create struct to hold info about new item
 type Subscription struct {
-	id      string
-	channel string
+	ID      string `dynamodbav:"id"`
+	Channel string `dynamodbav:"channel"`
 }
 
 func subscribeToMentions(ctx context.Context, user string, channel string) {
 	fmt.Print("Subscribe to mentions " + user + " in " + channel)
 	// item := Subscription{
-	// 	id:      user,
-	// 	channel: channel,
+	// 	ID:      user,
+	// 	Channel: channel,
 	// }
 
 	// // av, err := attributevalue.MarshalMap(item)
