@@ -114,6 +114,19 @@ const handler = new aws.lambda.CallbackFunction("handler", {
     },
 });
 
+// The default policies of a callback function do not let it publish to a topic.
+const publishPolicy = new aws.iam.RolePolicy("publishMessages", {
+    role: handler.roleInstance!,
+    policy: {
+        Version: "2012-10-17",
+        Statement: [{
+            Effect: "Allow",
+            Action: "sns:Publish",
+            Resource: messageTopic.arn,
+        }],
+    },
+});
+
 // Create an API endpoint that slack will use to push events to us with.
 const endpoint = new apig.RestAPI("mentionbot", {
     routes: [{
