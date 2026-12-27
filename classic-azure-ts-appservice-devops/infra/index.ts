@@ -26,27 +26,22 @@ const storageAccount = new azure.storage.Account(storageAccountName, {
 });
 
 
-const appServicePlan = new azure.appservice.Plan(`${prefix}-asp`, {
+const appServicePlan = new azure.appservice.ServicePlan(`${prefix}-asp`, {
     ...resourceGroupArgs,
 
-    kind: "App",
-
-    sku: {
-        tier: "Basic",
-        size: "B1",
-    },
+    osType: "Windows",
+    skuName: "B1",
 });
 
 
 
 const storageContainer = new azure.storage.Container(`${prefix}-c`, {
-    storageAccountName: storageAccount.name,
+    storageAccountId: storageAccount.id,
     containerAccessType: "private",
 });
 
 const blob = new azure.storage.Blob(`${prefix}-b`, {
-    storageAccountName: storageAccount.name,
-    storageContainerName: storageContainer.name,
+    storageContainerId: storageContainer.id,
     type: "Block",
 
     source: new pulumi.asset.FileArchive("../src/bin/Release/net8.0/publish"),
@@ -81,11 +76,19 @@ const database = new azure.mssql.Database(`${prefix}-db`, {
     maxSizeGb: 2,
 });
 
-const app = new azure.appservice.AppService(`${prefix}-as`, {
+const app = new azure.appservice.WindowsWebApp(`${prefix}-as`, {
     ...resourceGroupArgs,
 
-    appServicePlanId: appServicePlan.id,
+    servicePlanId: appServicePlan.id,
 
+    siteConfig: {
+        // The app opens the database when it starts. Always On could start it before the firewall rules below exist.
+        alwaysOn: false,
+        applicationStack: {
+            currentStack: "dotnet",
+            dotnetVersion: "v8.0",
+        },
+    },
 
     appSettings: {
         APPINSIGHTS_INSTRUMENTATIONKEY: appInsights.instrumentationKey,
@@ -113,4 +116,4 @@ const firewallRules = app.outboundIpAddresses.apply(
         }),
     ));
 
-export const endpoint = pulumi.interpolate `https://${app.defaultSiteHostname}`;
+export const endpoint = pulumi.interpolate `https://${app.defaultHostname}`;
