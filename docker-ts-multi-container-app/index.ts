@@ -14,7 +14,7 @@ const network = new docker.Network("network", {
 
 // Get redis image
 const redisImage = new docker.RemoteImage("redisImage", {
-    name: "redis:6.2",
+    name: "redis:8.2",
     keepLocally: true,
 });
 
