@@ -156,7 +156,7 @@ $ pulumi up
 Test your API is now available on your custom domain:
 
 ```bash
-curl -w '\n' "$(pulumi stack output customUrl)static"
+curl -w '\n' "$(pulumi stack output custom-url)static"
 ```
 
 ## Cleaning up
