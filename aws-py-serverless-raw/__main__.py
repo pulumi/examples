@@ -183,4 +183,4 @@ invoke_permission = aws.lambda_.Permission(
 pulumi.export("function_name", lambda_func.name)
 
 # Export the https endpoint of the running Rest API
-pulumi.export("endpoint", stage.invoke_url.apply(lambda url: url + custom_stage_name))
+pulumi.export("endpoint", stage.invoke_url)
