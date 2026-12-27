@@ -14,6 +14,7 @@ using Pulumi.Kubernetes.Types.Inputs.ApiExtensions.V1Beta1;
 class ServiceDeploymentArgs
 {
     public Input<string> Image { get; set; } = null!;
+    public InputList<string>? Args { get; set; }
     public Input<int>? Replicas { get; set; }
     public Input<ResourceRequirementsArgs>? Resources { get; set; }
     public InputList<int> Ports { get; set; } = new InputList<int>();
@@ -44,6 +45,7 @@ class ServiceDeployment : Pulumi.ComponentResource
         {
             Name = name,
             Image = args.Image,
+            Args = args.Args!,
             Resources = args.Resources ?? new ResourceRequirementsArgs
             {
                 Requests =

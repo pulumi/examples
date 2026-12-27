@@ -34,7 +34,7 @@ resource "kubernetes_deployment_v1" "redis_leader" {
       spec {
         container {
           name  = "redis-leader"
-          image = "redis"
+          image = "redis:8.2"
 
           resources {
             requests = {
@@ -95,20 +95,17 @@ resource "kubernetes_deployment_v1" "redis_replica" {
       spec {
         container {
           name  = "replica"
-          image = "pulumi/guestbook-redis-replica"
+          image = "redis:8.2"
+
+          # If your cluster config does not include a dns service, then to instead use the address of
+          # the leader's service, change metadata[0].name to spec[0].cluster_ip.
+          args = ["redis-server", "--replicaof", kubernetes_service_v1.redis_leader.metadata[0].name, "6379"]
 
           resources {
             requests = {
               cpu    = "100m"
               memory = "100Mi"
             }
-          }
-
-          # If your cluster config does not include a dns service, then to instead access an
-          # environment variable to find the leader's host, change "dns" to "env".
-          env {
-            name  = "GET_HOSTS_FROM"
-            value = "dns"
           }
 
           port {
