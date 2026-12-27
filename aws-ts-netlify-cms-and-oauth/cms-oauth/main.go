@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"os"
@@ -27,9 +28,14 @@ const (
       }
     }
   }
-  (function(status, provider, result) {
+  (function(status, provider, result, origins) {
     function recieveMessage(e) {
       console.log("Recieve message:", e);
+      // Each website can open this page, but only the CMS gets the token.
+      if (!origins.includes(e.origin)) {
+        console.log("This website is not in the setting cmsOrigin:", e.origin);
+        return;
+      }
       // send message to main window with da app
       window.opener.postMessage(
         "authorization:" + provider + ":" + status + ":" + JSON.stringify(result),
@@ -43,9 +49,18 @@ const (
       "authorizing:" + provider,
       "*"
     );
-  })("%s", "%s", %s)
+  })(%s, %s, %s, %s)
   </script></head><body></body></html>`
 )
+
+// toJS writes a value as JavaScript that is safe in a script element.
+func toJS(value any) string {
+	text, err := json.Marshal(value)
+	if err != nil {
+		return "null"
+	}
+	return string(text)
+}
 
 // GET /
 func handleMain(res http.ResponseWriter, req *http.Request) {
@@ -70,25 +85,30 @@ func handleAuthProvider(res http.ResponseWriter, req *http.Request) {
 func handleCallbackProvider(res http.ResponseWriter, req *http.Request) {
 	var (
 		status string
-		result string
+		result map[string]string
 	)
 	provider, errProvider := gothic.GetProviderName(req)
 	user, errAuth := gothic.CompleteUserAuth(res, req)
 	status = "error"
 	if errProvider != nil {
 		fmt.Printf("provider failed with '%s'\n", errProvider)
-		result = fmt.Sprintf("%s", errProvider)
+		result = map[string]string{"message": errProvider.Error()}
 	} else if errAuth != nil {
 		fmt.Printf("auth failed with '%s'\n", errAuth)
-		result = fmt.Sprintf("%s", errAuth)
+		result = map[string]string{"message": errAuth.Error()}
 	} else {
-		fmt.Printf("Logged in as %s user: %s (%s)\n", user.Provider, user.Email, user.AccessToken)
+		fmt.Printf("Logged in as %s user: %s\n", user.Provider, user.Email)
 		status = "success"
-		result = fmt.Sprintf(`{"token":"%s", "provider":"%s"}`, user.AccessToken, user.Provider)
+		result = map[string]string{"token": user.AccessToken, "provider": user.Provider}
+	}
+	origins := strings.Split(os.Getenv("CMS_ORIGIN"), ",")
+	for i, origin := range origins {
+		// A browser sends an origin without a slash at the end.
+		origins[i] = strings.TrimSuffix(strings.TrimSpace(origin), "/")
 	}
 	res.Header().Set("Content-Type", "text/html; charset=utf-8")
 	res.WriteHeader(http.StatusOK)
-	res.Write([]byte(fmt.Sprintf(script, status, provider, result)))
+	res.Write([]byte(fmt.Sprintf(script, toJS(status), toJS(provider), toJS(result), toJS(origins))))
 }
 
 // GET /refresh

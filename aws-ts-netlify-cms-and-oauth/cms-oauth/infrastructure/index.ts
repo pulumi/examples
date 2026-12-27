@@ -15,6 +15,9 @@ const cmsStackConfig = {
     githubSecret : pulumiConfig.requireSecret("githubSecret"),
     // The domain of the OAuth Server that we want
     targetDomain : pulumiConfig.require("targetDomain"),
+    // The address of the CMS, for example https://cms.example.com. Only this website gets the GitHub token of a user.
+    // You can also specify multiple addresses and separate by comma
+    cmsOrigin : pulumiConfig.require("cmsOrigin"),
     // (Optional) the github scope we want CMS to edit, the values are in this link https://developer.github.com/apps/building-oauth-apps/understanding-scopes-for-oauth-apps/
     // You can also specify multiple scopes and separate by comma
     githubScope: pulumiConfig.get("githubScope"),
@@ -155,6 +158,10 @@ const appService = new awsx.ecs.FargateService("app-svc", {
                     name: "HOST",
                     // The target domain which would concatenate with callbacks in main.go
                     value: pulumi.interpolate `https://${cmsStackConfig.targetDomain}`,
+                },
+                {
+                    name: "CMS_ORIGIN",
+                    value: cmsStackConfig.cmsOrigin,
                 },
                 {
                     name: "SESSION_SECRET",

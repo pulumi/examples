@@ -117,7 +117,7 @@ pulumi up
 
 ## CMS UI introduction
 
-> Before you can login into the CMS app, you must complete the steps in the OAuth server to either run it locally or deploy it to the cloud.
+> Before you can login into the CMS app, you must complete the steps in the OAuth server to either run it locally or deploy it to the cloud. To sign in from `yarn start`, the setting `cmsOrigin` of the OAuth server must contain `http://localhost:3000`. If you run the OAuth server locally, set the environment variable `CMS_ORIGIN` to this address.
 
 1.  Open up a server with working example with
 

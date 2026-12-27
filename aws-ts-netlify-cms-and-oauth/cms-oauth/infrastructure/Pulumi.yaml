@@ -1,3 +1,21 @@
 name: netlify-cms-oauth-provider-infrastructure
 runtime: nodejs
 description: The infrastructure for the netlify-cms-oauth app
+template:
+  config:
+    aws:region:
+      description: The AWS region to deploy into
+      default: us-east-1
+    targetDomain:
+      description: The domain of the OAuth server (e.g. oauth.example.com)
+    cmsOrigin:
+      description: The address of the CMS (e.g. https://cms.example.com). Only this website gets the GitHub token of a user.
+    githubKey:
+      description: The client ID of the GitHub OAuth app
+    githubSecret:
+      description: The client secret of the GitHub OAuth app
+      secret: true
+    githubScope:
+      description: "(Optional) The scopes of the GitHub token, separated by commas (default: public_repo)"
+    targetGroupPort:
+      description: "(Optional) The port of the container (default: 80)"

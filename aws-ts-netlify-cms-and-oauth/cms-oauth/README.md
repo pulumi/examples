@@ -12,10 +12,10 @@ In this example, we are using [Decap CMS's Github backends](https://decapcms.org
 The provider's content code is referencing to the [External OAuth Client example from Decap CMS](https://decapcms.org/docs/external-oauth-clients/).
 Here are some reference:
 - @igk1972 [OAuth provider](https://github.com/igk1972/netlify-cms-oauth-provider-go) Thanks to Igor Kuznetsov for writing go code for OAuth Provider and it's frontend in file main.go. We updated the code in these ways:
-  - Now we have set the [Github scope](https://developer.github.com/apps/building-oauth-apps/understanding-scopes-for-oauth-apps/) (which variable specify what kind of access we want) to be public_repo (only permits read and write on the public repo). See line 132 of main.go for setting different scope.
-  - We also changed line 34 which fail to do JSON.stringify() the provided result
+  - Now we have set the [Github scope](https://developer.github.com/apps/building-oauth-apps/understanding-scopes-for-oauth-apps/) (which variable specify what kind of access we want) to be public_repo (only permits read and write on the public repo). See `GITHUB_SCOPE` in main.go for setting different scope.
+  - We also changed the first `postMessage` call which fail to do JSON.stringify() the provided result
   - We deleted "https://" when it is trying to concate with "/auth" because the environment variable HOST already contain "https://"
-  - We change line 158 the port that OAuth Server is listen to. Now the http is listen and serve for the port of the target group we set as Pulumi stack configuration and environment variable. The default value for the target group is 80 which is port for the local development. You could change the default port by specify the optional Pulumi config targetGroup Port.
+  - We change the port that OAuth Server is listen to. Now the http is listen and serve for the port of the target group we set as Pulumi stack configuration and environment variable. The default value for the target group is 80 which is port for the local development. You could change the default port by specify the optional Pulumi config targetGroup Port.
 - pulumi's [hello fargate example](https://github.com/pulumi/examples/tree/master/aws-ts-hello-fargate) for connecting to AWS Fargate to adopt Docker setting in cloud
 - pulumi's [static website example](https://github.com/pulumi/examples/tree/master/aws-ts-static-website) for configuring certificate and obtain a subdomain for the provider server
 
@@ -67,7 +67,13 @@ pulumi config set aws:region us-east-1
 pulumi config set netlify-cms-oauth-provider-infrastructure:targetDomain {{"domain name of your oauth provider"}}
 ```
 
-5. Set the Github Key and Secret (only do this if you want a personal test, the Github Key and Secret is now provided by the OAuth application in pulumi Github account)
+5. Set the address of your CMS. Only this website gets the GitHub token of a user.
+```bash
+pulumi config set netlify-cms-oauth-provider-infrastructure:cmsOrigin https://{{"domain name of your CMS"}}
+```
+- To also sign in from `yarn start` on your computer, add a comma and `http://localhost:3000`.
+
+6. Set the Github Key and Secret (only do this if you want a personal test, the Github Key and Secret is now provided by the OAuth application in pulumi Github account)
 - change the {YOUR_GITHUB_KEY} and {YOUR_GITHUB_SECRET} with the key and secret obtain from Step 1.
 ```bash
 pulumi config set netlify-cms-oauth-provider-infrastructure:githubKey {{YOUR_GITHUB_KEY}}
