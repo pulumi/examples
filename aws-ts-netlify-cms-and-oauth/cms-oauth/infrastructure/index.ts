@@ -25,17 +25,11 @@ const cmsStackConfig = {
 
 // ---- Creating certificate and domain for the oauth provider ---- //
 
-// Get a east provider
-const eastRegion = new aws.Provider("east", {
-    profile: aws.config.profile,
-    region: "us-east-1", // Per AWS, ACM certificate must be in the us-east-1 region.
-});
-
-// Creating a Certificate for the given domain.
+// Creating a Certificate for the given domain. It must be in the same region as the load balancer that uses it.
 const certificate = new aws.acm.Certificate("certificate", {
     domainName: cmsStackConfig.targetDomain,
     validationMethod: "DNS",
-}, { provider: eastRegion });
+});
 
 // Split given domain in the configuration to domain and subdomain
 const domainParts = getDomainAndSubdomain(cmsStackConfig.targetDomain);
@@ -85,31 +79,19 @@ function getDomainAndSubdomain(domain: string): { subdomain: string, parentDomai
  * created (or updated or deleted).
  *
  * See https://www.terraform.io/docs/providers/aws/r/acm_certificate_validation.html for slightly more detail
- * and https://github.com/terraform-providers/terraform-provider-aws/blob/master/aws/resource_aws_acm_certificate_validation.go
+ * and https://github.com/hashicorp/terraform-provider-aws/blob/main/internal/service/acm/certificate_validation.go
  * for the actual implementation.
  */
 const certificateValidation = new aws.acm.CertificateValidation("certificateValidation", {
     certificateArn: certificate.arn,
     validationRecordFqdns: [certificateValidationDomain.fqdn],
-}, { provider: eastRegion });
+});
 
 
 // ---- ECS Fargate configuration ---- //
 
 // Create an ECS Fargate cluster.
-const cluster = new awsx.ecs.Cluster("cluster");
-
-// Define an ec2 application load balancer alb to distribute incomming application traffic across multiple targets, such as EC2 instances, in multiple Availability Zones.
-const alb = new awsx.lb.ApplicationLoadBalancer(
-    "net-lb", { external: true, securityGroups: cluster.securityGroups });
-
-// alb need a listener to listen to 443 the standard port for the HTTPS traffic, certificate is using the certificate we created above
-const web = alb.createListener("web", {
-    port: 443,
-    external: true,
-    protocol: "HTTPS",
-    certificateArn: certificate.arn,
-});
+const cluster = new aws.ecs.Cluster("cluster");
 
 let inputTargetGroupPort: pulumi.Input<number> = cmsStackConfig.targetGroupPort!;
 
@@ -117,25 +99,32 @@ if (inputTargetGroupPort === undefined) {
     inputTargetGroupPort = 80;
 }
 
-// when Listener Rule is satisfied then traffic is route to this target group.
-const tg = alb.createTargetGroup("oauth-tg", {
-    port: inputTargetGroupPort,
-    loadBalancer: alb,
+// Define an ec2 application load balancer alb to distribute incomming application traffic across multiple targets, such as EC2 instances, in multiple Availability Zones.
+const alb = new awsx.lb.ApplicationLoadBalancer("net-lb", {
+    // alb need a listener to listen to 443 the standard port for the HTTPS traffic, certificate is using the validated certificate from above
+    listener: {
+        port: 443,
+        protocol: "HTTPS",
+        certificateArn: certificateValidation.certificateArn,
+    },
+    // The listener sends every request to this target group.
+    defaultTargetGroup: {
+        port: inputTargetGroupPort,
+        protocol: "HTTP",
+    },
 });
 
-// when the request are forwarded then every requests are send to the target group we created
-new awsx.lb.ListenerRule("oauth-listener-rule", web, {
-    actions: [{
-        type: "forward",
-        targetGroupArn: tg.targetGroup.arn,
-    }],
-    conditions: [{
-        pathPattern: {values: ["/*"]}, // wildcard says every request would be send
-    }],
+// Create a repository for container images.
+const repo = new awsx.ecr.Repository("cms-oauth", {
+    forceDelete: true,
 });
 
 // Build and publish a Docker image to a private ECR registry.
-const img = awsx.ecs.Image.fromPath("cms-oauth-img", "../");
+const img = new awsx.ecr.Image("cms-oauth-img", {
+    repositoryUrl: repo.url,
+    context: "../",
+    platform: "linux/amd64",
+});
 
 // Create a random string and also mark its `result` property as a secret,
 // so it is not stored in plaintext in the stack's state.
@@ -148,12 +137,19 @@ const inputGithubScope: pulumi.Input<string> = cmsStackConfig.githubScope!;
 
 // Create a Fargate service task that can scale out.
 const appService = new awsx.ecs.FargateService("app-svc", {
-    cluster,
+    cluster: cluster.arn,
+    assignPublicIp: true,
     taskDefinitionArgs: {
+        // Keep the logs for one day. Without a limit, AWS keeps them forever.
+        logGroup: { args: { retentionInDays: 1 } },
         container: {
-            image: img,
+            name: "cms-oauth",
+            image: img.imageUri,
             memory: 128 /* MB*/,
-            portMappings: [ tg ],
+            portMappings: [{
+                containerPort: inputTargetGroupPort,
+                targetGroup: alb.defaultTargetGroup,
+            }],
             environment: [
                 {
                     name: "HOST",
@@ -213,4 +209,4 @@ function createAliasRecord(
 const aRecord = createAliasRecord(cmsStackConfig.targetDomain, alb);
 
 // Export the Internet address for the service.
-export const rawEndpointUrl = web.endpoint.hostname;
+export const rawEndpointUrl = alb.loadBalancer.dnsName;

@@ -137,7 +137,7 @@ func init() {
 			),
 			bitbucket.New(
 				os.Getenv("BITBUCKET_KEY"), os.Getenv("BITBUCKET_SECRET"),
-				fmt.Sprintf("%s/callback//bitbucket", host),
+				fmt.Sprintf("%s/callback/bitbucket", host),
 			),
 			gitlabProvider,
 		)
@@ -152,7 +152,7 @@ func init() {
 			),
 			bitbucket.New(
 				os.Getenv("BITBUCKET_KEY"), os.Getenv("BITBUCKET_SECRET"),
-				fmt.Sprintf("%s/callback//bitbucket", host),
+				fmt.Sprintf("%s/callback/bitbucket", host),
 			),
 			gitlabProvider,
 		)
