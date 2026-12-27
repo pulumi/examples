@@ -18,7 +18,7 @@ tpsReports.onObjectCreated("zipTpsReports", new aws.lambda.CallbackFunction<aws.
             const [ buck, key ] = [ rec.s3.bucket.name, rec.s3.object.key ];
             console.log(`Zipping ${buck}/${key} into ${tpsZips.bucket.get()}/${key}.zip`);
             const data = await s3.getObject({ Bucket: buck, Key: key });
-            zip.addFile(key, data.Body);
+            zip.addFile(key, await data.Body.transformToByteArray());
             await s3.putObject({
                 Bucket: tpsZips.bucket.get(),
                 Key: `${key}.zip`,
