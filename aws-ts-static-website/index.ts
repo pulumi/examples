@@ -152,9 +152,11 @@ if (!config.certificateArn) {
     certificateArn = certificateValidation.certificateArn;
 }
 
-// Generate Origin Access Identity to access the private s3 bucket.
-const originAccessIdentity = new aws.cloudfront.OriginAccessIdentity("originAccessIdentity", {
-    comment: "this is needed to setup s3 polices and make s3 not public.",
+// Create an origin access control, so that CloudFront can sign its requests to the private S3 bucket.
+const originAccessControl = new aws.cloudfront.OriginAccessControl("originAccessControl", {
+    originAccessControlOriginType: "s3",
+    signingBehavior: "always",
+    signingProtocol: "sigv4",
 });
 
 // if config.includeWWW include an alias for the www subdomain
@@ -174,9 +176,7 @@ const distributionArgs: aws.cloudfront.DistributionArgs = {
         {
             originId: contentBucket.arn,
             domainName: contentBucket.bucketRegionalDomainName,
-            s3OriginConfig: {
-                originAccessIdentity: originAccessIdentity.cloudfrontAccessIdentityPath,
-            },
+            originAccessControlId: originAccessControl.id,
         },
     ],
 
@@ -317,10 +317,15 @@ const bucketPolicy = new aws.s3.BucketPolicy("bucketPolicy", {
             {
             Effect: "Allow",
             Principal: {
-                AWS: originAccessIdentity.iamArn,
+                Service: "cloudfront.amazonaws.com",
             }, // Only allow Cloudfront read access.
             Action: ["s3:GetObject"],
             Resource: [pulumi.interpolate `${contentBucket.arn}/*`], // Give Cloudfront access to the entire bucket.
+            Condition: {
+                StringEquals: {
+                    "AWS:SourceArn": cdn.arn,
+                },
+            }, // Only for requests of this distribution.
             },
         ],
     },
