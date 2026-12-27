@@ -3,7 +3,7 @@
 
 # Pulumi webhook handler
 
-This example creates a Pulumi `cloud.HttpEndpoint` that will receive webhook events delivered
+This example creates an API Gateway endpoint that will receive webhook events delivered
 by Pulumi Cloud. It then echos the event to Slack.
 
 ## Prerequisites
