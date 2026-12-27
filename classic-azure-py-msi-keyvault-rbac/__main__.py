@@ -24,7 +24,7 @@ storage_account = storage.Account(
 )
 
 container = storage.Container(
-    "files", storage_account_name=storage_account.name, container_access_type="private"
+    "files", storage_account_id=storage_account.id, container_access_type="private"
 )
 
 # The App Service is the admin of the SQL Server, so it is created first. Its connection string
@@ -42,8 +42,7 @@ connection_string = (
 
 text_blob = storage.Blob(
     "text",
-    storage_account_name=storage_account.name,
-    storage_container_name=container.name,
+    storage_container_id=container.id,
     type="Block",
     source=asset.FileAsset("./README.md"),
 )
@@ -57,8 +56,7 @@ app_service_plan = appservice.ServicePlan(
 
 blob = storage.Blob(
     "zip",
-    storage_account_name=storage_account.name,
-    storage_container_name=container.name,
+    storage_container_id=container.id,
     type="Block",
     source=asset.FileArchive("./webapp/bin/Release/net8.0/publish"),
 )
@@ -130,7 +128,7 @@ app = appservice.LinuxWebApp(
         ),
     ),
     app_settings={
-        "WEBSITE_RUN_FROM_ZIP": secret_uri.apply(
+        "WEBSITE_RUN_FROM_PACKAGE": secret_uri.apply(
             lambda args: "@Microsoft.KeyVault(SecretUri=" + args + ")"
         ),
         "StorageBlobUrl": text_blob.url,

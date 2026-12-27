@@ -29,7 +29,7 @@ class AppStack : Stack
         // The container to put our files into
         var storageContainer = new Container("files", new ContainerArgs
         {
-            StorageAccountName = storageAccount.Name,
+            StorageAccountId = storageAccount.Id,
             ContainerAccessType = "private",
         });
 
@@ -46,8 +46,7 @@ class AppStack : Stack
         // A file in Blob Storage that we want to access from the application
         var textBlob = new Blob("text", new BlobArgs
         {
-            StorageAccountName = storageAccount.Name,
-            StorageContainerName = storageContainer.Name,
+            StorageContainerId = storageContainer.Id,
             Type = "Block",
             Source = new FileAsset("./README.md"),
         });
@@ -63,8 +62,7 @@ class AppStack : Stack
         // ASP.NET deployment package
         var blob = new Blob("zip", new BlobArgs
         {
-            StorageAccountName = storageAccount.Name,
-            StorageContainerName = storageContainer.Name,
+            StorageContainerId = storageContainer.Id,
             Type = "Block",
             Source = new FileArchive("./webapp/bin/Release/net8.0/publish"),
         });
@@ -116,7 +114,7 @@ class AppStack : Stack
             AppSettings =
             {
                 // Website is deployed from a URL read from the Key Vault
-                {"WEBSITE_RUN_FROM_ZIP", Output.Format($"@Microsoft.KeyVault(SecretUri={secretUri})")},
+                {"WEBSITE_RUN_FROM_PACKAGE", Output.Format($"@Microsoft.KeyVault(SecretUri={secretUri})")},
 
                 // Note that we simply provide the URL without SAS or keys
                 {"StorageBlobUrl", textBlob.Url},
