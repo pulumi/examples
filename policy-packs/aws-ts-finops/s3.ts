@@ -48,13 +48,10 @@ export function requireSpecificBucketExpirationDays(
             (bucket, args, reportViolation) => {
                 if (bucket.lifecycleRules !== undefined) {
                     bucket.lifecycleRules.forEach(function (lr) {
-                        if (
-                            lr.expiration === undefined ||
-                            (!lr.expiration !== undefined &&
-                                lr.expiration <= numDays)
-                        ) {
+                        const days = lr.expiration?.days;
+                        if (days === undefined || days > numDays) {
                             reportViolation(
-                                `S3 Bucket lifecycle expiration show be set to less than ${numDays.toString()}`,
+                                `S3 Bucket lifecycle expiration should be set to ${numDays.toString()} days or less`,
                             );
                         }
                     });
