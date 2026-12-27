@@ -16,7 +16,7 @@ const k8sProvider = new k8s.Provider("provider", { kubeconfig: cluster.kubeconfi
 
 const pod = new k8s.core.v1.Pod("mypod", {
     spec: {
-        containers: [{ name: "echo", image: "k8s.gcr.io/echoserver:1.4" }],
+        containers: [{ name: "echo", image: "registry.k8s.io/echoserver:1.10" }],
     },
 }, { provider: k8sProvider });
 
