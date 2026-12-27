@@ -1,7 +1,7 @@
-import CMS from "netlify-cms-app";
+import CMS from "decap-cms-app";
 import React from "react";
 
-const NetlifyCMS = () => {
+const DecapCMS = () => {
   React.useEffect(() => {
     console.log(`CMS [${process.env.NODE_ENV}]`, CMS );
 
@@ -11,4 +11,4 @@ const NetlifyCMS = () => {
   return <div id="nc-root" />;
 };
 
-export default NetlifyCMS;
+export default DecapCMS;
