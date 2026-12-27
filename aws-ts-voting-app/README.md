@@ -29,13 +29,7 @@ Note: some values in this example will be different from run to run. These value
     pulumi stack init voting-app-testing
     ```
 
-1.  Set AWS as the provider:
-
-    ```bash
-    pulumi config set cloud:provider aws
-    ```
-
-1.  Configure Pulumi to use an AWS region that supports Fargate, which is currently only available in `us-east-1`, `us-east-2`, `us-west-2`, and `eu-west-1`:
+1.  Set the AWS region to deploy into:
 
     ```bash
     pulumi config set aws:region us-west-2
