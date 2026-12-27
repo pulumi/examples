@@ -26,7 +26,7 @@ func main() {
 
 		mentionBotConfig := config.New(ctx, "mentionbot")
 		slackToken := mentionBotConfig.Require("slackToken")
-		verificationToken := mentionBotConfig.Require("verificationToken")
+		signingSecret := mentionBotConfig.Require("signingSecret")
 
 		// Create dynamo table to hold subscription information
 		table, err := dynamodb.NewTable(ctx, "subscriptions", &dynamodb.TableArgs{
@@ -104,8 +104,8 @@ func main() {
 			Code:    pulumi.NewFileArchive("./handler/handler.zip"),
 			Environment: lambda.FunctionEnvironmentArgs{
 				Variables: pulumi.StringMap{
-					"SLACK_TOKEN":              pulumi.String(slackToken),
-					"SLACK_VERIFICATION_TOKEN": pulumi.String(verificationToken),
+					"SLACK_TOKEN":          pulumi.String(slackToken),
+					"SLACK_SIGNING_SECRET": pulumi.String(signingSecret),
 					// "SUBSCRIPTIONS_TABLE_NAME": table.Name
 					// TODO: Was receiving error that table.Name is pulumi.OutputString
 					"SUBSCRIPTIONS_TABLE_NAME": pulumi.String("subscriptions-ff5bb2a"),

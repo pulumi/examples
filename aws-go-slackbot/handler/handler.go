@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"log"
+	"net/http"
 	"os"
 	"regexp"
 	"strings"
@@ -39,38 +40,25 @@ func init() {
 // You more than likely want your "Bot User OAuth Access Token" which starts with "xoxb-"
 var slackToken = os.Getenv("SLACK_TOKEN")
 var slackApi = slack.New(slackToken)
+var signingSecret = os.Getenv("SLACK_SIGNING_SECRET")
 var subscriptionsTableName = os.Getenv("SUBSCRIPTIONS_TABLE_NAME")
 
 // handler is a simple function that takes a string and does a ToUpper.
 func handler(ctx context.Context, request events.APIGatewayProxyRequest) (events.APIGatewayProxyResponse, error) {
 	fmt.Print("Enter slackbot handler")
 
-	// signingSecret := os.Getenv("SLACK_SIGNING_SECRET")
+	if err := verifySignature(request); err != nil {
+		// The text of the error can contain the correct signature, thus it does not go to the log.
+		fmt.Print("Invalid signature")
+		return events.APIGatewayProxyResponse{
+			StatusCode: 401,
+			Body:       "Invalid signature",
+		}, nil
+	}
 
 	fmt.Print("parsing body")
 	body := json.RawMessage(request.Body)
 
-	// if err != nil {
-	// 	return events.APIGatewayProxyResponse{
-	// 		StatusCode: 200,
-	// 	}, nil
-	// }
-	// // sv, err := slack.NewSecretsVerifier(r.Header, signingSecret)
-	// if err != nil {
-	// 	return events.APIGatewayProxyResponse{
-	// 		StatusCode: 200,
-	// 	}, nil
-	// }
-	// if _, err := sv.Write(body); err != nil {
-	// 	return events.APIGatewayProxyResponse{
-	// 		StatusCode: 200,
-	// 	}, nil
-	// }
-	// if err := sv.Ensure(); err != nil {
-	// 	return events.APIGatewayProxyResponse{
-	// 		StatusCode: 200,
-	// 	}, nil
-	// }
 	// slackApi.PostMessage(ev.Channel, slack.MsgOptionText("Yes, hello.", false))
 
 	fmt.Print("parsing event")
@@ -133,6 +121,24 @@ func handler(ctx context.Context, request events.APIGatewayProxyRequest) (events
 		StatusCode: 200,
 		// TODO: Content type and challenge
 	}, nil
+}
+
+// Slack signs each request with the signing secret of the app. verifySignature checks the signature and the age of the
+// request as described in https://docs.slack.dev/authentication/verifying-requests-from-slack/
+func verifySignature(request events.APIGatewayProxyRequest) error {
+	header := http.Header{}
+	for name, value := range request.Headers {
+		header.Set(name, value)
+	}
+
+	verifier, err := slack.NewSecretsVerifier(header, signingSecret)
+	if err != nil {
+		return err
+	}
+	if _, err := verifier.Write([]byte(request.Body)); err != nil {
+		return err
+	}
+	return verifier.Ensure()
 }
 
 func processAppMentionEvent(ctx context.Context, event slackevents.AppMentionEvent) {
