@@ -24,12 +24,11 @@ const account = new azure.storage.Account("storage", {
 
 const container = new azure.storage.Container("container", {
     name: bucketName,
-    storageAccountName: account.name,
+    storageAccountId: account.id,
 });
 
 const blob = new azure.storage.Blob("blob", {
-    storageAccountName: account.name,
-    storageContainerName: container.name,
+    storageContainerId: container.id,
     sourceContent: secretValue,
     type: "Block",
 });
