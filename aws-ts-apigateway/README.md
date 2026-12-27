@@ -46,23 +46,24 @@ with `***`.
 
     Updating (count-api-testing):
 
-         Type                                Name                                 Status
-     +   pulumi:pulumi:Stack                 aws-ts-apigateway-count-api-testing  created
-     +   ├─ aws:apigateway:x:API             hello-world                          created
-     +   │  ├─ aws:iam:Role                  hello-world4fcc7b60                  created
-     +   │  ├─ aws:iam:RolePolicyAttachment  hello-world4fcc7b60-32be53a2         created
-     +   │  ├─ aws:lambda:Function           hello-world4fcc7b60                  created
-     +   │  ├─ aws:apigateway:RestApi        hello-world                          created
-     +   │  ├─ aws:apigateway:Deployment     hello-world                          created
-     +   │  ├─ aws:lambda:Permission         hello-world-a552609d                 created
-     +   │  └─ aws:apigateway:Stage          hello-world                          created
-     +   └─ aws:dynamodb:Table               counterTable                         created
+         Type                             Name                                 Status      Info
+     +   pulumi:pulumi:Stack              aws-ts-apigateway-count-api-testing  created
+     +   ├─ aws:dynamodb:Table            counterTable                         created
+     +   ├─ aws:iam:Role                  GET                                  created
+     +   ├─ aws:iam:RolePolicyAttachment  GET-58ed699a                         created
+     +   ├─ aws:iam:RolePolicy            tableAccess                          created
+     +   ├─ aws:lambda:Function           GET                                  created
+     +   └─ aws-apigateway:index:RestAPI  hello-world                          created
+     +      ├─ aws:apigateway:RestApi     hello-world                          created
+     +      ├─ aws:apigateway:Deployment  hello-world                          created     1 warning
+     +      ├─ aws:lambda:Permission      hello-world-86405973                 created
+     +      └─ aws:apigateway:Stage       hello-world                          created
 
     Outputs:
         endpoint: "https://***execute-api.us-east-2.amazonaws.com/stage/"
 
     Resources:
-        + 10 created
+        + 11 created
 
     Duration: 24s
     ```
