@@ -530,11 +530,10 @@ func TestAccAwsTsTwitterAthena(t *testing.T) {
 		With(integration.ProgramTestOptions{
 			Dir: path.Join(getCwd(t), "..", "..", "aws-ts-twitter-athena"),
 			Config: map[string]string{
-				"aws-ts-twitter-athena:twitterConsumerKey":       "12345",
-				"aws-ts-twitter-athena:twitterConsumerSecret":    "xyz",
-				"aws-ts-twitter-athena:twitterAccessTokenKey":    "12345",
-				"aws-ts-twitter-athena:twitterAccessTokenSecret": "xyz",
-				"aws-ts-twitter-athena:twitterQuery":             "smurfs",
+				"aws-ts-twitter-athena:twitterQuery": "smurfs",
+			},
+			Secrets: map[string]string{
+				"aws-ts-twitter-athena:twitterBearerToken": "xyz",
 			},
 		})
 
