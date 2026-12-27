@@ -43,11 +43,18 @@ export const helloUrl = helloService.statuses[0].url;
 // Deploy a custom container to Cloud Run //
 // -------------------------------------- //
 
-// Build a Docker image from our sample Ruby app and put it to Google Container Registry.
-// Note: Run `gcloud auth configure-docker` in your command line to configure auth to GCR.
+// Create an Artifact Registry repository for the image
+const repository = new gcp.artifactregistry.Repository("images", {
+    location,
+    repositoryId: `cloudrun-example-${pulumi.getStack()}`,
+    format: "DOCKER",
+});
+
+// Build a Docker image from our sample Ruby app and push it to Artifact Registry.
+// Note: Run `gcloud auth configure-docker <region>-docker.pkg.dev` in your command line to configure auth to Artifact Registry.
 const imageName = "ruby-app";
 const myImage = new docker.Image(imageName, {
-    imageName: pulumi.interpolate`gcr.io/${gcp.config.project}/${imageName}:v1.0.0`,
+    imageName: pulumi.interpolate`${repository.registryUri}/${imageName}:v1.0.0`,
     build: {
         context: "./app",
         platform: "linux/amd64",

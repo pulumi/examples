@@ -13,18 +13,22 @@ const configFile = config.require("docker-config-file");
 // Default to using ruby-app since that is the name of the image for the example.
 const imageName = config.get("image-name") ?? "ruby-app";
 
-const gcrDockerProvider = new docker.Provider("gcr", {
+// The Artifact Registry repository that the docker-build-push-gcr project creates in the same region.
+const registryHost = `${location}-docker.pkg.dev`;
+const repository = `${registryHost}/${gcp.config.project}/docker-cloudrun-example`;
+
+const dockerProvider = new docker.Provider("artifact-registry", {
     registryAuth: [{
-        address: "gcr.io",
+        address: registryHost,
         configFile: configFile,
     }],
 });
 
-// Used to get the image from the google cloud registry.  Output is required to make sure that the provider is in sync with this call.
+// Used to get the image from Artifact Registry.  Output is required to make sure that the provider is in sync with this call.
 const registryImage = pulumi.output(
     docker.getRegistryImage({
-    name: `gcr.io/${gcp.config.project}/${imageName}:latest`,
-}, {provider: gcrDockerProvider}));
+    name: `${repository}/${imageName}:latest`,
+}, {provider: dockerProvider}));
 
 
 // Using the value from the registryImage to pull the image if it's new, pullTriggers looks for a new sha.
@@ -32,7 +36,7 @@ const dockerImage = registryImage.apply(r => new docker.RemoteImage(`${imageName
     name: r.name!,
     pullTriggers: [registryImage.sha256Digest!],
     keepLocally: true,
-}, {provider: gcrDockerProvider}));
+}, {provider: dockerProvider}));
 
 // String used to force the update using the new image.
 const truncatedSha = registryImage.sha256Digest.apply(d => imageName + "-" + d.substr(8,20));
