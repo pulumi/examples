@@ -43,7 +43,7 @@ This example configures [Static website hosting in Azure Storage](https://docs.m
     Performing changes:
     ...
     Resources:
-        + 9 created
+        + 7 created
     Duration: 2m52s
     ```
 
