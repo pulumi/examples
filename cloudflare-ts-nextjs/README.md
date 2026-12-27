@@ -14,9 +14,8 @@ compiler, so your app may use a feature that vinext does not support yet. For th
 [OpenNext adapter](https://developers.cloudflare.com/workers/framework-guides/web-apps/opennext/)
 is the other documented path. This example does not cover it.
 
-The build tools that vinext uses for Cloudflare (the `cf` package and version 2 of `@cloudflare/vite-plugin`)
-are release candidates. The program reads the layout of their build output (`.cloudflare/output/v1`),
-so a new release can change it. The demo app pins the versions that this example was tested with.
+The program reads the build output that version 2 of `@cloudflare/vite-plugin` writes to
+`.cloudflare/output/v1`, so the demo app pins the versions of its build tools.
 
 It creates:
 
@@ -33,8 +32,8 @@ route. vinext supplies the Next.js API (`next/link`, for example), so the app ha
 ## Prerequisites
 
 1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/)
-1. [Install Node.js](https://www.pulumi.com/docs/intro/languages/javascript/) 22.23+, 24.22+, or
-   26.12+ (the versions that the `cf` package supports).
+1. [Install Node.js](https://www.pulumi.com/docs/intro/languages/javascript/) 22.19 or later (the
+   versions that the `cf` package supports).
 1. A Cloudflare account. The example uses Workers, static assets, and Workers KV, which the Workers
    Free plan includes.
 1. A [`workers.dev` subdomain](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/)
