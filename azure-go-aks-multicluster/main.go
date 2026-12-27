@@ -66,13 +66,13 @@ func main() {
 				name:      "east",
 				location:  "eastus",
 				nodeCount: 2,
-				nodeSize:  "Standard_D2_v2",
+				nodeSize:  "Standard_D2als_v7",
 			},
 			&aksClusterConfig{
 				name:      "west",
 				location:  "westus",
 				nodeCount: 5,
-				nodeSize:  "Standard_D2_v2",
+				nodeSize:  "Standard_D2als_v7",
 			},
 		}
 

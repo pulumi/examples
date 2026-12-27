@@ -24,13 +24,13 @@ class MyStack : Stack
                 Name = "east",
                 Location = "eastus",
                 NodeCount = 2,
-                NodeSize = ContainerServiceVMSizeTypes.Standard_D2_v2,
+                NodeSize = "Standard_D2als_v7",
             },
             new {
                 Name = "west",
                 Location = "westus",
                 NodeCount = 5,
-                NodeSize = ContainerServiceVMSizeTypes.Standard_D2_v2,
+                NodeSize = "Standard_D2als_v7",
             },
         };
 
@@ -93,7 +93,7 @@ class MyStack : Stack
                         Mode = AgentPoolMode.System,
                         Name = "agentpool",
                         Count = perClusterConfig.NodeCount,
-                        VmSize = perClusterConfig.NodeSize.ToString(),
+                        VmSize = perClusterConfig.NodeSize,
                     }
                 },
                 DnsPrefix = $"{Pulumi.Deployment.Instance.StackName}-kube",

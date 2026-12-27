@@ -11,13 +11,13 @@ const aksClusterConfig = [
         name: "east",
         location: "eastus",
         nodeCount: 2,
-        nodeSize: containerservice.ContainerServiceVMSizeTypes.Standard_D2_v2,
+        nodeSize: "Standard_D2als_v7",
     },
     {
         name: "west",
         location: "westus",
         nodeCount: 5,
-        nodeSize: containerservice.ContainerServiceVMSizeTypes.Standard_D2_v2,
+        nodeSize: "Standard_D2als_v7",
     },
 ];
 
