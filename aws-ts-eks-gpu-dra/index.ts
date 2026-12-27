@@ -318,7 +318,6 @@ const prometheusStack = new k8s.helm.v3.Release("kube-prometheus-stack", {
         },
         grafana: {
             enabled: true,
-            adminPassword: "gpu-monitoring-demo",
             service: { type: "LoadBalancer" },
             dashboardProviders: {
                 "dashboardproviders.yaml": {
@@ -818,7 +817,6 @@ const migInvalidInferencePod = new k8s.core.v1.Pod("mig-invalid-inference", {
 // Export outputs
 export const kubeconfig = pulumi.secret(cluster.kubeconfig);
 export const clusterNameOutput = cluster.eksCluster.name;
-export const grafanaPassword = "gpu-monitoring-demo";
 export const vpcId = vpc.vpcId;
 export const privateSubnetIds = vpc.privateSubnetIds;
 export const publicSubnetIds = vpc.publicSubnetIds;

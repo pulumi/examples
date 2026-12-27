@@ -113,12 +113,16 @@ All workloads run simultaneously on the same physical GPU using different MIG sl
 1. Get the Grafana LoadBalancer URL:
 
    ```bash
-   pulumi env run pulumi-idp/auth -- kubectl get svc -n monitoring kube-prometheus-stack-grafana
+   pulumi env run pulumi-idp/auth -- kubectl get svc -n monitoring -l app.kubernetes.io/name=grafana
    ```
 
-1. Access Grafana at the LoadBalancer URL:
-   - Username: `admin`
-   - Password: `gpu-monitoring-demo`
+1. Get the password of the user `admin`:
+
+   ```bash
+   pulumi env run pulumi-idp/auth -- kubectl get secret -n monitoring -l app.kubernetes.io/component=admin-secret -o jsonpath='{.items[0].data.admin-password}' | base64 -d
+   ```
+
+1. Access Grafana at the LoadBalancer URL, and log in as `admin` with this password.
 
 1. Navigate to the "NVIDIA DCGM MIG" dashboard to view GPU metrics.
 
