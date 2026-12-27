@@ -17,7 +17,7 @@ custom_stage_name = "example"
 lambda_func = aws.lambda_.Function(
     "mylambda",
     role=iam.lambda_role.arn,
-    runtime="python3.7",
+    runtime="python3.13",
     handler="hello.handler",
     code=pulumi.AssetArchive({".": pulumi.FileArchive("./hello_lambda")}),
 )

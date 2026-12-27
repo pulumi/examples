@@ -1,4 +1,4 @@
-import requests
+import urllib3
 import json
 import os
 import re
@@ -142,16 +142,17 @@ def send_channel_message(channel, text):
     print("Sending channel message")
     print(message)
 
-    r = requests.post(
-        "https://slack.com/api/chat.postMessage?",
-        data=json.dumps(message),
+    r = urllib3.PoolManager().request(
+        "POST",
+        "https://slack.com/api/chat.postMessage",
+        body=json.dumps(message),
         headers={
             "Authorization": "Bearer " + slack_token,
             "Content-Type": "application/json",
         },
     )
 
-    resp = r.json()
+    resp = json.loads(r.data)
     print("Send message response")
     print(resp)
 
@@ -166,15 +167,17 @@ def get_permalink(channel, timestamp):
 
     print(url)
 
-    r = requests.get(
+    r = urllib3.PoolManager().request(
+        "GET",
         "https://slack.com/api/chat.getPermalink?channel=" + channel + "&message_ts=" + timestamp,
         headers={"Authorization": "Bearer " + slack_token},
     )
 
     print("After get permalink ")
-    print("request ", r)
-    print("permalink response", r.json())
-    return r.json()["permalink"]
+    print("request ", r.status)
+    resp = json.loads(r.data)
+    print("permalink response", resp)
+    return resp["permalink"]
 
 
 def on_app_mention_event_callback(event):
