@@ -45,7 +45,7 @@ const forwarderHandle = util.forwardPrometheusService(p8sService, p8sDeployment,
     localPort,
 });
 
-// Canary ring. Replicate instrumented Pod 3 times.
+// Canary ring. Runs one instrumented Pod.
 const canaryLabels = { app: "example-app", ring: "canary" };
 const canary = new k8s.apps.v1.Deployment(
     "canary-example-app",
@@ -59,7 +59,7 @@ const canary = new k8s.apps.v1.Deployment(
     { dependsOn: p8sDeployment },
 );
 
-// Staging ring. Replicate instrumented Pod 10 times.
+// Staging ring. Runs one instrumented Pod.
 const stagingLabels = { app: "example-app", ring: "staging" };
 const staging = new k8s.apps.v1.Deployment("staging-example-app", {
     metadata: {
