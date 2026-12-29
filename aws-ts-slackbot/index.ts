@@ -13,8 +13,8 @@ const config = new pulumi.Config("mentionbot");
 // Pulumi encrypts them in the state.
 const environment = {
     variables: {
-        SLACK_TOKEN: config.getSecret("slackToken")!,
-        SLACK_SIGNING_SECRET: config.getSecret("signingSecret")!,
+        SLACK_TOKEN: config.requireSecret("slackToken"),
+        SLACK_SIGNING_SECRET: config.requireSecret("signingSecret"),
     },
 };
 

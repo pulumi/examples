@@ -45,45 +45,7 @@ with `***`.
     npm install
     ```
 
-1.  Run `pulumi up` to preview and deploy your AWS resources:
-
-```
-pulumi up
-Previewing update (mentionbot):
-...
-
-    Do you want to perform this update? yes
-    Updating (mentionbot):
-
-         Type                                Name                          Status
-     +   pulumi:pulumi:Stack                 aws-ts-slack-mentionbot       created
-     +   ├─ aws:sns:TopicEventSubscription   processTopicMessage           created
-     +   │  ├─ aws:iam:Role                  processTopicMessage           created
-     +   │  ├─ aws:iam:RolePolicyAttachment  processTopicMessage-32be53a2  created
-     +   │  ├─ aws:lambda:Function           processTopicMessage           created
-     +   │  ├─ aws:sns:TopicSubscription     processTopicMessage           created
-     +   │  └─ aws:lambda:Permission         processTopicMessage           created
-     +   ├─ aws:apigateway:x:API             mentionbot                    created
-     +   │  ├─ aws:iam:Role                  mentionbot8e3f228c            created
-     +   │  ├─ aws:iam:RolePolicyAttachment  mentionbot8e3f228c-32be53a2   created
-     +   │  ├─ aws:lambda:Function           mentionbot8e3f228c            created
-     +   │  ├─ aws:apigateway:RestApi        mentionbot                    created
-     +   │  ├─ aws:apigateway:Deployment     mentionbot                    created
-     +   │  ├─ aws:lambda:Permission         mentionbot-89b3ba11           created
-     +   │  └─ aws:apigateway:Stage          mentionbot                    created
-     +   ├─ aws:dynamodb:Table               subscriptions                 created
-     +   └─ aws:sns:Topic                    messages                      created
-
-    Outputs:
-        url: "https://***.execute-api.us-east-2.amazonaws.com/stage/"
-
-    Resources:
-        + 17 created
-
-    Duration: 25s
-
-    Permalink: https://app.pulumi.com/***/mentionbot/updates/1
-```
+The program requires two secrets from the Slack App, so we'll create the app first, and then deploy the stack.
 
 ### Creating a new Slackbot
 
@@ -135,12 +97,51 @@ Next, install the Slack App into your workspace to generate the tokens:
    <img src=https://user-images.githubusercontent.com/4564579/55647599-eaf0c480-5792-11e9-88c5-83daefb32580.png>
 </p>
 
-Now, supply your Pulumi App with the appropriate secrets/tokens.  We'll need the Bot OAuth token (shown above), and the 'Signing Secret' (found under 'Basic Information').  Supply these both like so, and update the stack:
+Now, supply your Pulumi App with the appropriate secrets/tokens.  We'll need the Bot OAuth token (shown above), and the 'Signing Secret' (found under 'Basic Information').  Supply these both like so:
 
 ```bash
 pulumi config set --secret mentionbot:slackToken xoxb-...
 pulumi config set --secret mentionbot:signingSecret ...
+```
+
+Then, run `pulumi up` to preview and deploy your AWS resources:
+
+```
 pulumi up
+Previewing update (mentionbot):
+...
+
+    Do you want to perform this update? yes
+    Updating (mentionbot):
+
+         Type                                Name                          Status
+     +   pulumi:pulumi:Stack                 aws-ts-slack-mentionbot       created
+     +   ├─ aws:sns:TopicEventSubscription   processTopicMessage           created
+     +   │  ├─ aws:iam:Role                  processTopicMessage           created
+     +   │  ├─ aws:iam:RolePolicyAttachment  processTopicMessage-32be53a2  created
+     +   │  ├─ aws:lambda:Function           processTopicMessage           created
+     +   │  ├─ aws:sns:TopicSubscription     processTopicMessage           created
+     +   │  └─ aws:lambda:Permission         processTopicMessage           created
+     +   ├─ aws:apigateway:x:API             mentionbot                    created
+     +   │  ├─ aws:iam:Role                  mentionbot8e3f228c            created
+     +   │  ├─ aws:iam:RolePolicyAttachment  mentionbot8e3f228c-32be53a2   created
+     +   │  ├─ aws:lambda:Function           mentionbot8e3f228c            created
+     +   │  ├─ aws:apigateway:RestApi        mentionbot                    created
+     +   │  ├─ aws:apigateway:Deployment     mentionbot                    created
+     +   │  ├─ aws:lambda:Permission         mentionbot-89b3ba11           created
+     +   │  └─ aws:apigateway:Stage          mentionbot                    created
+     +   ├─ aws:dynamodb:Table               subscriptions                 created
+     +   └─ aws:sns:Topic                    messages                      created
+
+    Outputs:
+        url: "https://***.execute-api.us-east-2.amazonaws.com/stage/"
+
+    Resources:
+        + 17 created
+
+    Duration: 25s
+
+    Permalink: https://app.pulumi.com/***/mentionbot/updates/1
 ```
 
 Next, we'll enable 'Event Subscriptions'.  This will tell Slack to push events to your ApiGateway endpoint when changes happen.  Note that we put the Stack-Output `url` shown by `pulumi up` (along with the `events` suffix).  This corresponds to the specific ApiGateway Route that was defined in the Pulumi app. Note that Slack will test this endpoint to ensure it is accepting Slack notifications and responding to them in a valid manner.  The bot also checks the signature of this test.  We'll also setup notifications for the events we care about.  Importantly, our Slackbot will have to hear about when people mention it (for subscribing/unsubscribing), as well as hearing about all messages (so it can look for @-mentions):
