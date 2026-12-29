@@ -54,6 +54,7 @@ write_files:
 runcmd:
   # The Node.js package of Ubuntu 24.04 is too old for @azure/cosmos
   - snap install node --classic --channel=24/stable
+  - export PATH="$PATH:/snap/bin"
   - export ENDPOINT="${ENDPOINT}"
   - export MASTER_KEY="${MASTER_KEY}"
   - export DATABASE="${DATABASE}"
