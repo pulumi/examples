@@ -30,6 +30,7 @@ def postgres():
     cursor = conn.cursor()
     cursor.execute("SELECT version();")
     results = cursor.fetchall()
+    conn.close()
     return jsonify(hash=str(hash), postgres=results)
 
 
@@ -43,16 +44,6 @@ def connect_to_internet():
         return "I CAN connect to " + hostname
     else:
         return "I CAN'T connect to " + hostname
-
-
-@app.route("/env-variables")
-def list_all_env_variables():
-    html = ""
-
-    for key in os.environ.keys():
-        html = html + "<p>" + key + ": " + os.environ[key] + "<p>"
-
-    return html
 
 
 @app.route("/public-ip")
@@ -80,4 +71,4 @@ def shutdown_server():
 
 
 if __name__ == "__main__":
-    app.run(debug=True, host="0.0.0.0", port=80)
+    app.run(host="0.0.0.0", port=80)
