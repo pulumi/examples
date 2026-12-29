@@ -35,7 +35,7 @@ func main() {
 						Containers: corev1.ContainerArray{
 							corev1.ContainerArgs{
 								Name:  pulumi.String(appName),
-								Image: pulumi.String("nginx:1.15-alpine"),
+								Image: pulumi.String("nginx:1.30-alpine"),
 							},
 						},
 					},
@@ -77,7 +77,7 @@ func main() {
 		// Export the public IP
 
 		if isMinikube == "true" {
-			ctx.Export("frontendIp", frontend.Spec.ApplyT(func(spec *corev1.ServiceSpec) *string {
+			ctx.Export("frontendIp", frontend.Spec.ApplyT(func(spec corev1.ServiceSpec) *string {
 				return spec.ClusterIP
 			}))
 		} else {
