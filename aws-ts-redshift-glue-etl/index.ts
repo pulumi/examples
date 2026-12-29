@@ -54,9 +54,10 @@ const redshiftRole = new aws.iam.Role("redshift-role", {
             },
         ],
     },
-    managedPolicyArns: [
-        aws.iam.ManagedPolicy.AmazonS3ReadOnlyAccess,
-    ],
+});
+const redshiftS3Access = new aws.iam.RolePolicyAttachment("redshift-s3-access", {
+    role: redshiftRole.name,
+    policyArn: aws.iam.ManagedPolicy.AmazonS3ReadOnlyAccess,
 });
 
 // Create a VPC endpoint so the cluster can read from S3 over the private network.
@@ -85,7 +86,7 @@ const cluster = new aws.redshift.Cluster("cluster", {
     iamRoles: [
         redshiftRole.arn,
     ],
-});
+}, { dependsOn: [redshiftS3Access] });
 
 // Define an AWS cron expression of "every 15 minutes".
 // https://docs.aws.amazon.com/lambda/latest/dg/services-cloudwatchevents-expressions.html
@@ -110,10 +111,14 @@ const glueRole = new aws.iam.Role("glue-role", {
             },
         ],
     }),
-    managedPolicyArns: [
-        aws.iam.ManagedPolicy.AmazonS3FullAccess,
-        "arn:aws:iam::aws:policy/service-role/AWSGlueServiceRole",
-    ],
+});
+const glueS3Access = new aws.iam.RolePolicyAttachment("glue-s3-access", {
+    role: glueRole.name,
+    policyArn: aws.iam.ManagedPolicy.AmazonS3FullAccess,
+});
+const glueServiceAccess = new aws.iam.RolePolicyAttachment("glue-service-access", {
+    role: glueRole.name,
+    policyArn: "arn:aws:iam::aws:policy/service-role/AWSGlueServiceRole",
 });
 
 // Create a Glue crawler to process the contents of the data bucket on a schedule.
@@ -127,7 +132,7 @@ const glueCrawler = new aws.glue.Crawler("glue-crawler", {
             path: pulumi.interpolate`s3://${eventsBucket.bucket}`,
         },
     ],
-});
+}, { dependsOn: [glueS3Access, glueServiceAccess] });
 
 // Create a Glue connection to the Redshift cluster.
 const glueRedshiftConnection = new aws.glue.Connection("glue-redshift-connection", {
@@ -181,7 +186,7 @@ const glueJob = new aws.glue.Job("glue-job", {
         scriptLocation: pulumi.interpolate`s3://${glueJobBucket.bucket}/glue-job.py`,
         pythonVersion: "3",
     },
-});
+}, { dependsOn: [glueS3Access, glueServiceAccess] });
 
 // Create a Glue trigger to run the job every 15 minutes.
 const glueJobTrigger = new aws.glue.Trigger("trigger", {
