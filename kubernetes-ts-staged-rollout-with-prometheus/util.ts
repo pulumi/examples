@@ -20,7 +20,7 @@ export interface PromPortForwardOpts {
 // appropriate KubeDNS URL is not sufficient.
 export function forwardPrometheusService(
     service: pulumi.Input<k8s.core.v1.Service>,
-    deployment: pulumi.Input<k8s.extensions.v1beta1.Deployment>,
+    deployment: pulumi.Input<k8s.apps.v1.Deployment>,
     opts: PromPortForwardOpts,
 ): pulumi.Output<() => void> {
     if (pulumi.runtime.isDryRun()) {
@@ -33,6 +33,7 @@ export function forwardPrometheusService(
                 "port-forward",
                 `service/${meta.name}`,
                 `${opts.localPort}:${opts.targetPort || 80}`,
+                `--namespace=${meta.namespace}`,
             ]);
 
             // NOTE: we need to wrap `forwarderHandle.kill` because of JavaScript's `this`
@@ -65,7 +66,7 @@ export interface CheckLatencyOpts {
 // Polls Prometheus on some customizable period and checks that the HTTP request latency for a
 // specified quartile does not exceed some maximum threshold.
 export function checkHttpLatency(
-    canary: k8s.apps.v1beta1.Deployment,
+    canary: k8s.apps.v1.Deployment,
     containerName: string,
     opts: CheckLatencyOpts,
 ): pulumi.Output<string> {
@@ -73,9 +74,11 @@ export function checkHttpLatency(
         return pulumi.output(Promise.resolve("<computed value>"));
     }
 
-    const url = `http://${
-        opts.prometheusEndpoint
-    }/api/v1/query?query=http_request_duration_microseconds%7Bjob%3D%22kubernetes-pods%22%2C%20app%3D%22${containerName}%22%7D`;
+    // The app reports a histogram of its response times in seconds. This query calculates the
+    // quantile over all requests to the canary Pods since they started, in microseconds.
+    const buckets = `demo_api_request_duration_seconds_bucket{job="kubernetes-pods", app="${containerName}", ring="canary"}`;
+    const query = `histogram_quantile(${opts.quantile}, sum by (le) (${buckets})) * 1e6`;
+    const url = `http://${opts.prometheusEndpoint}/api/v1/query?query=${encodeURIComponent(query)}`;
 
     //
     // Turn an `http.get` into a `Promise<string>`.
@@ -87,10 +90,7 @@ export function checkHttpLatency(
 
         // Poll Prometheus for metrics. If they drop below the specified threshold, we return error
         // immediately.
-        return pollP8s(url, opts).then(latency => {
-            kill();
-            return latency;
-        });
+        return pollP8s(url, opts).finally(kill);
     });
 }
 
@@ -123,41 +123,34 @@ function pollP8s(url: string, opts: CheckLatencyOpts): Promise<string> {
                 // No data yet. Return.
                 return kontinue();
             }
-            for (const result of body.data.result) {
-                const quantile = result.metric["quantile"];
-                microseconds = result.value[1];
+            // The query has one result: the quantile.
+            microseconds = body.data.result[0].value[1];
 
-                // Check HTTP latency metrics. Recursively poll if the metrics have not met the
-                // unacceptable latency threshold.
-                if (quantile === opts.quantile) {
-                    if (microseconds === "" || microseconds === "NaN") {
-                        if (timedOut) {
-                            throw new Error(
-                                `Failed metrics check: querying HTTP latency got '${microseconds}'`,
-                            );
-                        }
-                        // Ignore invalid data.
-                        return kontinue();
-                    }
-
-                    if (parseFloat(microseconds) > opts.thresholdMicroseconds) {
-                        console.error(
-                            `Failed metrics check: required < ${opts.thresholdMicroseconds.toString()} microseconds, got '${microseconds}'`,
-                        );
-                        throw new Error(
-                            `Failed metrics check: required < ${opts.thresholdMicroseconds.toString()} microseconds, got '${microseconds}'`,
-                        );
-                    }
-
-                    if (timedOut) {
-                        return Promise.resolve(microseconds);
-                    }
-                    return kontinue();
+            // Check HTTP latency metrics. Recursively poll if the metrics have not met the
+            // unacceptable latency threshold.
+            if (microseconds === "" || microseconds === "NaN") {
+                if (timedOut) {
+                    throw new Error(
+                        `Failed metrics check: querying HTTP latency got '${microseconds}'`,
+                    );
                 }
+                // Ignore invalid data.
+                return kontinue();
             }
-            throw new Error(
-                `Failed metrics check: required < 20000 microseconds, got '${microseconds}'`,
-            );
+
+            if (parseFloat(microseconds) > opts.thresholdMicroseconds) {
+                console.error(
+                    `Failed metrics check: required < ${opts.thresholdMicroseconds.toString()} microseconds, got '${microseconds}'`,
+                );
+                throw new Error(
+                    `Failed metrics check: required < ${opts.thresholdMicroseconds.toString()} microseconds, got '${microseconds}'`,
+                );
+            }
+
+            if (timedOut) {
+                return Promise.resolve(microseconds);
+            }
+            return kontinue();
         });
     }
 
