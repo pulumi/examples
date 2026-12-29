@@ -6,8 +6,7 @@
         "typescript": "^5.0.0"
     },
     "dependencies": {
-        "@azure/arm-authorization": "^8.3.3",
-        "@azure/ms-rest-js": "^2.4.0",
+        "@azure/arm-authorization": "^9.0.0",
         "@pulumi/azure-native": "2.92.3",
         "@pulumi/pulumi": "3.228.0"
     }
