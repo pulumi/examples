@@ -30,8 +30,8 @@ export class HourlyPartitionRegistrar extends pulumi.ComponentResource {
                     ],
                 }, {
                     Effect: "Allow",
-                    Action: "s3:ListBucketMultipartUploads",
-                    Resource: athenaResultsBucket.arn,
+                    Action: ["s3:GetBucketLocation", "s3:ListBucket", "s3:ListBucketMultipartUploads"],
+                    Resource: [dataWarehouseBucket.arn, athenaResultsBucket.arn],
                 }],
             }),
         }, { parent: this });
