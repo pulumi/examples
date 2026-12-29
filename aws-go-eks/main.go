@@ -254,6 +254,8 @@ func generateKubeconfig(clusterEndpoint pulumi.StringOutput, certData pulumi.Str
                         "%s",
                         "--region",
                         "%s",
+                        "--output",
+                        "json",
                     ],
                 },
             },
