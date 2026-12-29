@@ -19,6 +19,7 @@ For step-by-step instructions, check out the [tutorial][tutorial-migrate-nodegro
 1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/)
 2. [Configure AWS credentials](https://www.pulumi.com/docs/intro/cloud-providers/aws/setup/)
 3. [Install Node.js](https://www.pulumi.com/docs/intro/languages/javascript/)
+4. [Install the AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html), which Pulumi uses to connect to the Kubernetes cluster
 
 ## Deploying the example
 
