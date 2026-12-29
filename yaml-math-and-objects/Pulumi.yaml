@@ -10,11 +10,8 @@ template:
     useLowerCase:
       description: Whether the generated string should include lowercase characters
       default: true
-    configKeepersArray:
-      description: An array of "key:value" strings used to build the keepers map
-      default:
-        - "configKey1:configValue1"
-        - "configKey2:configValue2"
+    # configKeepersArray is not listed here because a template cannot ask for an array.
+    # Its default value is in the config section below.
 
 ## Stack Config
 config:

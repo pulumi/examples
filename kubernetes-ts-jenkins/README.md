@@ -8,8 +8,8 @@ Kubernetes cluster using Pulumi and `@pulumi/kubernetes`.
 
 > _Note_: The code in this repo assumes you are deploying to a cluster that supports the
 > [`LoadBalancer`](https://kubernetes.io/docs/concepts/services-networking/service/#type-loadbalancer) service type.
-> This includes most cloud providers as well as [Docker for Mac Edge w/
-> Kubernetes](https://docs.docker.com/docker-for-mac/kubernetes/).
+> This includes most cloud providers as well as [Docker Desktop with
+> Kubernetes](https://docs.docker.com/desktop/use-desktop/kubernetes/).
 
 ## Prerequisites
 

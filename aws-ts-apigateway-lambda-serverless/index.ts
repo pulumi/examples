@@ -64,3 +64,6 @@ const endpoint = new apigateway.RestAPI("hello-world", {
 // Pulumi exports values
 // See these outputs using: pulumi stack output endpointUrl
 export const endpointUrl = endpoint.url;
+export const getHandlerName = handlerFunction.name;
+export const postHandlerName = postHandlerFunction.name;
+export const deleteHandlerName = deleteHandlerFunction.name;

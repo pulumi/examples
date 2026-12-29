@@ -48,7 +48,7 @@ $ echo "aws-go-fargate" >> .git/info/sparse-checkout ## update this
 $ git pull origin master
 ```
 
-Don't see an example listed? [Try Pulumi AI](https://www.pulumi.com/ai/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) and use natural-language prompts to generate Pulumi infrastructure-as-code programs in _any_ language.
+Don't see an example listed? [Try Pulumi Neo](https://www.pulumi.com/product/agents/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) and use natural-language prompts to generate Pulumi infrastructure-as-code programs in _any_ language.
 
 ## PR Preview Validation
 
@@ -127,7 +127,7 @@ Example   | Description |
 [Landing Zone](aws-ts-landing-zone) | Provision a single-account landing zone - VPC, KMS key, VPC flow logs, deployer and read-only IAM roles, and an encrypted CloudTrail audit trail - that downstream stacks reference.
 [Miniflux](aws-ts-pulumi-miniflux) | Stand up an RSS Service using Fargate and RDS.
 [Production Observability](aws-ts-production-observability) | Add a baseline observability stack for a Lambda service - log retention, SNS alerting, error and latency alarms, a CloudWatch dashboard, and X-Ray tracing.
-[Pulumi Webhooks](aws-ts-pulumi-webhooks) | Create a Pulumi `cloud.HttpEndpoint` that receives webhook events delivered by Pulumi Cloud, then echos the event to Slack.
+[Pulumi Webhooks](aws-ts-pulumi-webhooks) | Create an API Gateway endpoint that receives webhook events delivered by Pulumi Cloud, then echoes the event to Slack.
 [RDS and Airflow](aws-ts-airflow) | Deploy a RDS Postgres instance and containerized Airflow.
 [Resources](aws-ts-resources) | Create various resources, including `cloudwatch.Dashboard`, `cloudwatch.EventRule`, `cloudwatch.LogGroup`, and `sqs.Queue`.
 [Ruby on Rails](aws-ts-ruby-on-rails) | Create a single EC2 virtual machine instance with a local MySQL database.
@@ -147,7 +147,7 @@ Example   | Description |
 [Web Server with Manual Provisioning](aws-ts-ec2-provisioners) | Use Pulumi dynamic providers to accomplish post-provisioning configuration steps.
 [LangServe - Hello OpenAI](aws-ts-langserve) | Deploy a LangServe app that uses OpenAI's on AWS ECS.
 
-[Use Pulumi AI](https://www.pulumi.com/ai/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
+[Use Pulumi Neo](https://www.pulumi.com/product/agents/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
 
 ### Python
 
@@ -168,7 +168,7 @@ Example   | Description |
 [Web Server](aws-py-webserver) | Deploy an EC2 instance and open port 80.
 [LangServe - Hello OpenAI](aws-py-langserve) | Deploy a LangServe app that uses OpenAI's on AWS ECS.
 
-[Use Pulumi AI](https://www.pulumi.com/ai/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
+[Use Pulumi Neo](https://www.pulumi.com/product/agents/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
 
 ### Go
 
@@ -183,7 +183,7 @@ Example   | Description |
 [Web Server](aws-go-webserver) | Deploy an EC2 Virtual machine running a Python web server.
 [LangServe - Hello OpenAI](aws-go-langserve) | Deploy a LangServe app that uses OpenAI's on AWS ECS.
 
-[Use Pulumi AI](https://www.pulumi.com/ai/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
+[Use Pulumi Neo](https://www.pulumi.com/product/agents/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
 
 ### C#
 
@@ -198,7 +198,7 @@ Example   | Description |
 [Web Server](aws-cs-webserver) | Deploy an EC2 instance and open port 80.
 [LangServe - Hello OpenAI](aws-cs-langserve) | Deploy a LangServe app that uses OpenAI's on AWS ECS.
 
-[Use Pulumi AI](https://www.pulumi.com/ai/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
+[Use Pulumi Neo](https://www.pulumi.com/product/agents/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
 
 ### F#
 
@@ -209,7 +209,7 @@ Example   | Description |
 [Lambda Web Server](aws-fs-lambda-webserver) | Create a web server in AWS lambda using the Giraffe web server.
 [S3 Folder](aws-fs-s3-folder) | Serve a static website on S3.
 
-[Use Pulumi AI](https://www.pulumi.com/ai/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
+[Use Pulumi Neo](https://www.pulumi.com/product/agents/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
 
 ## Azure
 
@@ -233,7 +233,7 @@ Example   | Description |
 [Azure Synapse](azure-ts-synapse) | Starting point for enterprise analytics solutions based on Azure Synapse.
 [Web Server](azure-ts-webserver) | Provision a Linux web server in an Azure Virtual Machine.
 
-[Use Pulumi AI](https://www.pulumi.com/ai/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
+[Use Pulumi Neo](https://www.pulumi.com/product/agents/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
 
 ### Python
 
@@ -254,7 +254,7 @@ Example   | Description |
 [Virtual Data Center](azure-py-virtual-data-center) | Deploy Azure Virtual Data Center (VDC) hub-and-spoke network stacks in Azure, complete with ExpressRoute and VPN Gateways, Azure Firewall guarding a DMZ, and Azure Bastion.
 [Web Server](azure-py-webserver) | Provision a Linux web server in an Azure Virtual Machine.
 
-[Use Pulumi AI](https://www.pulumi.com/ai/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
+[Use Pulumi Neo](https://www.pulumi.com/product/agents/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
 
 ### Go
 
@@ -269,7 +269,7 @@ Example   | Description |
 [Static Website](azure-go-static-website) | Configure static website hosting in Azure Storage.
 [Azure SDK integration](azure-go-call-azure-sdk) | Call Azure SDK functions from a Pulumi programin Go.
 
-[Use Pulumi AI](https://www.pulumi.com/ai/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
+[Use Pulumi Neo](https://www.pulumi.com/product/agents/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
 
 ### C#
 
@@ -293,7 +293,7 @@ Cluster.
 [Azure Synapse](azure-cs-synapse) | Starting point for enterprise analytics solutions based on Azure Synapse.
 [Azure SQL Server](azure-cs-sqlserver) | An example of a SQLServer on Azure PaaS.
 
-[Use Pulumi AI](https://www.pulumi.com/ai/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
+[Use Pulumi Neo](https://www.pulumi.com/product/agents/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
 
 ## GCP
 
@@ -312,7 +312,7 @@ Example   | Description |
 [Ruby on Rails](gcp-ts-k8s-ruby-on-rails-postgresql) | Deliver a containerized Ruby on Rails application.
 [Slackbot](gcp-ts-slackbot) | Create a simple slackbot that posts a notification to a specific channel any time you're @mentioned anywhere.
 
-[Use Pulumi AI](https://www.pulumi.com/ai/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
+[Use Pulumi Neo](https://www.pulumi.com/product/agents/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
 
 ### Python
 
@@ -326,7 +326,7 @@ Example   | Description |
 [Network Component](gcp-py-network-component) | Use a reusable component to create a Google Cloud Network and instance.
 [nginx Server](gcp-py-instance-nginx) | Build a nginx server in Google Cloud.
 
-[Use Pulumi AI](https://www.pulumi.com/ai/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
+[Use Pulumi Neo](https://www.pulumi.com/product/agents/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
 
 ### Go
 
@@ -338,7 +338,7 @@ Example   | Description |
 [Functions - Raw](gcp-py-serverless-raw) | Deploy a Google Cloud Function implemented in Python.
 [Web Server](gcp-go-webserver) | Build a web server in Google Cloud.
 
-[Use Pulumi AI](https://www.pulumi.com/ai/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
+[Use Pulumi Neo](https://www.pulumi.com/product/agents/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
 
 ### C#
 
@@ -349,7 +349,7 @@ Example   | Description |
 [Functions - Raw](gcp-py-serverless-raw) | Deploy a Google Cloud Function implemented in Python.
 [Functions](gcp-go-functions) | Deploy a Go-based Google Cloud Function.
 
-[Use Pulumi AI](https://www.pulumi.com/ai/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
+[Use Pulumi Neo](https://www.pulumi.com/product/agents/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
 
 ## Kubernetes
 
@@ -370,7 +370,7 @@ Example   | Description |
 [Staged App Rollout](kubernetes-ts-staged-rollout-with-prometheus) | Create a staged rollout gated by checking that the P90 response time reported by Prometheus is less than some amount.
 [Wordpress Helm Chart](kubernetes-ts-helm-wordpress) | Use the Helm API to deploy v2.1.3 of the Wordpress Helm Chart to a Kubernetes cluster.
 
-[Use Pulumi AI](https://www.pulumi.com/ai/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
+[Use Pulumi Neo](https://www.pulumi.com/product/agents/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
 
 ### Python
 
@@ -381,7 +381,7 @@ Example   | Description |
 [Guestbook](kubernetes-py-guestbook) | Build and deploy a simple, multi-tier web application using Kubernetes and Docker.
 [Self-Host Gemma 4](kubernetes-py-self-host-gemma4-llm) | Deploy Open WebUI on Kubernetes with host-native Gemma 4 inference and Tailscale access.
 
-[Use Pulumi AI](https://www.pulumi.com/ai/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
+[Use Pulumi Neo](https://www.pulumi.com/product/agents/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
 
 ### C#
 
@@ -391,7 +391,7 @@ Example   | Description |
 --------- | --------- |
 [Guestbook](kubernetes-cs-guestbook) | Build and deploy a simple, multi-tier web application using Kubernetes and Docker.
 
-[Use Pulumi AI](https://www.pulumi.com/ai/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
+[Use Pulumi Neo](https://www.pulumi.com/product/agents/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
 
 ### Go
 
@@ -404,7 +404,7 @@ Example   | Description |
 [Wordpress Helm Chart](kubernetes-go-helm-wordpress) | Use the Helm API to deploy v9.6.0 of the Wordpress Helm Chart to a Kubernetes cluster.
 [Expose Deployment](kubernetes-go-exposed-deployment) | Deploy nginx to a Kubernetes cluster, and publicly expose it using a Kubernetes Service.
 
-[Use Pulumi AI](https://www.pulumi.com/ai/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
+[Use Pulumi Neo](https://www.pulumi.com/product/agents/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
 
 ## Openstack
 
@@ -414,7 +414,7 @@ Example   | Description |
 
 [Web Server](openstack-py-webserver) | Deploy an Openstack instance and open port 8000.
 
-[Use Pulumi AI](https://www.pulumi.com/ai/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
+[Use Pulumi Neo](https://www.pulumi.com/product/agents/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
 
 ## OVHCloud
 
@@ -424,7 +424,7 @@ Example   | Description |
 |--------------------------------------| --------- |
 | [Kubernetes](ovhcloud-go-kubernetes) | A sample to deploy a managed Kubernetes cluster on OVHcloud |
 
-[Use Pulumi AI](https://www.pulumi.com/ai/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
+[Use Pulumi Neo](https://www.pulumi.com/product/agents/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
 
 ## DigitalOcean
 
@@ -437,7 +437,7 @@ Example   | Description |
 [Droplets](digitalocean-ts-loadbalanced-droplets) | Build sample architecture.
 [Kubernetes](digitalocean-ts-k8s) | Provision a DigitalOcean Kubernetes cluster.
 
-[Use Pulumi AI](https://www.pulumi.com/ai/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
+[Use Pulumi Neo](https://www.pulumi.com/product/agents/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
 
 ### Python
 
@@ -448,7 +448,7 @@ Example   | Description |
 [Droplets](digitalocean-py-loadbalanced-droplets) | Build sample architecture.
 [Kubernetes](digitalocean-py-k8s) | Provision a DigitalOcean Kubernetes cluster.
 
-[Use Pulumi AI](https://www.pulumi.com/ai/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
+[Use Pulumi Neo](https://www.pulumi.com/product/agents/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
 
 ### C#
 
@@ -459,7 +459,7 @@ Example   | Description |
 [Droplets](digitalocean-cs-loadbalanced-droplets) | Build sample architecture.
 [Kubernetes](digitalocean-cs-k8s) | Provision a DigitalOcean Kubernetes cluster.
 
-[Use Pulumi AI](https://www.pulumi.com/ai/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
+[Use Pulumi Neo](https://www.pulumi.com/product/agents/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
 
 ## Multicloud
 
@@ -467,13 +467,11 @@ Example   | Description |
 
 [🔝 Back to the list](#all-pulumi-examples)
 
-[Try Pulumi Copilot](https://app.pulumi.com/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) and use natural-language prompts to generate Pulumi example programs in _any_ language.
-
 Example   | Description |
 --------- | --------- |
 [Buckets](multicloud-ts-buckets) | Use a single Pulumi program to provision resources in both AWS and GCP.
 
-[Use Pulumi AI](https://www.pulumi.com/ai/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
+[Use Pulumi Neo](https://www.pulumi.com/product/agents/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
 
 ## F5
 
@@ -485,7 +483,7 @@ Example   | Description |
 --------- | --------- |
 [BigIP Local Traffic Manager](f5bigip-ts-ltm-pool) | Provide load balancing via an F5 BigIP appliance to backend HTTP instances.
 
-[Use Pulumi AI](https://www.pulumi.com/ai/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
+[Use Pulumi Neo](https://www.pulumi.com/product/agents/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
 
 ## Twilio
 
@@ -497,7 +495,7 @@ Example   | Description |
 --------- | --------- |
 [Component](twilio-ts-component) | Create a custom Component Resource to parse incoming messages from Twilio.
 
-[Use Pulumi AI](https://www.pulumi.com/ai/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
+[Use Pulumi Neo](https://www.pulumi.com/product/agents/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
 
 ## Linode
 
@@ -509,7 +507,7 @@ Example   | Description |
 --------- | --------- |
 [Web Server](linode-js-webserver) | Build a web server on Linode.
 
-[Use Pulumi AI](https://www.pulumi.com/ai/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
+[Use Pulumi Neo](https://www.pulumi.com/product/agents/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
 
 ## Testing
 
@@ -524,7 +522,7 @@ Example   | Description |
 [Testing with Policies](testing-pac-ts)          | Tests based on Policy-as-Code in TypeScript.
 [Integration Testing in Go](testing-integration) | Deploy-check-destroy tests in Go.
 
-[Use Pulumi AI](https://www.pulumi.com/ai/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
+[Use Pulumi Neo](https://www.pulumi.com/product/agents/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=pulumi-examples) to build a new example in _any_ language.
 
 ## Automation API
 
@@ -537,7 +535,7 @@ Example   | Description |
 Engage with our community to elevate your developer experience:
 
 - **Join our online [Pulumi Community on Slack](https://slack.pulumi.com/?utm_campaign=pulumi-pulumi-examples-repo&utm_source=github.com&utm_medium=welcome-slack)** - Interact with thousands of Pulumi developers for collaborative problem-solving and knowledge-sharing!
-- **Join a [Local Pulumi User Groups (PUGs)](https://www.meetup.com/pro/pugs/)**-  Attend tech-packed meetups and hands-on virtual or in-person workshops.
+- **Join a [Local Pulumi User Groups (PUGs)](https://luma.com/pulumi)**-  Attend tech-packed meetups and hands-on virtual or in-person workshops.
 - **Follow [@PulumiCorp](https://twitter.com/PulumiCorp) on X (Twitter)** - Get real-time updates, technical insights, and sneak peeks into the latest features.
 - **Subscribe to our YouTube Channel, [PulumiTV](https://www.youtube.com/@PulumiTV)** - Learn about AI / ML essentials, launches, workshops, demos and more.
 - **Follow our [LinkedIn](https://www.linkedin.com/company/pulumi/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=examples-community)** - Uncover company news, achievements, and behind-the-scenes glimpses.
@@ -556,7 +554,7 @@ Delve deeper into our project with additional resources:
 - [Documentation](https://www.pulumi.com/docs/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=examples-resources): Learn about Pulumi concepts, follow user guides, and consult the reference documentation.
 - [Pulumi Blog](https://www.pulumi.com/blog/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=examples-resources) - Stay in the loop with our latest tech announcements, insightful articles, and updates.
 - [Registry](https://www.pulumi.com/registry/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=examples-resources): Search for packages and learn about the supported resources you need. Install the package directly into your project, browse the API documentation, and start building.
-- [Try Pulumi AI](https://www.pulumi.com/ai/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=examples-resources) - Use natural-language prompts to generate Pulumi infrastructure-as-code programs in any language.
+- [Try Pulumi Neo](https://www.pulumi.com/product/agents/?utm_campaign=pulumi-examples-github-repo&utm_source=github.com&utm_medium=examples-resources) - Use natural-language prompts to generate Pulumi infrastructure-as-code programs in any language.
 
 ## Pulumi roadmap
 

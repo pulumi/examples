@@ -59,8 +59,8 @@ If you want to configure the optional DigitalOcean DNS records at the end, you w
      +   └─ digitalocean:index:DnsRecord          do-domain-cname  created
 
     Outputs:
-     + kubeconfig: "..."
      + ingressIp : "157.230.199.202"
+     + kubeconfig: [secret]
 
     Resources:
         + 7 created

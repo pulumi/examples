@@ -26,14 +26,14 @@ const cluster = new digitalocean.KubernetesCluster("do-cluster", {
 // so we look up the cluster by name and get the current kubeconfig after
 // initial provisioning. You'll notice that the `certificate-authority-data`
 // field changes on every `pulumi update`.
-const kubeconfig = cluster.status.apply(status => {
+export const kubeconfig = pulumi.secret(cluster.status.apply(status => {
     if (status === "running") {
         const clusterDataSource = cluster.name.apply(name => digitalocean.getKubernetesCluster({name}));
         return clusterDataSource.kubeConfigs[0].rawConfig;
     } else {
         return cluster.kubeConfigs[0].rawConfig;
     }
-});
+}));
 
 // Now lets actually deploy an application to our new cluster. We begin
 // by creating a new "Provider" object that uses our kubeconfig above,

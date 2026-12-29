@@ -179,5 +179,8 @@ invoke_permission = aws.lambda_.Permission(
     source_arn=stage.execution_arn.apply(lambda arn: arn + "*/*"),
 )
 
+# Export the name of the Lambda function, to find its logs
+pulumi.export("function_name", lambda_func.name)
+
 # Export the https endpoint of the running Rest API
 pulumi.export("endpoint", stage.invoke_url.apply(lambda url: url + custom_stage_name))

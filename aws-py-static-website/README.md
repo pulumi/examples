@@ -111,6 +111,8 @@ pulumi destroy
 pulumi stack rm
 ```
 
+> **Note:** CloudFront writes its logs to an S3 bucket. If `pulumi destroy` fails because this bucket is not empty, remove its contents in the AWS Console or with the AWS CLI, then try again.
+
 ## Troubleshooting
 
 ### Scary HTTPS warning
@@ -159,7 +161,7 @@ aws s3 sync ./www/ s3://example-bucket/
 
 ## Preview behavior and apply checklist
 
-This repo includes `Pulumi.preview.yaml` with safe preview defaults so you can run `pulumi preview` without a real domain. During preview, some values are stubbed and DNS lookups may be skipped. Before running `pulumi up`, set real config values:
+The program looks up the domain in Route53, also during a preview. Before running `pulumi preview` or `pulumi up`, set real config values:
 
 ```bash
 pulumi config set aws-py-static-website:targetDomain <your-domain>

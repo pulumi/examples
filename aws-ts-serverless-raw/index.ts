@@ -135,5 +135,8 @@ const invokePermission = new aws.lambda.Permission("api-lambda-permission", {
     sourceArn: pulumi.interpolate `${deployment.executionArn}*/*`,
 });
 
+// Export the name of the Lambda function, to find its logs
+export const functionName = lambda.name;
+
 // Export the https endpoint of the running Rest API
 export const endpoint = pulumi.interpolate `${deployment.invokeUrl}${stageName}`;

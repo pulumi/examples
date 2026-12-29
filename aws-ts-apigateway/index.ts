@@ -60,3 +60,4 @@ const endpoint = new apigateway.RestAPI("hello-world", {
 });
 
 exports.endpoint = endpoint.url;
+exports.functionName = getHandler.name;
