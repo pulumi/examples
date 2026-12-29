@@ -8,5 +8,17 @@ template:
       default: public
     azure:subscriptionId:
       description: The Azure Subscription to deploy into
+    location:
+      description: The Azure region to deploy into
+      default: EastUS
+    failoverLocation:
+      description: The Azure region for the failover of the database
+      default: EastUS2
+    nodeCount:
+      description: The number of nodes in the cluster
+      default: 2
+    nodeSize:
+      description: The VM size of the nodes
+      default: Standard_D2als_v7
     sshPublicKey:
       description: Your SSH public key (generate with `ssh-keygen -t rsa -f key.rsa`)

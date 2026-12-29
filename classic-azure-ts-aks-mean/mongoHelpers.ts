@@ -51,7 +51,7 @@ export function parseConnString(
             username: toBase64(username),
             password: toBase64(encodeURIComponent(password)),
             database: toBase64(database === "" ? "test" : database),
-            options: toBase64(options),
+            options: toBase64(options ?? ""),
         };
         return connector;
     });
