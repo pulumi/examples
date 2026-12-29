@@ -151,7 +151,11 @@ export class KedaStorageQueueHandler extends pulumi.ComponentResource {
                     },
                 }],
             },
-        }, { provider: args.service.k8sProvider, parent: this });
+        }, {
+            provider: args.service.k8sProvider,
+            parent: this,
+            dependsOn: args.service, // The KEDA chart installs the type ScaledObject.
+        });
 
         this.registerOutputs();
     }
