@@ -2,6 +2,7 @@
     "name": "pac-ts-eks-tests",
     "version": "0.0.1",
     "dependencies": {
+        "@aws-sdk/client-ec2": "^3.0.0",
         "@pulumi/aws": "7.23.0",
         "@pulumi/eks": "^4.0.0",
         "@pulumi/policy": "latest",

@@ -1,7 +1,7 @@
 # Stack validation example in TypeScript
 
 This provides an example of a stack validation policy.
-See [Policy as Code Core Concepts](https://www.pulumi.com/docs/guides/crossguard/core-concepts/) for more information.
+See [Stack validation policies](https://www.pulumi.com/docs/discovery-governance/guides/write-a-policy-pack/#stack-validation-policies) for more information.
 
 In a nutshell, the key differences between stack validation policies and resource validation policies are:
 
@@ -62,5 +62,5 @@ The example in this folder checks two things:
 
 ## Learn more
 
-- [Policy as Code ("CrossGuard")](https://www.pulumi.com/docs/guides/crossguard/)
-- [Policy as Code Core Concepts](https://www.pulumi.com/docs/guides/crossguard/core-concepts/)
+- [Pulumi Policies](https://www.pulumi.com/docs/discovery-governance/concepts/policy-as-code/)
+- [Write a policy pack](https://www.pulumi.com/docs/discovery-governance/guides/write-a-policy-pack/)
