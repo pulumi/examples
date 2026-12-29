@@ -57,6 +57,7 @@ export class AksCluster extends pulumi.ComponentResource {
                 name: "aksagentpool",
                 nodeCount: args.vmCount,
                 vmSize: args.vmSize,
+                temporaryNameForRotation: "akstemp", // Necessary to change the VM size of an existing pool.
                 osDiskSizeGb: 30,
                 vnetSubnetId: subnet.id,
             },
