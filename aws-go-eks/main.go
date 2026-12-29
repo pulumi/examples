@@ -139,7 +139,7 @@ func main() {
 			return err
 		}
 
-		kubeconfig := generateKubeconfig(eksCluster.Endpoint, eksCluster.CertificateAuthority.Data().Elem(), eksCluster.Name)
+		kubeconfig := generateKubeconfig(eksCluster.Endpoint, eksCluster.CertificateAuthority.Data().Elem(), eksCluster.Name, eksCluster.Region)
 
 		ctx.Export("kubeconfig", kubeconfig)
 		k8sProvider, err := kubernetes.NewProvider(ctx, "k8sprovider", &kubernetes.ProviderArgs{
@@ -222,7 +222,7 @@ func main() {
 }
 
 // Create the KubeConfig Structure as per https://docs.aws.amazon.com/eks/latest/userguide/create-kubeconfig.html
-func generateKubeconfig(clusterEndpoint pulumi.StringOutput, certData pulumi.StringOutput, clusterName pulumi.StringOutput) pulumi.StringOutput {
+func generateKubeconfig(clusterEndpoint pulumi.StringOutput, certData pulumi.StringOutput, clusterName pulumi.StringOutput, region pulumi.StringOutput) pulumi.StringOutput {
 	return pulumi.Sprintf(`{
         "apiVersion": "v1",
         "clusters": [{
@@ -252,11 +252,13 @@ func generateKubeconfig(clusterEndpoint pulumi.StringOutput, certData pulumi.Str
                         "get-token",
                         "--cluster-name",
                         "%s",
+                        "--region",
+                        "%s",
                     ],
                 },
             },
         }],
-    }`, clusterEndpoint, certData, clusterName)
+    }`, clusterEndpoint, certData, clusterName, region)
 }
 
 func toPulumiStringArray(a []string) pulumi.StringArrayInput {

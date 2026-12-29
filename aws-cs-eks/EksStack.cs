@@ -14,7 +14,7 @@ using AppsV1 = Pulumi.Kubernetes.Apps.V1;
 class EksStack : Stack
 {
     private Output<string> GenerateKubeconfig(Output<string> clusterEndpoint, Output<string> certData,
-        Output<string> clusterName)
+        Output<string> clusterName, Output<string> region)
     {
         return Output.Format($@"{{
         ""apiVersion"": ""v1"",
@@ -45,6 +45,8 @@ class EksStack : Stack
                         ""get-token"",
                         ""--cluster-name"",
                         ""{clusterName}"",
+                        ""--region"",
+                        ""{region}"",
                         ""--output"",
                         ""json"",
                     ],
@@ -188,7 +190,7 @@ class EksStack : Stack
 
         this.Kubeconfig = GenerateKubeconfig(cluster.Endpoint,
             cluster.CertificateAuthority.Apply(x => x.Data ?? ""),
-            cluster.Name);
+            cluster.Name, cluster.Region);
 
         var k8sProvider = new K8s.Provider("k8s-provider", new K8s.ProviderArgs
         {

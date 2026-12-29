@@ -42,6 +42,8 @@ def generate_kube_config(eks_cluster):
                                 "get-token",
                                 "--cluster-name",
                                 eks_cluster.name,
+                                "--region",
+                                eks_cluster.region,
                                 "--output",
                                 "json",
                             ],
