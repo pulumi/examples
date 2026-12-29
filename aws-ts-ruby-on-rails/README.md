@@ -8,9 +8,9 @@ It creates a single EC2 virtual machine instance and uses a local MySQL database
 
 ## Prerequisites
 
-1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/)
-2. [Configure AWS credentials](https://www.pulumi.com/docs/intro/cloud-providers/aws/setup/)
-3. [Install Node.js](https://www.pulumi.com/docs/intro/languages/javascript/)
+1. [Install Pulumi](https://www.pulumi.com/docs/install/)
+2. [Configure AWS credentials](https://www.pulumi.com/registry/packages/aws/installation-configuration/)
+3. [Install Node.js](https://www.pulumi.com/docs/iac/languages-sdks/javascript/)
 
 ## Deploying the example
 
