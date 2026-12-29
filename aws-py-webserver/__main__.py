@@ -8,7 +8,7 @@ size = "t2.micro"
 ami = aws.ec2.get_ami(
     most_recent=True,
     owners=["amazon"],
-    filters=[{"name": "name", "values": ["amzn2-ami-hvm-*"]}],
+    filters=[{"name": "name", "values": ["amzn2-ami-hvm-*-x86_64-gp2"]}],
 )
 
 group = aws.ec2.SecurityGroup(
