@@ -39,7 +39,7 @@ lambda_function = aws.lambda_.Function(
             ".": pulumi.FileArchive("./app"),
         }
     ),
-    runtime="nodejs12.x",
+    runtime="nodejs24.x",
     role=lambda_role.arn,
     handler="index.handler",
 )

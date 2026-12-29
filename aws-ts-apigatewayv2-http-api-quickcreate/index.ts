@@ -31,7 +31,7 @@ const lambda = new aws.lambda.Function("lambdaFunction", {
   code: new pulumi.asset.AssetArchive({
     ".": new pulumi.asset.FileArchive("./app"),
   }),
-  runtime: "nodejs12.x",
+  runtime: "nodejs24.x",
   role: lambdaRole.arn,
   handler: "index.handler",
 });
