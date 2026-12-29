@@ -7,7 +7,7 @@ This example Pulumi application runs two containers locally, one Redis container
 
 ## Prerequisites
 
-1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/)
+1. [Install Pulumi](https://www.pulumi.com/docs/install/)
 2. [Install .NET](https://www.pulumi.com/docs/iac/languages-sdks/dotnet/), version 10
 3. [Install Docker](https://docs.docker.com/get-docker/) and have it running
 
