@@ -45,7 +45,7 @@ by Pulumi Cloud. It then echos the event to Slack.
     pulumi config set slackChannel <your-channel>
     ```
 
-1. (Optional) Set the shared secret for your app. Webhook deliveries can optionally be signed with a shared secret token. The shared secret is given to Pulumi, and will be used to verify the contents of the message. Choose a long random value, and enter the same value as the `Secret` when you create the Pulumi webhook below.
+1. (Optional) Set the shared secret for your app. Webhook deliveries can optionally be signed with a shared secret token. The shared secret is given to Pulumi, and will be used to verify the contents of the message. Without this value, the app does not examine who sent a request. Choose a long random value, and enter the same value as the `Secret` when you create the Pulumi webhook below.
 
     ```bash
     pulumi config set sharedSecret --secret <your-secret>

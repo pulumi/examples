@@ -16,11 +16,12 @@ const stackConfig = {
 
 // The function reads the secrets from its environment. Thus, the secrets are not in the code of the function, and
 // Pulumi encrypts them in the state.
+const sharedSecret = config.getSecret("sharedSecret");
 const environment = {
     variables: {
         // Webhook secret used to authenticate messages. Must match the value on the
         // webhook's settings.
-        SHARED_SECRET: config.getSecret("sharedSecret")!,
+        ...(sharedSecret && { SHARED_SECRET: sharedSecret }),
 
         SLACK_WEBHOOK: config.requireSecret("slackWebhook"),
     },
