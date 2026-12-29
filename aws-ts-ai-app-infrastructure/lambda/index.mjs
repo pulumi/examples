@@ -8,7 +8,8 @@ export const handler = async (event) => {
 
     const payload = {
         anthropic_version: "bedrock-2023-05-31",
-        max_tokens: 256,
+        // The model can think before it answers, and its thinking counts toward this limit.
+        max_tokens: 4096,
         messages: [{ role: "user", content: [{ type: "text", text: prompt }] }],
     };
 
@@ -20,9 +21,11 @@ export const handler = async (event) => {
     }));
 
     const result = JSON.parse(new TextDecoder().decode(response.body));
+    // The first block of the answer can be the model's thinking, which comes before the text.
+    const answer = result.content?.find((block) => block.type === "text");
     return {
         statusCode: 200,
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ text: result.content?.[0]?.text ?? "" }),
+        body: JSON.stringify({ text: answer?.text ?? "" }),
     };
 };
