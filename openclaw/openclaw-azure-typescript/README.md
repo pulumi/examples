@@ -20,7 +20,7 @@ Deploy [OpenClaw](https://docs.openclaw.ai/) on an Azure Virtual Machine with Ta
 3. [Install Node.js](https://www.pulumi.com/docs/intro/languages/javascript/)
 4. A **Tailscale account** with [HTTPS enabled](https://tailscale.com/kb/1153/enabling-https) in the admin console
 5. A **Tailscale auth key** -- generate a reusable key in the [Tailscale admin](https://login.tailscale.com/admin/settings/keys)
-6. An **Anthropic API key** from [console.anthropic.com](https://console.anthropic.com/)
+6. An **Anthropic API key** from [platform.claude.com](https://platform.claude.com/)
 
 ## Deploying the example
 
@@ -70,9 +70,9 @@ Deploy [OpenClaw](https://docs.openclaw.ai/) on an Azure Virtual Machine with Ta
 | `anthropicApiKey` | Yes (secret) | -- | Anthropic API key for Claude |
 | `tailscaleAuthKey` | Yes (secret) | -- | Tailscale auth key (reusable recommended) |
 | `tailnetDnsName` | Yes | -- | Your tailnet DNS name (e.g. `tailXXXXX.ts.net`) |
-| `vmSize` | No | `Standard_B2s` | Azure VM size |
+| `vmSize` | No | `Standard_B2als_v2` | Azure VM size |
 | `location` | No | `eastus` | Azure region |
-| `model` | No | `anthropic/claude-sonnet-4` | LLM model identifier |
+| `model` | No | `anthropic/claude-sonnet-5-6` | LLM model identifier |
 | `enableSandbox` | No | `true` | Enable Docker sandbox for code execution |
 | `gatewayPort` | No | `18789` | OpenClaw gateway port |
 | `browserPort` | No | `18791` | OpenClaw browser port |
@@ -81,14 +81,14 @@ Deploy [OpenClaw](https://docs.openclaw.ai/) on an Azure Virtual Machine with Ta
 
 ```yaml
 config:
-  openclaw-azure-typescript:vmSize: Standard_B2s
+  openclaw-azure-typescript:vmSize: Standard_B2als_v2
   openclaw-azure-typescript:location: eastus
   openclaw-azure-typescript:anthropicApiKey:
     secure: <your-anthropic-api-key>
   openclaw-azure-typescript:tailscaleAuthKey:
     secure: <your-tailscale-auth-key>
   openclaw-azure-typescript:tailnetDnsName: tailxxxxx.ts.net
-  openclaw-azure-typescript:model: anthropic/claude-sonnet-4
+  openclaw-azure-typescript:model: anthropic/claude-sonnet-5-6
   openclaw-azure-typescript:gatewayPort: 18789
   openclaw-azure-typescript:browserPort: 18791
   openclaw-azure-typescript:enableSandbox: true
@@ -140,21 +140,21 @@ SSH fallback: SSH (port 22) ──► Public IP ──► VM
 
 | VM Size | vCPU | RAM | Monthly Cost |
 |---------|------|-----|--------------|
-| Standard_B2s (default) | 2 | 4 GB | ~$30-35 |
-| Standard_D2s_v3 | 2 | 8 GB | ~$70-75 |
-| Standard_D2as_v5 | 2 | 8 GB | ~$65-70 |
+| Standard_B2als_v2 (default) | 2 | 4 GB | ~$51 |
+| Standard_D2s_v5 | 2 | 8 GB | ~$93 |
+| Standard_D2as_v5 | 2 | 8 GB | ~$86 |
 
-*Prices are approximate for East US region and include a 30 GB Premium SSD OS disk. Anthropic API costs are separate.*
+*Prices are approximate for East US region and include the 80 GB Premium SSD OS disk and the public IP address. Anthropic API costs are separate.*
 
-**Do not use** B1s or A-series VMs -- they have insufficient memory for OpenClaw.
+**Do not use** VM sizes with 1 GB of memory, such as Standard_B2ats_v2 -- this is not enough for OpenClaw.
 
 ### Cross-provider comparison
 
 | Provider | VM Type | vCPU | RAM | Monthly Cost |
 |----------|---------|------|-----|--------------|
-| **Azure** | Standard_B2s | 2 | 4 GB | ~$30-35 |
-| **AWS** | t3.medium | 2 | 4 GB | ~$33 |
-| **Hetzner** | cax21 | 4 | 8 GB | ~$7 |
+| **Azure** | Standard_B2als_v2 | 2 | 4 GB | ~$51 |
+| **AWS** | t3.small | 2 | 2 GB | ~$21 |
+| **Hetzner** | cpx12 | 1 | 2 GB | ~$14 |
 
 ## Accessing your instance
 
@@ -167,6 +167,13 @@ pulumi stack output tailscaleUrlWithToken --show-secrets
 ```
 
 Open this URL in your browser (you must be connected to the same Tailscale network).
+
+OpenClaw asks you to approve each new browser one time. Connect to the VM with SSH, and run these commands:
+
+```bash
+openclaw devices list
+openclaw devices approve <request-id>
+```
 
 ### SSH access
 
