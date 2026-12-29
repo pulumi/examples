@@ -15,12 +15,12 @@ const sqlUserPassword = config.requireSecret("sql-user-password");
 const awsConfig = new pulumi.Config("aws");
 const region = aws.config.region;
 
-// The database can only run in the availability zone of its volume. The nodes are distributed evenly across the zones
-// of these subnets, so with three nodes in at most three zones, each zone has a node
+// The database can only run in the availability zone of its volume, so all nodes are in this zone
+const zone = region + "a";
 const nodeSubnets = aws.ec2.getSubnetsOutput({
     filters: [
         { name: "default-for-az", values: ["true"] },
-        { name: "availability-zone", values: ["a", "b", "c"].map(zone => region + zone) },
+        { name: "availability-zone", values: [zone] },
     ],
 });
 
@@ -77,7 +77,7 @@ const ebsDriver = new aws.eks.Addon("ebs-driver", {
 const ebsVolume = new aws.ebs.Volume("storage-volume", {
     size: 1,
     type: "gp2",
-    availabilityZone: region + "a",
+    availabilityZone: zone,
     encrypted: true,
     tags: { "ebs.csi.aws.com/cluster": "true" },  // The policy of the driver only covers volumes with this tag
     }, {
