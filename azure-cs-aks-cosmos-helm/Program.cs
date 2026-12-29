@@ -26,9 +26,8 @@ class CosmosStack : Stack
         var myCluster = new AksCluster("demoaks", new AksClusterArgs
         {
             ResourceGroupName = resourceGroup.Name,
-            KubernetesVersion = "1.34.0",
             NodeCount = 1,
-            NodeSize = "Standard_D2_v2"
+            NodeSize = "Standard_D2als_v7"
         });
 
         var secretName = "mongo-secrets";
@@ -38,23 +37,19 @@ class CosmosStack : Stack
             Data = CosmosDBMongoDB.KubernetesSecretData(resourceGroup.Name, mongo.AccountName, mongo.DatabaseName)
         }, new CustomResourceOptions {Provider = myCluster.Provider});
 
-        var chart = new Chart("node", new ChartArgs
+        var chart = new Chart("node", new LocalChartArgs
         {
-            Chart = "node",
-            Version = "15.2.3",
-            FetchOptions = new ChartFetchArgs
-            {
-                Repo = "https://charts.bitnami.com/bitnami"
-            },
+            Path = "./node",
             Values =
             {
-                {"service", new {type = "LoadBalancer"}},
-                {"mongodb", new {enabled = false}},
-                {"externaldb", new {enabled = true, ssl = true, secretName = secretName}}
+                {"serviceType", "LoadBalancer"},
+                {"externaldb", new {secretName = secretName}}
             }
         }, new ComponentResourceOptions {Provider = myCluster.Provider});
 
-        var ip = chart.GetResource<Service>("node")
+        // Until the cluster exists, as in the first preview, the chart has no resources.
+        var ip = myCluster.KubeConfig
+            .Apply(_ => chart.GetResource<Service>("node"))
             .Apply(svc => svc.Status.Apply(s => s.LoadBalancer.Ingress[0].Ip));
         this.Endpoint = Output.Format($"http://{ip}");
     }
