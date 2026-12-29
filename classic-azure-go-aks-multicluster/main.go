@@ -99,6 +99,8 @@ func main() {
 					Name:      pulumi.String("aksagentpool"),
 					NodeCount: pulumi.Int(perClusterConfig.nodeCount),
 					VmSize:    pulumi.String(perClusterConfig.nodeSize),
+					// Necessary to change the VM size of an existing pool.
+					TemporaryNameForRotation: pulumi.String("akstemp"),
 				},
 				DnsPrefix: pulumi.String(fmt.Sprintf("%s-kube", ctx.Stack())),
 			}

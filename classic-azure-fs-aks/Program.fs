@@ -70,6 +70,7 @@ module Helpers =
                 Name = input "aksagentpool",
                 NodeCount = input nodeCount,
                 VmSize = input "Standard_D2als_v7",
+                TemporaryNameForRotation = input "akstemp", // Necessary to change the VM size of an existing pool.
                 OsDiskSizeGb = input 30,
                 VnetSubnetId = io subnet.Id
             )

@@ -49,6 +49,7 @@ for config in aks_cluster_config:
             name="aksagentpool",
             node_count=config["node_count"],
             vm_size=config["node_size"],
+            temporary_name_for_rotation="akstemp",  # Necessary to change the VM size of an existing pool.
         ),
         dns_prefix="sample-kube",
     )
