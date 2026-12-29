@@ -4,8 +4,12 @@
 package test
 
 import (
+	"crypto/hmac"
+	"crypto/sha256"
 	"encoding/base64"
+	"encoding/hex"
 	"fmt"
+	"net/http"
 	"path"
 	"strings"
 	"testing"
@@ -437,6 +441,7 @@ func TestAccAwsTsHelloFargate(t *testing.T) {
 }
 
 func TestAccAwsTsPulumiWebhooks(t *testing.T) {
+	sharedSecret := "test-shared-secret"
 	test := getAWSBase(t).
 		With(integration.ProgramTestOptions{
 			Dir: path.Join(getCwd(t), "..", "..", "aws-ts-pulumi-webhooks"),
@@ -444,6 +449,24 @@ func TestAccAwsTsPulumiWebhooks(t *testing.T) {
 				"cloud:provider":                      "aws",
 				"aws-ts-pulumi-webhooks:slackChannel": "general",
 				"aws-ts-pulumi-webhooks:slackWebhook": "https://hooks.slack.com/services/T00000000/B00000000/XXXXXXXXXXXXXXXXXXXXXXXX",
+				"aws-ts-pulumi-webhooks:sharedSecret": sharedSecret,
+			},
+			ExtraRuntimeValidation: func(t *testing.T, stack integration.RuntimeValidationStackInfo) {
+				url := stack.Outputs["url"]
+				body := `{"user":{"name":"test"}}`
+				mac := hmac.New(sha256.New, []byte(sharedSecret))
+				mac.Write([]byte(body))
+				signature := hex.EncodeToString(mac.Sum(nil))
+				wrongSignature := strings.Repeat("0", len(signature))
+
+				badRequest := func(status int) bool { return status == http.StatusBadRequest }
+				helpers.AssertHTTPPostStatus(t, url, nil, body, badRequest)
+				helpers.AssertHTTPPostStatus(t, url, map[string]string{"Pulumi-Webhook-Signature": "short"}, body, badRequest)
+				helpers.AssertHTTPPostStatus(t, url, map[string]string{"Pulumi-Webhook-Signature": wrongSignature}, body, badRequest)
+
+				// The app accepts this request, and then Slack rejects the webhook URL of this test.
+				helpers.AssertHTTPPostStatus(t, url, map[string]string{"Pulumi-Webhook-Signature": signature}, body,
+					func(status int) bool { return status == http.StatusOK || status == http.StatusBadGateway })
 			},
 		})
 
