@@ -35,6 +35,8 @@ export class FileBucket {
             // New buckets block public policies by default, so allow them before setting the policy
             const publicAccessBlock = new aws.s3.BucketPublicAccessBlock("public-access-block", {
                 bucket: this.bucket.bucket,
+                blockPublicAcls: true,
+                ignorePublicAcls: true,
                 blockPublicPolicy: false,
                 restrictPublicBuckets: false,
             });
