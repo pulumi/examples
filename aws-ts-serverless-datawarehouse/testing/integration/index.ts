@@ -5,6 +5,7 @@ import { CommandResult, execCommand } from "./execute";
 export class PulumiRunner {
 
     private stackName: string;
+    private stackCreated = false;
     private outputs: { [key: string]: string } = {};
     private pulumiProjDir: string;
     private config: string[];
@@ -24,6 +25,7 @@ export class PulumiRunner {
             if (!initResult.success) {
                 return Promise.resolve({ success: false, error: initResult.error });
             }
+            this.stackCreated = true;
 
             const upResult = await this.up();
             if (!upResult.success) {
@@ -41,6 +43,10 @@ export class PulumiRunner {
     }
 
     public async teardown(): Promise<RunnerResult> {
+        // If `pulumi stack init` failed, a stack with this name can belong to a different run.
+        if (!this.stackCreated) {
+            return { success: true };
+        }
         try {
             const destroyResult = await this.destroy();
             if (!destroyResult.success) {
