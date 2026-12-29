@@ -46,31 +46,30 @@ A sample for interacting with Twilio SMS. This sample includes a custom Componen
     ```
 
     ```
-    Previewing update of stack 'url-shortener-dev'
+    Previewing update (twilio-test):
     ...
 
-    Updating stack 'twilio-dev'
-    Performing changes:
+    Updating (twilio-test):
 
-        Type                                 Name                                        Status      Info
-    +   pulumi:pulumi:Stack                  aws-serverless-twilio-component-twilio-dev  created
-    +   ├─ twilio:rest:IncomingPhoneNumber   twilio-example                              created
-    +   │  └─ aws-serverless:apigateway:API  twilio-example-api                          created
-    +   │     ├─ aws:apigateway:RestApi      twilio-example-api                          created
-    +   │     ├─ aws:apigateway:Deployment   twilio-example-api                          created
-    +   │     ├─ aws:lambda:Permission       twilio-example-api-c9e56dfd                 created
-    +   │     └─ aws:apigateway:Stage        twilio-example-api                          created
-    +   └─ aws:serverless:Function           twilio-example-apic9e56dfd                  created
-    +      ├─ aws:iam:Role                   twilio-example-apic9e56dfd                  created
-    +      ├─ aws:iam:RolePolicyAttachment   twilio-example-apic9e56dfd-32be53a2         created
-    +      └─ aws:lambda:Function            twilio-example-apic9e56dfd                  created
+         Type                                Name                             Status
+     +   pulumi:pulumi:Stack                 twilio-ts-component-twilio-test  created (23s)
+     +   └─ twilio:rest:IncomingPhoneNumber  twilio-example                   created (18s)
+     +      ├─ aws:iam:Role                  twilio-example-sms               created (0.16s)
+     +      ├─ aws:iam:RolePolicyAttachment  twilio-example-sms-58ed699a      created (0.01s)
+     +      ├─ aws:lambda:Function           twilio-example-sms               created (5s)
+     +      └─ aws-apigateway:index:RestAPI  twilio-example-api               created (8s)
+     +         ├─ aws:apigateway:RestApi     twilio-example-api               created (0.65s)
+     +         ├─ aws:apigateway:Deployment  twilio-example-api               created (0.13s)
+     +         ├─ aws:lambda:Permission      twilio-example-api-5a1bf149      created (0.13s)
+     +         └─ aws:apigateway:Stage       twilio-example-api               created (0.04s)
 
-    ---outputs:---
-    smsUrl: "https://k44yktdqf8.execute-api.us-west-2.amazonaws.com/stage/sms"
+    Outputs:
+        smsUrl: "https://k44yktdqf8.execute-api.us-west-2.amazonaws.com/stage/sms"
 
-    info: 11 changes performed:
-        + 11 resources created
-    Update duration: 27.155440706s
+    Resources:
+        + 10 created
+
+    Duration: 25s
     ```
 
 6. Send an SMS message to the phone number you have registered with Twilio, or make a request by hand with cURL (you may wish to pass additional data with your request, see https://www.twilio.com/docs/sms/twiml#request-parameters for the complete set of data that Twilio sends):
@@ -87,8 +86,8 @@ To clean up resources, run `pulumi destroy` and answer the confirmation question
 
 This example builds and uses a custom `pulumi.CustomResource` to make it easy to spin up a SMS handler on Twilio. It could be extended to support Voice as well, by adding an additional handler to `twilio.IncomingPhoneNumberArgs`.
 
-The custom resource itself is in [`twilio.ts`](./twilio.ts) and handles the work to use `@pulumi/aws-serverless` to create a REST endpoint with `serverless.apigateway.API`. The handler registered with API Gateway does some of the tedious work of decoding the incoming event data and then delegates to the actual handler provided to the custom resource.
+The custom resource itself is in [`twilio.ts`](./twilio.ts) and handles the work to use `@pulumi/aws-apigateway` to create a REST endpoint with `apigateway.RestAPI`. The handler registered with API Gateway does some of the tedious work of decoding the incoming event data and then delegates to the actual handler provided to the custom resource.
 
 In addition, at deployment time, the custom resource uses the Twilio SDK to update the SMS Handler for the provided phone number, instead of forcing you to register it by hand in the Twilio console.
 
-Twilio can handle either responses with `text/plain` or `application/xml` Content-Types (when `application/xml` is used, Twilio treats the response as TwiML). `serverless.apigateway.API` defaults to `application/json`, which will cause Twilio to fail to process the response, so we explicitly set the Content-Type header to `text/plain` in this example.
+Twilio can handle either responses with `text/plain` or `application/xml` Content-Types (when `application/xml` is used, Twilio treats the response as TwiML). Responses default to `application/json`, which will cause Twilio to fail to process the response, so we explicitly set the Content-Type header to `text/plain` in this example.
