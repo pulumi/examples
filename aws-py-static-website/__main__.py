@@ -57,9 +57,9 @@ content_bucket_website = pulumi_aws.s3.BucketWebsiteConfiguration(
 content_bucket_public_access_block = pulumi_aws.s3.BucketPublicAccessBlock(
     "content-bucket",
     bucket=content_bucket.bucket,
-    block_public_acls=False,
+    block_public_acls=True,
     block_public_policy=False,
-    ignore_public_acls=False,
+    ignore_public_acls=True,
     restrict_public_buckets=False,
 )
 

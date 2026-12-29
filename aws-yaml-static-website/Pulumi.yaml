@@ -17,9 +17,9 @@ resources:
         indexDocument: index.html
       # New buckets block public access by default, and S3 then rejects the public policy below.
       publicAccessBlockConfiguration:
-        blockPublicAcls: false
+        blockPublicAcls: true
         blockPublicPolicy: false
-        ignorePublicAcls: false
+        ignorePublicAcls: true
         restrictPublicBuckets: false
   index.html:
     type: aws:s3:BucketObject

@@ -213,6 +213,7 @@ const distributionArgs: aws.cloudfront.DistributionArgs = {
     // You can customize error responses. When CloudFront receives an error from the origin (e.g. S3 or some other
     // web service) it can return a different error code, and return the response for a different resource.
     // For a file that does not exist, S3 answers 403 and not 404, because CloudFront has no permission to list the bucket.
+    // If all pages show 404.html, examine the bucket policy: an incorrect policy also causes the error 403.
     customErrorResponses: [
         { errorCode: 403, responseCode: 404, responsePagePath: "/404.html" },
     ],
