@@ -142,7 +142,12 @@ function buildVMScaleSetApp({ cosmosAccount, database, container, opts }: Global
                 storageAccountType: "Standard_LRS",
             },
             upgradeMode: "Automatic",
-        }, { dependsOn: [rule], ...opts });
+        }, {
+            dependsOn: [rule],
+            // The autoscale setting changes the number of machines.
+            ignoreChanges: ["instances"],
+            ...opts,
+        });
 
         const autoscale = new azure.monitoring.AutoscaleSetting(`as-${location}`, {
             resourceGroupName: resourceGroup.name,
