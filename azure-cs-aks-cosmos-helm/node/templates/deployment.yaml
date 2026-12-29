@@ -20,7 +20,7 @@ spec:
         - name: node
           image: node:24-alpine
           workingDir: /home/node
-          command: ["sh", "-c", "npm install express@5 mongoose@9 && NODE_ENV=production node server.mjs"]
+          command: ["sh", "-c", "npm install --ignore-scripts express@5 mongoose@9 && NODE_ENV=production node server.mjs"]
           envFrom:
             - prefix: MONGO_
               secretRef:
