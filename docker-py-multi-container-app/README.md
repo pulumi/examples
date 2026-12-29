@@ -27,7 +27,7 @@ This example Pulumi application runs two containers locally, one Redis container
     pip install -r requirements.txt
     ```
 
-1.  Preview and deploy the app via `pulumi up`. The preview will take a few minutes, as it builds a Docker container.
+1.  Preview and deploy the app via `pulumi up`. The update will take a few minutes, as it builds a Docker container.
 
     ```bash
     pulumi up
@@ -40,7 +40,7 @@ This example Pulumi application runs two containers locally, one Redis container
 
         Type                         Name                               Status
     +   pulumi:pulumi:Stack          docker-py-multi-container-app-dev  created
-    +   ├─ docker:image:Image        app_image                          create
+    +   ├─ docker:index:Image        app_image                          create
     +   ├─ docker:index:RemoteImage  redis_image                        create
     +   ├─ docker:index:Network      network                            create
     +   ├─ docker:index:Container    redis_container                    create
