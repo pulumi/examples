@@ -49,8 +49,8 @@ lambda_role_policy = aws.iam.RolePolicy(
     }""",
 )
 
-# Create a Lambda function, using the code from `mention_processing_lambda.py`. The packages that this
-# code imports are part of the Python runtime of AWS Lambda.
+# Create a Lambda function, using the code from `mention_processing_lambda.py`. The packages that
+# this code imports are part of the Python runtime of AWS Lambda.
 lambda_func = aws.lambda_.Function(
     "mention-processing-lambda",
     role=iam.lambda_role.arn,
