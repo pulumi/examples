@@ -90,7 +90,7 @@ export class PulumiRunner {
             };
             const outputResult = await execCommand("pulumi", ["stack", "output", "--stack", this.stackName, "--cwd", this.pulumiProjDir, "--json"], undefined, onStdOut);
             if (!outputResult.success) {
-                throw new Error("Failed to get stack outputs: ${outputResult.error}");
+                throw new Error(`Failed to get stack outputs: ${outputResult.error}`);
             }
 
             const json = result.join();

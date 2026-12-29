@@ -90,11 +90,10 @@ const aggregationFunction = async (event: EventRuleEvent) => {
     const date = moment(event.time);
     const partitionKey = date.utc().format("YYYY/MM/DD/HH");
     const getAggregateQuery = (table: string) => `select count(*) from ${databaseName.get()}.${table} where inserted_at='${partitionKey}'`;
-    const clicksPromise = runAthenaQuery(getAggregateQuery(clicksTableName), bucketUri, region);
-    const impressionsPromise = runAthenaQuery(getAggregateQuery(impressionsTableName), bucketUri, region);
-
-    const clickRows = await clicksPromise;
-    const impressionRows = await impressionsPromise;
+    const [clickRows, impressionRows] = await Promise.all([
+        runAthenaQuery(getAggregateQuery(clicksTableName), bucketUri, region),
+        runAthenaQuery(getAggregateQuery(impressionsTableName), bucketUri, region),
+    ]);
     const clickCount = clickRows[0][0];
     const impressionsCount = impressionRows[0][0];
     const data = `{ "event_type": "${clicksTableName}", "count": ${clickCount}, "time": "${partitionKey}" }\n{ "event_type": "${impressionsTableName}", "count": ${impressionsCount}, "time": "${partitionKey}"}`;

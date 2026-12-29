@@ -29,6 +29,7 @@ export const runAthenaQuery = async (query: string, outputLocation: string, regi
     }
 
     const { ResultSet } = await athena.getQueryResults({ QueryExecutionId });
-    const rows: any[] = ResultSet.Rows.slice(1);
+    // A statement such as ALTER TABLE can have no rows
+    const rows: any[] = (ResultSet?.Rows ?? []).slice(1);
     return rows.map(row => row.Data.map((column: any) => column.VarCharValue));
 };
