@@ -3,12 +3,12 @@
 import pulumi
 import pulumi_aws as aws
 
-size = "t2.micro"
+size = "t3.micro"
 
 ami = aws.ec2.get_ami(
     most_recent=True,
     owners=["amazon"],
-    filters=[{"name": "name", "values": ["amzn2-ami-hvm-*"]}],
+    filters=[{"name": "name", "values": ["al2023-ami-2023.*-x86_64"]}],
 )
 
 group = aws.ec2.SecurityGroup(
@@ -24,10 +24,10 @@ group = aws.ec2.SecurityGroup(
     ],
 )
 
-user_data = """
-#!/bin/bash
+user_data = """#!/bin/bash
+mkdir -p /srv/www && cd /srv/www || exit 1
 echo "Hello, World!" > index.html
-nohup python -m SimpleHTTPServer 80 >/dev/null 2>&1 &
+nohup python3 -m http.server 80 >/dev/null 2>&1 &
 """
 
 server = aws.ec2.Instance(
