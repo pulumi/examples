@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# stop at the first error, so that the deployment fails too; after that, the script can run again
+# stop at the first error, so that the deployment fails too; after such a failure, the script can run again
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 
