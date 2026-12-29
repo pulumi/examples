@@ -147,6 +147,7 @@ class LlmServer(pulumi.ComponentResource):
                             k8s.core.v1.ContainerArgs(
                                 name=name,
                                 image=image,
+                                image_pull_policy="Always",  # The tag moves to each new build.
                                 args=args,
                                 ports=[
                                     k8s.core.v1.ContainerPortArgs(container_port=_INTERNAL_PORT)
