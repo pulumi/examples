@@ -17,13 +17,12 @@ resource_group = resources.ResourceGroup("rg")
 ad_app = azuread.Application("app", display_name="app")
 
 
-ad_sp = azuread.ServicePrincipal("service-principal", application_id=ad_app.application_id)
+ad_sp = azuread.ServicePrincipal("service-principal", client_id=ad_app.client_id)
 
 
 ad_sp_password = azuread.ServicePrincipalPassword(
     "sp-password",
     service_principal_id=ad_sp.id,
-    value=config.password,
     end_date="2099-01-01T00:00:00Z",
 )
 
@@ -31,11 +30,6 @@ ad_sp_password = azuread.ServicePrincipalPassword(
 k8s_cluster = containerservice.ManagedCluster(
     "cluster",
     resource_group_name=resource_group.name,
-    addon_profiles={
-        "KubeDashboard": {
-            "enabled": True,
-        },
-    },
     agent_pool_profiles=[
         {
             "count": config.node_count,
@@ -64,7 +58,7 @@ k8s_cluster = containerservice.ManagedCluster(
     },
     node_resource_group="node-resource-group",
     service_principal_profile={
-        "client_id": ad_app.application_id,
+        "client_id": ad_app.client_id,
         "secret": ad_sp_password.value,
     },
 )

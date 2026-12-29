@@ -16,10 +16,10 @@ template:
       description: Your tailnet DNS name (e.g. tailXXXXX.ts.net)
     instanceType:
       description: The EC2 instance type
-      default: t3.medium
+      default: t3.small
     model:
       description: The LLM model identifier
-      default: anthropic/claude-sonnet-4
+      default: anthropic/claude-sonnet-5-6
     enableSandbox:
       description: Enable the Docker sandbox for code execution
       default: true

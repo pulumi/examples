@@ -1,4 +1,4 @@
-FROM amazon/aws-lambda-nodejs:22@sha256:5121ae7070aa4b374309e4a07b8ed6962df7b34b71953425b01b55fa99ff40e9
+FROM public.ecr.aws/lambda/nodejs:24-x86_64@sha256:4beece48100cec054ed2894c202b97f0eb8a18144497bff59f09c537dd420839
 ARG FUNCTION_DIR="/var/task"
 
 # Install tar and xz

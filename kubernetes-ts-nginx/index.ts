@@ -15,7 +15,7 @@ const nginxDeployment = new k8s.apps.v1.Deployment("nginx-deployment", {
             spec: {
                 containers: [{
                     name: "nginx",
-                    image: "nginx:1.7.9",
+                    image: "nginx:1.30",
                     ports: [{ containerPort: 80 }],
                 }],
             },

@@ -7,9 +7,6 @@ using Pulumi.AzureAD;
 using Pulumi.AzureNative.Resources;
 using Pulumi.AzureNative.ContainerService;
 using Pulumi.AzureNative.ContainerService.Inputs;
-using ManagedCluster = Pulumi.AzureNative.ContainerService.ManagedCluster;
-using ManagedClusterArgs = Pulumi.AzureNative.ContainerService.ManagedClusterArgs;
-using Pulumi.AzureNative.ContainerService.V20190601;
 
 class MyStack : Stack
 {
@@ -24,13 +21,13 @@ class MyStack : Stack
                 Name = "east",
                 Location = "eastus",
                 NodeCount = 2,
-                NodeSize = ContainerServiceVMSizeTypes.Standard_D2_v2,
+                NodeSize = "Standard_D2als_v7",
             },
             new {
                 Name = "west",
                 Location = "westus",
                 NodeCount = 5,
-                NodeSize = ContainerServiceVMSizeTypes.Standard_D2_v2,
+                NodeSize = "Standard_D2als_v7",
             },
         };
 
@@ -47,12 +44,11 @@ class MyStack : Stack
         });
         var adSp = new ServicePrincipal("aksSp", new ServicePrincipalArgs
         {
-            ApplicationId = adApp.ApplicationId
+            ClientId = adApp.ClientId
         });
         var adSpPassword = new ServicePrincipalPassword("aksSpPassword", new ServicePrincipalPasswordArgs
         {
             ServicePrincipalId = adSp.Id,
-            Value = config.Require("password"),
             EndDate = "2099-01-01T00:00:00Z",
         });
 
@@ -80,7 +76,7 @@ class MyStack : Stack
                 },
                 ServicePrincipalProfile = new ManagedClusterServicePrincipalProfileArgs
                 {
-                    ClientId = adApp.ApplicationId,
+                    ClientId = adApp.ClientId,
                     Secret = adSpPassword.Value
                 },
 
@@ -93,11 +89,10 @@ class MyStack : Stack
                         Mode = AgentPoolMode.System,
                         Name = "agentpool",
                         Count = perClusterConfig.NodeCount,
-                        VmSize = perClusterConfig.NodeSize.ToString(),
+                        VmSize = perClusterConfig.NodeSize,
                     }
                 },
                 DnsPrefix = $"{Pulumi.Deployment.Instance.StackName}-kube",
-                KubernetesVersion = "1.34.0",
             });
 
             aksClusterNames.Add(cluster.Name);

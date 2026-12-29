@@ -7,6 +7,7 @@ open Microsoft.AspNetCore.Hosting
 open Microsoft.Extensions.Configuration
 open Microsoft.Extensions.Logging
 open Microsoft.Extensions.DependencyInjection
+open Microsoft.Extensions.Hosting
 open Giraffe
 
 
@@ -17,7 +18,7 @@ open Giraffe
 
 
 let configureApp (app : IApplicationBuilder) =
-    let env = app.ApplicationServices.GetService<IHostingEnvironment>()
+    let env = app.ApplicationServices.GetService<IWebHostEnvironment>()
     (match env.IsDevelopment() with
     | true  -> app.UseDeveloperExceptionPage()
     | false -> app.UseGiraffeErrorHandler AppHandlers.errorHandler)
@@ -36,7 +37,9 @@ let configureServices (services : IServiceCollection) =
 
 let configureLogging (builder : ILoggingBuilder) =
     let filter (l : LogLevel) = l.Equals LogLevel.Error
-    builder.AddFilter(filter).AddConsole().AddDebug() |> ignore
+    builder.AddFilter(filter)
+        .AddFilter("Microsoft.Hosting.Lifetime", LogLevel.Information) // prints the address at the start
+        .AddConsole().AddDebug() |> ignore
 
 let configureAppConfiguration (ctx:WebHostBuilderContext) (builder : IConfigurationBuilder) =
 
@@ -67,15 +70,18 @@ type LambdaEntryPoint() =
 let main _ =
     let contentRoot = Directory.GetCurrentDirectory()
     let webRoot     = Path.Combine(contentRoot, "WebRoot")
-    WebHostBuilder()
-        .UseKestrel()
-        .UseContentRoot(contentRoot)
-        .UseIISIntegration()
-        .UseWebRoot(webRoot)
-        .ConfigureAppConfiguration(Action<WebHostBuilderContext, IConfigurationBuilder> configureAppConfiguration)
-        .Configure(Action<IApplicationBuilder> configureApp)
-        .ConfigureServices(configureServices)
-        .ConfigureLogging(configureLogging)
+    HostBuilder()
+        .ConfigureWebHost(fun webHostBuilder ->
+            webHostBuilder
+                .UseKestrel()
+                .UseContentRoot(contentRoot)
+                .UseIISIntegration()
+                .UseWebRoot(webRoot)
+                .ConfigureAppConfiguration(Action<WebHostBuilderContext, IConfigurationBuilder> configureAppConfiguration)
+                .Configure(Action<IApplicationBuilder> configureApp)
+                .ConfigureServices(configureServices)
+                .ConfigureLogging(configureLogging)
+                |> ignore)
         .Build()
         .Run()
     0

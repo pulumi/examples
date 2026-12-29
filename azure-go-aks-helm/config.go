@@ -1,21 +1,18 @@
 // Copyright 2016-2025, Pulumi Corporation.  All rights reserved.
 //
-// Configures the example. If password and public key for connecting
-// to the cluster are not set with `pulumi config`, we generate a
-// random password and key pair.
+// Configures the example. If the public key for connecting to the
+// cluster is not set with `pulumi config`, we generate a key pair.
 
 package main
 
 import (
-	"github.com/pulumi/pulumi-random/sdk/v4/go/random"
 	"github.com/pulumi/pulumi-tls/sdk/v5/go/tls"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi/config"
 )
 
 type Config struct {
-	K8sVersion       string
-	Password         pulumi.StringInput
+	K8sVersion       pulumi.StringPtrInput
 	GeneratedKeyPair *tls.PrivateKey
 	AdminUserName    string
 	SshPublicKey     pulumi.StringInput
@@ -28,9 +25,9 @@ func configure(ctx *pulumi.Context) (Config, error) {
 
 	cfg := config.New(ctx, "")
 
-	out.K8sVersion = cfg.Get("k8sVersion")
-	if out.K8sVersion == "" {
-		out.K8sVersion = "1.26.3"
+	// Without a version, AKS takes its default.
+	if v := cfg.Get("k8sVersion"); v != "" {
+		out.K8sVersion = pulumi.String(v)
 	}
 
 	generatedKeyPair, err := tls.NewPrivateKey(ctx, "ssh-key",
@@ -42,23 +39,6 @@ func configure(ctx *pulumi.Context) (Config, error) {
 		return Config{}, err
 	}
 	out.GeneratedKeyPair = generatedKeyPair
-
-	pw := cfg.Get("password")
-	if pw == "" {
-		randPW, err := random.NewRandomPassword(ctx, "pw",
-			&random.RandomPasswordArgs{
-				Length:  pulumi.Int(20),
-				Special: pulumi.Bool(true),
-			})
-
-		if err != nil {
-			return Config{}, err
-		}
-
-		out.Password = randPW.Result
-	} else {
-		out.Password = pulumi.String(pw)
-	}
 
 	out.AdminUserName = cfg.Get("adminUserName")
 	if out.AdminUserName == "" {
@@ -79,7 +59,7 @@ func configure(ctx *pulumi.Context) (Config, error) {
 
 	out.NodeSize = cfg.Get("nodeSize")
 	if out.NodeSize == "" {
-		out.NodeSize = "Standard_D2_v2"
+		out.NodeSize = "Standard_D2als_v7"
 	}
 
 	return out, nil

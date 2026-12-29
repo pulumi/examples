@@ -4,6 +4,7 @@ import * as aws from "@pulumi/aws";
 import { APIGatewayAuthorizerEvent, APIGatewayAuthorizerResult } from "aws-lambda";
 
 export const authLambda = new aws.lambda.CallbackFunction<APIGatewayAuthorizerEvent, APIGatewayAuthorizerResult>("auth", {
+    runtime: aws.lambda.Runtime.NodeJS24dX,
     callback: async (event, context) => {
         if (event.type !== "REQUEST") {
             throw new Error("Unexpected authorization type");

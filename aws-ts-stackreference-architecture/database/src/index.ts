@@ -13,6 +13,7 @@ export const dbName = config.require("dbName");
 const finalSnapshotIdentifier = config.get("finalSnapshotIdentifier")
     || new random.RandomString("my-random-string", {
     length: 10,
+    numeric: false,
     special: false,
 }).result;
 const networkingStack = new StackReference(config.require("networkingStack"));
@@ -32,8 +33,8 @@ const rds = new RdsInstance("db-instance", {
     initalDbName: dbName,
 
     allocatedStorage: 40,
-    engineVersion: "11.4",
-    instanceClass: aws.rds.InstanceType.R3_Large,
+    engineVersion: "17",
+    instanceClass: aws.rds.InstanceType.T3_Micro,
     storageType: "gp2",
 
     finalSnapshotIdentifier: finalSnapshotIdentifier,

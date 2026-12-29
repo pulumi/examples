@@ -1,4 +1,4 @@
-FROM golang:1.24.1-alpine@sha256:43c094ad24b6ac0546c62193baeb3e6e49ce14d3250845d166c77c25f64b0386 AS base
+FROM golang:1.27.5-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS base
 
 WORKDIR /app
 RUN apk --no-cache add zip
@@ -15,7 +15,8 @@ COPY --from=modules /app/ /app/
 COPY --from=modules /go/pkg/mod/ /go/pkg/mod
 
 RUN GOOS=linux GOARCH=amd64 go build -tags lambda.norpc -o bootstrap main.go 
+RUN zip bootstrap.zip bootstrap
 
 FROM scratch
 
-COPY --from=builder /app/bootstrap .
+COPY --from=builder /app/bootstrap.zip .

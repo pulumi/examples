@@ -100,7 +100,7 @@ export function createDeployment(
                         containers: [
                             {
                                 name: name,
-                                image: "gcr.io/google-containers/echoserver:1.5",
+                                image: "registry.k8s.io/echoserver:1.5",
                                 ports: [{ name: "http", containerPort: 8080 }],
                             },
                         ],
@@ -124,20 +124,16 @@ interface EchoserverIngressArgs {
 export function createIngress(
     name: string,
     args: EchoserverIngressArgs,
-): k8s.extensions.v1beta1.Ingress {
-    // TODO(metral): change to k8s.networking.v1beta.Ingress
-    // when EKS supports >= 1.14.
-    return new k8s.extensions.v1beta1.Ingress(
+): k8s.networking.v1.Ingress {
+    return new k8s.networking.v1.Ingress(
         name,
         {
             metadata: {
                 labels: args.labels,
                 namespace: args.namespace,
-                annotations: {
-                    "kubernetes.io/ingress.class": args.ingressClass,
-                },
             },
             spec: {
+                ingressClassName: args.ingressClass,
                 rules: [
                     {
                         host: "apps.example.com",
@@ -145,9 +141,12 @@ export function createIngress(
                             paths: [
                                 {
                                     path: "/echoserver",
+                                    pathType: "Prefix",
                                     backend: {
-                                        serviceName: args.serviceName,
-                                        servicePort: "http",
+                                        service: {
+                                            name: args.serviceName,
+                                            port: { number: 80 },
+                                        },
                                     },
                                 },
                             ],

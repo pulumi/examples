@@ -1,7 +1,7 @@
 // Copyright 2016-2025, Pulumi Corporation.  All rights reserved.
 
 import * as aws from "@pulumi/aws";
-import S3, { ObjectIdentifier } from "aws-sdk/clients/s3";
+import { ObjectIdentifier } from "@aws-sdk/client-s3";
 
 
 // Create an AWS resource (S3 Bucket)
@@ -11,12 +11,11 @@ const trashBucket = new aws.s3.Bucket("trash");
 const emptyTrash: aws.cloudwatch.EventRuleEventHandler = async (
   event: aws.cloudwatch.EventRuleEvent,
 ) => {
-  const s3Client = new S3();
+  const { S3 } = require("@aws-sdk/client-s3");
+  const s3Client = new S3({});
   const bucket = trashBucket.id.get();
 
-  const { Contents = [] } = await s3Client
-    .listObjects({ Bucket: bucket })
-    .promise();
+  const { Contents = [] } = await s3Client.listObjects({ Bucket: bucket });
   const objects: ObjectIdentifier[] = (Contents as any[]).map((object: any) => ({ Key: object.Key! }));
 
   await s3Client
@@ -24,7 +23,6 @@ const emptyTrash: aws.cloudwatch.EventRuleEventHandler = async (
       Bucket: bucket,
       Delete: { Objects: objects, Quiet: false },
     })
-    .promise()
     .catch((error: any) => console.log(error));
   console.log(
     `Deleted ${Contents.length} item${
@@ -38,7 +36,10 @@ const emptyTrash: aws.cloudwatch.EventRuleEventHandler = async (
 const emptyTrashSchedule: aws.cloudwatch.EventRuleEventSubscription = aws.cloudwatch.onSchedule(
   "emptyTrash",
   "cron(0 23 ? * FRI *)",
-  emptyTrash,
+  new aws.lambda.CallbackFunction("emptyTrash", {
+    runtime: aws.lambda.Runtime.NodeJS24dX,
+    callback: emptyTrash,
+  }),
 );
 
 // Export the name of the bucket

@@ -1,0 +1,13 @@
+<?xml version='1.1' encoding='UTF-8'?>
+<!-- Turns security on before Jenkins starts for the first time, so that nobody can use it without logging in. -->
+<hudson>
+  <useSecurity>true</useSecurity>
+  <authorizationStrategy class="hudson.security.FullControlOnceLoggedInAuthorizationStrategy">
+    <denyAnonymousReadAccess>true</denyAnonymousReadAccess>
+  </authorizationStrategy>
+  <securityRealm class="hudson.security.HudsonPrivateSecurityRealm">
+    <disableSignup>true</disableSignup>
+  </securityRealm>
+  <!-- Without this, Jenkins takes a new installation for an old one and gives the built-in node its old label. -->
+  <nodeRenameMigrationNeeded>false</nodeRenameMigrationNeeded>
+</hudson>
