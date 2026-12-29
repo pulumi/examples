@@ -162,7 +162,13 @@ nohup python3 -m http.server 80 >/dev/null 2>&1 &")),
                     Version = "latest",
                 },
                 UpgradeMode = "Manual",
-            }, new CustomResourceOptions { DeleteBeforeReplace = true, DependsOn = bpePool });
+            }, new CustomResourceOptions
+            {
+                DeleteBeforeReplace = true,
+                DependsOn = bpePool,
+                // The autoscale setting changes the number of machines.
+                IgnoreChanges = { "instances" },
+            });
 
         var autoscale = new AutoscaleSetting("vmss-autoscale",
             new AutoscaleSettingArgs

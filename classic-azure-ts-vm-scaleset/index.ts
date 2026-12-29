@@ -126,6 +126,8 @@ packages:
 }, {
     // The machines use this rule to reach the internet, where they get nginx.
     dependsOn: [natRule],
+    // The autoscale setting changes the number of machines.
+    ignoreChanges: ["instances"],
 });
 
 const autoscale = new azure.monitoring.AutoscaleSetting("vmss-autoscale", {
