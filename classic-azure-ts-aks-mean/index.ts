@@ -57,4 +57,4 @@ export const cluster = k8sCluster.name;
 // the Service can be without an address.
 export const frontendAddress = k8sCluster.id.apply(() => node
     .getResourceProperty("v1/Service", "default", "node", "status")
-    .apply(status => status.loadBalancer.ingress?.[0].ip));
+    .apply(status => status.loadBalancer.ingress?.[0]?.ip));
