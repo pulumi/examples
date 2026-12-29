@@ -20,7 +20,7 @@ const plan = new web.AppServicePlan("plan", {
 
 //
 // Scenario 1: deploying an image from Docker Hub.
-// The example uses an nginx base image.
+// The example deploys the nginx image without changes.
 // Image: https://hub.docker.com/_/nginx
 //
 const imageInDockerHub = "nginx";

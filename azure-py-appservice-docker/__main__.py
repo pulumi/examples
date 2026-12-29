@@ -23,7 +23,7 @@ plan = web.AppServicePlan(
 
 #
 # Scenario 1: deploying an image from Docker Hub.
-# The example uses an nginx base image.
+# The example deploys the nginx image without changes.
 # Image: https://hub.docker.com/_/nginx
 #
 image_in_docker_hub = "nginx"

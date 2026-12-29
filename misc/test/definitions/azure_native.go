@@ -122,6 +122,7 @@ var AzureNativeTests = TestDefinitions{
 		Dir:  "azure-ts-appservice-docker",
 		Options: integration.ProgramTestOptions{
 			ExtraRuntimeValidation: func(t *testing.T, stack integration.RuntimeValidationStackInfo) {
+				assertAppServiceResultContains(t, stack.Outputs["helloEndpoint"], "Welcome to nginx!")
 				assertAppServiceResultContains(t, stack.Outputs["getStartedEndpoint"], "Azure App Service")
 			},
 		},
