@@ -79,6 +79,7 @@ const ebsVolume = new aws.ebs.Volume("storage-volume", {
     tags: { "ebs.csi.aws.com/cluster": "true" },  // The policy of the driver only covers volumes with this tag
     }, {
     protect: false,
+    dependsOn: [ebsDriver],  // On `pulumi destroy`, the driver must detach the volume first
 });
 
 const databaseName = "votes";

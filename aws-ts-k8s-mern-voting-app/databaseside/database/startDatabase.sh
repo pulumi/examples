@@ -7,7 +7,7 @@ if test -f "$FILE"; then
     echo "/persistentVolume already contains MongoDB, no need to initialize database."
 else
     echo "The setup of /persistentVolume is not complete, and we need to initialize the MongoDB database."
-    # This server does not ask for a password. Thus, it accepts connections from this container only.
+    # Authentication is still off here, so only this container can reach the server until the user exists.
     mongod --fork --dbpath /persistentVolume/ --bind_ip 127.0.0.1 --logpath /persistentVolume/mongoLogs
     # mongosh reads the user name and the password from the environment. Thus, the log does not contain the password, and
     # the password can contain all characters.
