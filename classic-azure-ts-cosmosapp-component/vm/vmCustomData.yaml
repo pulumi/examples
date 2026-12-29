@@ -2,10 +2,7 @@
 package_upgrade: true
 packages:
   - nginx
-  - nodejs
-  - npm
 write_files:
-  - owner: www-data:www-data
   - path: /etc/nginx/sites-available/default
     content: |
       server {
@@ -19,7 +16,6 @@ write_files:
           proxy_cache_bypass $http_upgrade;
         }
       }
-  - owner: azureuser:azureuser
   - path: /home/azureuser/myapp/index.js
     content: |
       var express = require('express')
@@ -37,14 +33,14 @@ write_files:
         res.send('Hello World1 from host ' + os.hostname() + '!')
       })
       app.get('/node', function (req, res) {
-        const version = require('child_process').execSync('nodejs --version');
+        const version = require('child_process').execSync('node --version');
         res.send(version.toString());
       })
       app.get('/cosmos', (req, res) => {
         client
           .database(database)
           .container(collection)
-          .item('test', undefined)
+          .item('test', 'test')
           .read()
           .then(r => res.send(r.resource))
           .catch(err => res.status(500).send(err));
@@ -56,6 +52,9 @@ write_files:
         console.log('Hello world app listening on port 3000!')
       })
 runcmd:
+  # The Node.js package of Ubuntu 24.04 is too old for @azure/cosmos
+  - snap install node --classic --channel=24/stable
+  - export PATH="$PATH:/snap/bin"
   - export ENDPOINT="${ENDPOINT}"
   - export MASTER_KEY="${MASTER_KEY}"
   - export DATABASE="${DATABASE}"
@@ -66,4 +65,4 @@ runcmd:
   - npm init
   - npm install express -y
   - npm install @azure/cosmos -y
-  - nodejs index.js
+  - node index.js

@@ -13,7 +13,7 @@ class SpokeWorkloadArgs:
 
 
 class SpokeWorkload(pulumi.ComponentResource):
-    """Comprises a small EC2 instance running Amazon Linux 2 with SSM shell
+    """Comprises a small EC2 instance running Amazon Linux 2023 with SSM shell
     access and security group to verify network connectivity."""
 
     def __init__(
@@ -75,13 +75,13 @@ class SpokeWorkload(pulumi.ComponentResource):
             opts=pulumi.ResourceOptions(parent=self),
         )
 
-        amazon_linux_2 = aws.ec2.get_ami(
+        amazon_linux_2023 = aws.ec2.get_ami(
             most_recent=True,
             owners=["amazon"],
             filters=[
                 aws.ec2.GetAmiFilterArgs(
                     name="name",
-                    values=["amzn2-ami-hvm-*-x86_64-gp2"],
+                    values=["al2023-ami-2023.*-x86_64"],
                 ),
                 aws.ec2.GetAmiFilterArgs(
                     name="owner-alias",
@@ -93,7 +93,7 @@ class SpokeWorkload(pulumi.ComponentResource):
         aws.ec2.Instance(
             f"{name}-instance",
             aws.ec2.InstanceArgs(
-                ami=amazon_linux_2.id,
+                ami=amazon_linux_2023.id,
                 instance_type="t3.micro",
                 vpc_security_group_ids=[sg.id],
                 subnet_id=args.spoke_instance_subnet_id,

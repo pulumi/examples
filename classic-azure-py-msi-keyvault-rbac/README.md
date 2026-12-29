@@ -20,7 +20,7 @@ The application consists of several parts:
 1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/)
 2. [Configure Azure credentials](https://www.pulumi.com/docs/intro/cloud-providers/azure/setup/)
 3. [Install Python](https://www.pulumi.com/docs/intro/languages/python/)
-4. [Install .NET](https://www.pulumi.com/docs/intro/languages/dotnet/) (to build and publish the ASP.NET Core web app)
+4. [Install .NET 10](https://www.pulumi.com/docs/iac/languages-sdks/dotnet/) (to build and publish the ASP.NET Core web app)
 
 ## Deploying the example
 
@@ -84,6 +84,13 @@ The application consists of several parts:
     ```
     https://app129968b8.azurewebsites.net/
     Hello 311378b3-16b7-4889-a8d7-2eb77478beba@50f73f6a-e8e3-46b6-969c-bf026712a650! Here is your...
+    ```
+
+    Pulumi can give the app access to the Key Vault only after it creates the app. If the endpoint does not return this text, make App Service [read the URL of the application binaries from the Key Vault again](https://learn.microsoft.com/en-us/azure/app-service/app-service-key-vault-references#rotation):
+
+    ```bash
+    az rest --method post --url "$(pulumi stack output app_id)/config/configreferences/appsettings/refresh?api-version=2022-03-01"
+    az webapp restart --ids "$(pulumi stack output app_id)"
     ```
 
 ## Cleaning up

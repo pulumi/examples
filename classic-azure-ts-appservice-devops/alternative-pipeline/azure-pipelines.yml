@@ -1,7 +1,7 @@
 jobs:
 - job: infrastructure
   pool:
-    vmImage: 'ubuntu-16.04'
+    vmImage: 'ubuntu-latest'
   steps:
   - task: DotNetCoreCLI@2
     inputs:
@@ -22,3 +22,5 @@ jobs:
       ARM_TENANT_ID: $(arm.tenant.id)
       ARM_CLIENT_SECRET: $(arm.client.secret)
       ARM_SUBSCRIPTION_ID: $(arm.subscription.id)
+      SQL_USERNAME: $(sql.username)
+      SQL_PASSWORD: $(sql.password)
