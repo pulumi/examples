@@ -76,5 +76,3 @@ Once you're done, destroy the resources and remove the stack:
 pulumi destroy
 pulumi stack rm
 ```
-
-> **Note:** Until https://github.com/hashicorp/terraform-provider-aws/issues/19288 is addressed, the Canary's lambda function and related layers are left after the stack is destroyed, so you will want to manually clean up these items.
