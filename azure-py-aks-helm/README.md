@@ -8,7 +8,7 @@ cluster and deploying a Helm Chart from [Bitnami Helm chart repository](https://
 into this cluster, all in one Pulumi program.
 
 The example showcases the [native Azure provider for Pulumi](https://www.pulumi.com/docs/intro/cloud-providers/azure/).
-It provisions a Kubernetes cluster running a public Apache web server, verifies we can access it, and cleans up when done.
+It provisions a Kubernetes cluster running a public NGINX web server, verifies we can access it, and cleans up when done.
 
 ## Prerequisites
 
@@ -40,24 +40,28 @@ It provisions a Kubernetes cluster running a public Apache web server, verifies 
 
 1.  Deploy everything with the `pulumi up` command. This provisions all the Azure
     resources necessary, including an Active Directory service principal and AKS
-    cluster, and then deploys the Apache Helm Chart, all in a single gesture (takes 5-10 min):
+    cluster, and then deploys the NGINX Helm Chart, all in a single gesture (takes 5-10 min):
 
     ```bash
     pulumi up
     ```
 
-1.  Now your cluster and Apache server are ready. Several output variables will be
+1.  Now your cluster and NGINX server are ready. Several output variables will be
     printed, including your cluster name (`cluster_name`), Kubernetes config
-    (`kubeconfig`) and server IP address (`apache_service_ip`).
+    (`kubeconfig`) and server IP address (`nginx_service_ip`).
 
-    Using these output variables, you may access your Apache server:
+    Using these output variables, you may access your NGINX server:
 
     ```bash
-    curl $(pulumi stack output apache_service_ip)
+    curl $(pulumi stack output nginx_service_ip)
     ```
 
     ```
-    <html><body><h1>It works!</h1></body></html>
+    <!DOCTYPE html>
+    <html>
+    <head>
+    <title>Welcome to nginx!</title>
+    ...
     ```
 
     And you may also configure your `kubectl` client using the `kubeconfig` configuration:
@@ -68,9 +72,9 @@ It provisions a Kubernetes cluster running a public Apache web server, verifies 
     ```
 
     ```
-    NAME           TYPE           CLUSTER-IP     EXTERNAL-IP      PORT(S)                      AGE
-    apache-chart   LoadBalancer   10.0.154.121   40.125.100.104   80:30472/TCP,443:30364/TCP   8m
-    kubernetes     ClusterIP      10.0.0.1       <none>           443/TCP                      8m
+    NAME          TYPE           CLUSTER-IP     EXTERNAL-IP      PORT(S)                      AGE
+    kubernetes    ClusterIP      10.0.0.1       <none>           443/TCP                      8m
+    nginx-chart   LoadBalancer   10.0.154.121   40.125.100.104   80:30472/TCP,443:30364/TCP   8m
     ```
 
 1.  At this point, you have a running cluster. Feel free to modify your program, and
