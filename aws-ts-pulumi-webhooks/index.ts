@@ -26,10 +26,16 @@ const environment = {
     },
 };
 
+// Returns the value of a header. API Gateway does not change the case of the header names.
+function getHeader(req: APIGatewayProxyEvent, name: string): string {
+    const headers = req.headers || {};
+    return headers[Object.keys(headers).find(h => h.toLowerCase() === name) || ""] || "";
+}
+
 // Just logs information from an incoming webhook request.
 function logRequest(req: APIGatewayProxyEvent) {
-    const webhookID = req.headers !== undefined ? req.headers["pulumi-webhook-id"] : "";
-    const webhookKind = req.headers !== undefined ? req.headers["pulumi-webhook-kind"] : "";
+    const webhookID = getHeader(req, "pulumi-webhook-id");
+    const webhookKind = getHeader(req, "pulumi-webhook-kind");
     console.log(`Received webhook from Pulumi ${webhookID} [${webhookKind}]`);
 }
 
@@ -41,9 +47,7 @@ function authenticateRequest(req: APIGatewayProxyEvent): APIGatewayProxyResult |
         return undefined;
     }
 
-    // API Gateway does not change the case of the header names.
-    const headers = req.headers || {};
-    const webhookSig = headers[Object.keys(headers).find(h => h.toLowerCase() === "pulumi-webhook-signature") || ""];
+    const webhookSig = getHeader(req, "pulumi-webhook-signature");
     if (!webhookSig) {
         console.log("The request does not have a signature.");
         return { statusCode: 400, body: "Unable to authenticate message: No signature" };
@@ -53,7 +57,10 @@ function authenticateRequest(req: APIGatewayProxyEvent): APIGatewayProxyResult |
     const hmacAlg = createHmac("sha256", sharedSecret);
     const hmac = hmacAlg.update(payload).digest("hex");
 
-    const result = timingSafeEqual(Buffer.from(webhookSig), Buffer.from(hmac));
+    // timingSafeEqual stops with an error if the lengths are different.
+    const expected = Buffer.from(hmac);
+    const actual = Buffer.from(webhookSig);
+    const result = actual.length === expected.length && timingSafeEqual(actual, expected);
     if (!result) {
         console.log("Mismatch between expected signature and HMAC.");
         return { statusCode: 400, body: "Unable to authenticate message: Mismatch between signature and HMAC" };
@@ -87,7 +94,7 @@ const webhookHandler = new apigateway.RestAPI("pulumi-webhook-handler", {
                     return authenticateResult;
                 }
 
-                const webhookKind = req.headers !== undefined ? req.headers["pulumi-webhook-kind"] : "";
+                const webhookKind = getHeader(req, "pulumi-webhook-kind");
                 const bytes = req.body!.toString();
                 const payload = Buffer.from(bytes, "base64").toString();
                 const parsedPayload = JSON.parse(payload);
