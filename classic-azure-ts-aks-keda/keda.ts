@@ -127,7 +127,7 @@ export class KedaStorageQueueHandler extends pulumi.ComponentResource {
                     spec: {
                         containers: [{
                             name,
-                            image: dockerImage.imageName,
+                            image: dockerImage.repoDigest,
                             env: [{ name: "queuename", value: args.queue.name }],
                             envFrom: [{ secretRef: {name: secretQueue.metadata.name } }],
                         }],
