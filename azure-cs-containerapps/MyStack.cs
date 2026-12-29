@@ -66,8 +66,8 @@ class MyStack : Stack
         var myImage = new Image(customImage, new ImageArgs
         {
             ImageName = Output.Format($"{registry.LoginServer}/{customImage}:v1.0.0"),
-            Build = new DockerBuild { Context = $"./{customImage}" },
-            Registry = new ImageRegistry
+            Build = new Pulumi.Docker.Inputs.DockerBuildArgs { Context = $"./{customImage}" },
+            Registry = new Pulumi.Docker.Inputs.RegistryArgs
             {
                 Server = registry.LoginServer,
                 Username = adminUsername,

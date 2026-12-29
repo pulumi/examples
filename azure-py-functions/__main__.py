@@ -63,14 +63,14 @@ app = web.WebApp(
     "functionapp",
     resource_group_name=resource_group.name,
     location=resource_group.location,
-    kind="functionapp",
+    kind="functionapp,linux",
     reserved=True,
     server_farm_id=plan.id,
     site_config=web.SiteConfigArgs(
+        linux_fx_version="Python|3.12",
         app_settings=[
-            web.NameValuePairArgs(name="runtime", value="python"),
             web.NameValuePairArgs(name="FUNCTIONS_WORKER_RUNTIME", value="python"),
-            web.NameValuePairArgs(name="FUNCTIONS_EXTENSION_VERSION", value="~3"),
+            web.NameValuePairArgs(name="FUNCTIONS_EXTENSION_VERSION", value="~4"),
             web.NameValuePairArgs(name="AzureWebJobsStorage", value=storageConnectionString),
             web.NameValuePairArgs(
                 name="WEBSITE_RUN_FROM_PACKAGE",

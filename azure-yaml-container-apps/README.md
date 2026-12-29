@@ -43,7 +43,7 @@ Starting point for building web application hosted in Azure Container Apps.
     Performing changes:
     ...
     Resources:
-        + 7 created
+        + 8 created
 
     Duration: 4m18s
     ```

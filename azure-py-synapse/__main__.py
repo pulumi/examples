@@ -106,5 +106,5 @@ spark_pool = synapse.BigDataPool(
     node_count=3,
     node_size="Small",
     node_size_family="MemoryOptimized",
-    spark_version="2.4",
+    spark_version="3.5",
 )

@@ -52,8 +52,8 @@ with App Service.
 
     Performing changes:
     ...
-    info: 10 changes performed:
-        + 10 resources created
+    info: 11 changes performed:
+        + 11 resources created
     Update duration: 1m14.59910109s
     ```
 

@@ -12,3 +12,10 @@ template:
     basename:
       description: The base name used when naming resources
       default: libvirt-ex
+packages:
+  libvirt:
+    source: terraform-provider
+    version: 1.5.1
+    parameters:
+      - registry.opentofu.org/dmacvicar/libvirt
+      - 0.8.3

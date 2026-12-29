@@ -51,7 +51,7 @@ export class AksCluster extends pulumi.ComponentResource {
         // Grant the resource group the "Network Contributor" role so that it can link the static IP to a
         // Service LoadBalancer.
         const rgNetworkRole = new azure.authorization.Assignment("spRole", {
-            principalId: adSp.id,
+            principalId: adSp.objectId,
             scope: resourceGroup.id,
             roleDefinitionName: "Network Contributor",
         }, {parent: this});
@@ -75,7 +75,8 @@ export class AksCluster extends pulumi.ComponentResource {
             defaultNodePool: {
                 name: "aksagentpool",
                 nodeCount: 2,
-                vmSize: "Standard_B2s",
+                vmSize: "Standard_D2als_v7",
+                temporaryNameForRotation: "akstemp", // Necessary to change the VM size of an existing pool.
                 osDiskSizeGb: 30,
                 vnetSubnetId: subnet.id,
             },
@@ -90,7 +91,6 @@ export class AksCluster extends pulumi.ComponentResource {
                 clientId: adApp.clientId,
                 clientSecret: adSpPassword.value,
             },
-            kubernetesVersion: "1.27",
             roleBasedAccessControlEnabled: true,
             networkProfile: {
                 networkPlugin: "azure",

@@ -45,7 +45,7 @@ class Guestbook : Stack
                             new ContainerArgs
                             {
                                 Name = "redis-leader",
-                                Image = "redis",
+                                Image = "redis:8.2",
                                 Resources = new ResourceRequirementsArgs
                                 {
                                     Requests =
@@ -116,7 +116,16 @@ class Guestbook : Stack
                             new ContainerArgs
                             {
                                 Name = "redis-replica",
-                                Image = "pulumi/guestbook-redis-replica",
+                                Image = "redis:8.2",
+                                // If your cluster config does not include a dns service, then to instead use the address of
+                                // the leader's service, change the name to read `redisLeaderService.Spec.Apply(spec => spec.ClusterIP)`.
+                                Args =
+                                {
+                                    "redis-server",
+                                    "--replicaof",
+                                    redisLeaderService.Metadata.Apply(metadata => metadata.Name),
+                                    "6379"
+                                },
                                 Resources = new ResourceRequirementsArgs
                                 {
                                     Requests =
@@ -124,16 +133,6 @@ class Guestbook : Stack
                                         {"cpu", "100m"},
                                         {"memory", "100Mi"}
                                     }
-                                },
-                                // If your cluster config does not include a dns service, then to instead access an environment
-                                // variable to find the leader's host, change `value: "dns"` to read `value: "env"`.
-                                Env =
-                                {
-                                    new EnvVarArgs
-                                    {
-                                        Name = "GET_HOSTS_FROM",
-                                        Value = "dns"
-                                    },
                                 },
                                 Ports =
                                 {

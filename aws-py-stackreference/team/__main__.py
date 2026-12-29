@@ -18,12 +18,12 @@ ami_id = ec2.get_ami(
     filters=[
         {
             "name": "name",
-            "values": ["ubuntu/images/hvm-ssd/ubuntu-bionic-18.04-amd64-server-*"],
+            "values": ["ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-*"],
         }
     ],
 ).id
 
-instance = ec2.Instance("tagged", instance_type="t2.medium", ami=ami_id, tags=combines_tags)
+instance = ec2.Instance("tagged", instance_type="t3.micro", ami=ami_id, tags=combines_tags)
 
 export("instance_id", instance.id)
 export("instance_tags", instance.tags)

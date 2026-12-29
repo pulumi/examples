@@ -12,7 +12,7 @@ class WebServerStack : Stack
         {
             MostRecent = true,
             Owners = {"137112412989"},
-            Filters = {new GetAmiFilterInputArgs {Name = "name", Values = "al2023-ami-*-x86_64"}}
+            Filters = {new GetAmiFilterInputArgs {Name = "name", Values = "al2023-ami-2023.*-x86_64"}}
         });
 
         var group = new SecurityGroup("web-secgrp", new SecurityGroupArgs
@@ -30,10 +30,10 @@ class WebServerStack : Stack
             }
         });
 
-        var userData = @"
-#!/bin/bash
+        var userData = @"#!/bin/bash
+mkdir -p /srv/www && cd /srv/www || exit 1
 echo ""Hello, World!"" > index.html
-nohup python -m SimpleHTTPServer 80 >/dev/null 2>&1 &
+nohup python3 -m http.server 80 >/dev/null 2>&1 &
 ";
 
         var server = new Instance("web-server-www", new InstanceArgs
@@ -52,5 +52,5 @@ nohup python -m SimpleHTTPServer 80 >/dev/null 2>&1 &
 
     [Output] public Output<string> PublicDns { get; set; }
 
-    private const string Size = "t2.micro";
+    private const string Size = "t3.micro";
 }
