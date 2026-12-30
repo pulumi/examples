@@ -94,6 +94,7 @@ var AzureNativeTests = TestDefinitions{
 			Config: map[string]string{
 				"username": "testuser",
 				"password": "testTEST1234+-*/",
+				"vmSize":   "Standard_A1_v2", // The test subscription has no quota for the default size.
 			},
 			ExtraRuntimeValidation: func(t *testing.T, stack integration.RuntimeValidationStackInfo) {
 				helpers.AssertHTTPHelloWorld(t, stack.Outputs["public_ip"], nil)
@@ -144,6 +145,7 @@ var AzureNativeTests = TestDefinitions{
 			Config: map[string]string{
 				"username": "webmaster",
 				"password": "MySuperS3cretPassw0rd",
+				"vmSize":   "Standard_A1_v2", // The test subscription has no quota for the default size.
 			},
 			ExtraRuntimeValidation: func(t *testing.T, stack integration.RuntimeValidationStackInfo) {
 				helpers.AssertHTTPResult(t, stack.Outputs["ipAddress"].(string), nil, func(body string) bool {

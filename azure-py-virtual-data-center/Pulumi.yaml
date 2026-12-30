@@ -18,7 +18,7 @@ template:
     hub_address_space:
       description: Address space in the hub for connectivity and shared services subnets
       default: 10.100.0.0/16
-    location:
+    azure-native:location:
       description: Azure region to deploy to (e.g. `australiaeast` or `australiasoutheast`)
       default: australiaeast
     org:

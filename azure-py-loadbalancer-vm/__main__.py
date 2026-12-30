@@ -52,7 +52,7 @@ lb_domain_name_label = random_string.RandomString(
 lb_public_ip = network.PublicIPAddress(
     f"{project}-lb-public-ip",
     resource_group_name=resource_group.name,
-    public_ip_allocation_method=network.IpAllocationMethod.STATIC,
+    public_ip_allocation_method=network.IPAllocationMethod.STATIC,
     public_ip_address_version="IPV4",
     dns_settings=network.PublicIPAddressDnsSettingsArgs(domain_name_label=lb_domain_name_label),
     sku=network.PublicIPAddressSkuArgs(name="Standard"),
@@ -120,7 +120,7 @@ lb = network.LoadBalancer(
         network.ProbeArgs(
             interval_in_seconds=5,
             name=lb_probe_name,
-            number_of_probes=1,
+            probe_threshold=1,
             port=80,
             protocol="HTTP",
             request_path="/",
@@ -162,7 +162,7 @@ nic = network.NetworkInterface(
     ip_configurations=[
         network.NetworkInterfaceIPConfigurationArgs(
             name="webserver-ipconfiguration",
-            private_ip_allocation_method=network.IpAllocationMethod.DYNAMIC,
+            private_ip_allocation_method=network.IPAllocationMethod.DYNAMIC,
             subnet=network.SubnetArgs(id=vnet.subnets[0].id),
             load_balancer_backend_address_pools=[
                 network.BackendAddressPoolArgs(
@@ -177,8 +177,9 @@ nic = network.NetworkInterface(
 # Define a script to be run when the VM starts up.
 init_script = """#!/bin/bash
 
+mkdir -p /srv/www && cd /srv/www
 echo "Hello, World!" > index.html
-nohup python -m SimpleHTTPServer 80 >/dev/null 2>&1 &"""
+nohup python3 -m http.server 80 >/dev/null 2>&1 &"""
 
 # Create the virtual machine.
 vm = compute.VirtualMachine(
@@ -190,7 +191,7 @@ vm = compute.VirtualMachine(
         ],
     ),
     hardware_profile=compute.HardwareProfileArgs(
-        vm_size=compute.VirtualMachineSizeTypes.STANDARD_A0,
+        vm_size="Standard_B2ats_v2",
     ),
     os_profile=compute.OSProfileArgs(
         computer_name="hostname",
@@ -207,8 +208,8 @@ vm = compute.VirtualMachine(
         ),
         image_reference=compute.ImageReferenceArgs(
             publisher="canonical",
-            offer="UbuntuServer",
-            sku="16.04-LTS",
+            offer="ubuntu-24_04-lts",
+            sku="server",
             version="latest",
         ),
     ),

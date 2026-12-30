@@ -1,12 +1,14 @@
 {
     "name": "twilio-ts-component",
     "devDependencies": {
+        "@types/aws-lambda": "8.10.148",
         "@types/node": "22.13.14",
         "typescript": "^5.0.0"
     },
     "dependencies": {
         "@pulumi/pulumi": "3.228.0",
-        "@pulumi/aws-serverless": "latest",
-        "twilio": "latest"
+        "@pulumi/aws": "7.23.0",
+        "@pulumi/aws-apigateway": "3.0.0",
+        "twilio": "^6.4.1"
     }
 }

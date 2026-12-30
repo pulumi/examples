@@ -29,7 +29,7 @@ export class NextJsSite extends pulumi.ComponentResource {
             // TODO: Can we avoid running this on every preview+update?
             // Perhaps we can do a rough hash of the target deployment path and only
             // rebuild if there are changes?
-            execSync("npm install && npx --yes open-next@2.0.5 build", {
+            execSync("npm install && npx --yes @opennextjs/aws@4.3.1 build", {
                 stdio: "inherit",
                 cwd: this.path,
             });
@@ -164,6 +164,12 @@ export class NextJsSite extends pulumi.ComponentResource {
             readOnly: true,
             cachePolicyId: "658327ea-f89d-4fab-a63d-7e88639e58f6",
         });
+        const faviconBehaviour = makeBehaviour({
+            pathPattern: "favicon.ico",
+            origin: staticOrigin,
+            readOnly: true,
+            cachePolicyId: "658327ea-f89d-4fab-a63d-7e88639e58f6",
+        });
         const nextSvgBehaviour = makeBehaviour({
             pathPattern: "next.svg",
             origin: staticOrigin,
@@ -182,7 +188,11 @@ export class NextJsSite extends pulumi.ComponentResource {
 
         const serverFunctionRole = new aws.iam.Role(`${name}-server-function-role`, {
             assumeRolePolicy: aws.iam.assumeRolePolicyForPrincipal({ Service: "lambda.amazonaws.com" }),
-            managedPolicyArns: [aws.iam.ManagedPolicy.AWSLambdaBasicExecutionRole],
+        }, { parent: this });
+
+        const serverFunctionLogging = new aws.iam.RolePolicyAttachment(`${name}-server-function-logging`, {
+            role: serverFunctionRole,
+            policyArn: aws.iam.ManagedPolicy.AWSLambdaBasicExecutionRole,
         }, { parent: this });
 
         const serverFunctionPolicy = new aws.iam.RolePolicy(`${name}-server-function-policy`, {
@@ -223,28 +233,32 @@ export class NextJsSite extends pulumi.ComponentResource {
         }, { parent: this });
 
         const serverFunction = new aws.lambda.Function(`${name}-server-function`, {
-            code: new pulumi.asset.FileArchive(path.join(this.path, "./.open-next/server-function")),
+            code: new pulumi.asset.FileArchive(path.join(this.path, "./.open-next/server-functions/default")),
             role: serverFunctionRole.arn,
             architectures: ["arm64"],
             handler: "index.handler",
             memorySize: 1024,
-            runtime: "nodejs18.x",
+            runtime: "nodejs24.x",
             timeout: 10,
             environment: {
                 variables: {
                     "CACHE_BUCKET_NAME": bucket.bucket,
                     "CACHE_BUCKET_KEY_PREFIX": "_cache",
-                    "CACHE_BUCKET_REGION": "us-west-2",
+                    "CACHE_BUCKET_REGION": bucket.region,
                     "REVALIDATION_QUEUE_URL": queue.id,
-                    "REVALIDATION_QUEUE_REGION": "us-west-2",
+                    "REVALIDATION_QUEUE_REGION": queue.region,
                     ...this.environment,
                 },
             },
-        }, { parent: this, dependsOn: [serverFunctionPolicy] });
+        }, { parent: this, dependsOn: [serverFunctionLogging, serverFunctionPolicy] });
 
         const imageFunctionRole = new aws.iam.Role(`${name}-image-function-role`, {
             assumeRolePolicy: aws.iam.assumeRolePolicyForPrincipal({ Service: "lambda.amazonaws.com" }),
-            managedPolicyArns: [aws.iam.ManagedPolicy.AWSLambdaBasicExecutionRole],
+        }, { parent: this });
+
+        const imageFunctionLogging = new aws.iam.RolePolicyAttachment(`${name}-image-function-logging`, {
+            role: imageFunctionRole,
+            policyArn: aws.iam.ManagedPolicy.AWSLambdaBasicExecutionRole,
         }, { parent: this });
 
         const imageFunctionPolicy = new aws.iam.RolePolicy(`${name}-image-function-policy`, {
@@ -269,15 +283,15 @@ export class NextJsSite extends pulumi.ComponentResource {
             architectures: ["arm64"],
             handler: "index.handler",
             memorySize: 1536,
-            runtime: "nodejs18.x",
+            runtime: "nodejs24.x",
             timeout: 25,
             environment: {
                 variables: {
-                    "BUCKET_NAME": bucket.arn,
+                    "BUCKET_NAME": bucket.bucket,
                     "BUCKET_KEY_PREFIX": "_assets",
                 },
             },
-        }, { parent: this, dependsOn: [imageFunctionPolicy] });
+        }, { parent: this, dependsOn: [imageFunctionLogging, imageFunctionPolicy] });
 
         const serverFunctionUrl = new aws.lambda.FunctionUrl(`${name}-server-url`, {
             functionName: serverFunction.arn,
@@ -303,7 +317,10 @@ export class NextJsSite extends pulumi.ComponentResource {
             functionUrlAuthType: "NONE",
         }, { parent: this });
 
-        const originAccessIdentity = new aws.cloudfront.OriginAccessIdentity(`${name}-origin-identity`, {
+        const originAccessControl = new aws.cloudfront.OriginAccessControl(`${name}-origin-access-control`, {
+            originAccessControlOriginType: "s3",
+            signingBehavior: "always",
+            signingProtocol: "sigv4",
         }, { parent: this });
 
         const { pathPattern, ...defaultBehavior } = apiBehaviour;
@@ -316,6 +333,7 @@ export class NextJsSite extends pulumi.ComponentResource {
                 imagesBehaviour,
                 buildIdBehaviour,
                 nextBehaviour,
+                faviconBehaviour,
                 nextSvgBehaviour,
                 vercelSvgBehaviour,
             ],
@@ -357,9 +375,7 @@ export class NextJsSite extends pulumi.ComponentResource {
                     originId: staticOrigin,
                     domainName: bucket.bucketRegionalDomainName,
                     originPath: "/_assets",
-                    s3OriginConfig: {
-                        originAccessIdentity: originAccessIdentity.cloudfrontAccessIdentityPath,
-                    },
+                    originAccessControlId: originAccessControl.id,
                 },
             ],
         }, { parent: this });
@@ -372,10 +388,15 @@ export class NextJsSite extends pulumi.ComponentResource {
                     {
                         "Action": "s3:GetObject",
                         "Effect": "Allow",
-                        "Principal": <any>{
-                            "CanonicalUser": originAccessIdentity.s3CanonicalUserId,
+                        "Principal": {
+                            "Service": "cloudfront.amazonaws.com",
                         },
                         "Resource": pulumi.interpolate`${bucket.arn}/*`,
+                        "Condition": {
+                            "StringEquals": {
+                                "AWS:SourceArn": distribution.arn,
+                            },
+                        },
                     },
                 ],
             },

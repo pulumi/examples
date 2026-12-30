@@ -7,7 +7,7 @@ description: Example of managing the secrets and permissions via services and fe
 template:
   config:
     azure:environment:
-      description: The Azure environment to use (`public`, `usgovernment`, `german`, `china`)
+      description: The Azure environment to use (`public`, `usgovernment`, `china`)
       default: public
     azure:location:
       description: The Azure location to use (e.g., `eastus` or `westeurope`)

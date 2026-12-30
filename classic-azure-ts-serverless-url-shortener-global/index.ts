@@ -63,6 +63,9 @@ const fn = new azure.appservice.HttpEventSubscription("AddUrl", {
     resourceGroup,
     location: primaryLocation,
     methods: ["POST"],
+    // The default is Node.js 14, which Azure Functions no longer supports. Node.js 24 needs a 64-bit process.
+    nodeVersion: "~24",
+    siteConfig: { use32BitWorkerProcess: false },
     callbackFactory: () => {
         const endpoint = account.endpoint.get();
         const key = account.primaryKey.get();
@@ -84,6 +87,8 @@ for (const location of locations) {
         resourceGroup,
         location,
         route: "{key}",
+        nodeVersion: "~24",
+        siteConfig: { use32BitWorkerProcess: false },
         callbackFactory: () => {
             const endpoint = account.endpoint.get();
             const key = account.primaryKey.get();

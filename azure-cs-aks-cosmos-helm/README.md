@@ -5,8 +5,12 @@
 
 Stands up an Azure Kubernetes Service (AKS) cluster and a MongoDB-flavored instance of
 Azure Cosmos DB. On top of the AKS cluster, we also deploy a Helm Chart with a simple
-Node.js TODO app `bitnami/node`, swapping out the usual in-cluster MongoDB instance
+Node.js TODO app ([`node`](node)), swapping out the usual in-cluster MongoDB instance
 with our managed Cosmos DB instance.
+
+The app uses MongoDB, Express, AngularJS, and Node.js. It comes from [scotch-io/node-todo](https://github.com/scotch-io/node-todo).
+The support for AngularJS [ended in January 2022](https://docs.angularjs.org/misc/version-support-status), so use a
+different framework for a new app.
 
 ## Prerequisites
 
@@ -38,17 +42,17 @@ with our managed Cosmos DB instance.
     ```
 
     ```
-         Type                                                          Name                          Status      Info
-    +   pulumi:pulumi:Stack                                           azure-cs-aks-cosmos-helm-dev  created     1 warning
+         Type                                                          Name                          Status
+    +   pulumi:pulumi:Stack                                           azure-cs-aks-cosmos-helm-dev  created
     +   ├─ kubernetes:helm.sh/v3:Chart                                node                          created
+    +   │  ├─ kubernetes:core/v1:ConfigMap                            node                          created
     +   │  ├─ kubernetes:core/v1:Service                              node                          created
     +   │  └─ kubernetes:apps/v1:Deployment                           node                          created
     +   ├─ example:component:CosmosDBMongoDB                          mongo-todos                   created
-    +   │  ├─ azure-native:documentdb:DatabaseAccount                 cosmos-mongodb                created
-    +   │  └─ azure-native:documentdb:MongoDBResourceMongoDBDatabase  todos                         created
+    +   │  ├─ azure-native:cosmosdb:DatabaseAccount                   cosmos-mongodb                created
+    +   │  └─ azure-native:cosmosdb:MongoDBResourceMongoDBDatabase    todos                         created
     +   ├─ example:component:AksCluster                               demoaks                       created
     +   │  ├─ azuread:index:Application                               app                           created
-    +   │  ├─ random:index:RandomPassword                             pw                            created
     +   │  ├─ tls:index:PrivateKey                                    ssh-key                       created
     +   │  ├─ azuread:index:ServicePrincipal                          service-principal             created
     +   │  ├─ azuread:index:ServicePrincipalPassword                  sp-password                   created
@@ -81,6 +85,8 @@ with our managed Cosmos DB instance.
         <title>Node/Angular Todo App</title>
     ...
     ```
+
+    Open this endpoint in a browser to add and remove TODOs.
 
 ## Cleaning up
 

@@ -37,12 +37,12 @@ const amiId = aws.ec2.getAmi({
     mostRecent: true,
     filters: [{
         name: "name",
-        values: ["amzn2-ami-hvm-*-x86_64-gp2"],
+        values: ["al2023-ami-2023.*-x86_64"],
     }],
 }, { async: true }).then(ami => ami.id);
 
 // Create an EC2 server that we'll then provision stuff onto.
-const size = "t2.micro";
+const size = "t3.micro";
 if (!keyName) {
     if (!publicKey) {
         throw new Error("must provide one of `keyName` or `publicKey`");

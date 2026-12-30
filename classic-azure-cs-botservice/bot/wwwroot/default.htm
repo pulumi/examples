@@ -248,16 +248,6 @@
             padding-bottom: 70px;
         }
 
-        .how-to-iframe {
-            max-width: 700px !important;
-            min-width: 650px !important;
-            height: 700px !important;
-        }
-
-        .remove-frame-height {
-            height: 10px;
-        }
-
         @media only screen and (max-width: 1300px) {
             .ms-logo {
                 padding-top: 30px;
@@ -351,41 +341,8 @@
                 height: 110px;
                 width: 110px;
             }
-
-            .how-to-iframe {
-                max-width: 480px !important;
-                min-width: 400px !important;
-                height: 650px !important;
-                overflow: hidden;
-            }
-        }
-
-        .remove-frame-height {
-            max-height: 10px;
         }
     </style>
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            loadFrame();
-        });
-        var loadFrame = function () {
-            var iframe = document.createElement('iframe');
-            iframe.setAttribute("id", "iframe");
-            var offLineHTMLContent = "";
-            var frameElement = document.getElementById("how-to-iframe");
-            if (window.navigator.onLine) {
-                iframe.src = 'https://docs.botframework.com/static/abs/pages/f5.htm';
-                iframe.setAttribute("scrolling", "no");
-                iframe.setAttribute("frameborder", "0");
-                iframe.setAttribute("width", "100%");
-                iframe.setAttribute("height", "100%");
-                var frameDiv = document.getElementById("how-to-iframe");
-                frameDiv.appendChild(iframe);
-            } else {
-                frameElement.classList.add("remove-frame-height");
-            }
-        };
-    </script>
 </head>
 
 <body>
@@ -398,10 +355,10 @@
     <div class="row">
         <div class="column" class="main-content-area">
             <div class="content-title">Your bot is ready!</div>
-            <div class="main-text main-text-p1">You can test your bot in the Bot Framework Emulator<br />
+            <div class="main-text main-text-p1">You can test your bot in the Microsoft 365 Agents Playground<br />
                 by connecting to http://localhost:3978/api/messages.</div>
             <div class="main-text download-the-emulator"><a class="ctaLink"
-                    href="https://aka.ms/bot-framework-F5-download-emulator" target="_blank">Download the Emulator</a>
+                    href="https://learn.microsoft.com/en-us/microsoft-365/agents-sdk/test-with-toolkit-project" target="_blank">Install the Agents Playground</a>
             </div>
             <div class="main-text">Visit <a class="ctaLink" href="https://aka.ms/bot-framework-F5-abs-home"
                     target="_blank">Azure
@@ -410,7 +367,6 @@
                 like this:</div>
             <div class="endpoint">https://<i>your_bots_hostname</i>/api/messages</div>
         </div>
-        <div class="column how-to-iframe" id="how-to-iframe"></div>
     </div>
     <div class="ms-logo-container">
         <div class="ms-logo"></div>

@@ -1,3 +1,10 @@
 name: kubernetes-ts-crontabs
 runtime: nodejs
 description: A minimal Kubernetes TypeScript Pulumi program
+packages:
+  crontabs:
+    source: kubernetes
+    version: 4.35.2
+    extensions:
+      - name=crontabs
+      - crd-manifest=../crontab.yaml

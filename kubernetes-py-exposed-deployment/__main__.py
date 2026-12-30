@@ -22,7 +22,7 @@ nginx = k8s.apps.v1.Deployment(
                 "containers": [
                     {
                         "name": app_name,
-                        "image": "nginx:1.16-alpine",
+                        "image": "nginx:1.30-alpine",
                     }
                 ]
             },

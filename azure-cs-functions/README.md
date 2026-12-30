@@ -44,7 +44,7 @@ Azure Functions created from deployment packages in Python and deployed to an Ap
     Updating (dev):
     ...
     Resources:
-        + 8 created
+        + 9 created
     Duration: 2m42s
     ```
 

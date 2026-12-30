@@ -1,12 +1,8 @@
 from pulumi import Config, get_stack, export, Output
 import pulumi_azuread as ad
-import pulumi_random as random
 from pulumi_azure import core, containerservice
 
 config = Config()
-password = (
-    config.get_secret("password") or random.RandomPassword("pwd", length=20, special=True).result
-)
 ssh_public_key = config.require("sshPublicKey")
 
 resource_group = core.ResourceGroup("aksresourcegroup")
@@ -24,13 +20,13 @@ aks_cluster_config = [
         "name": "east",
         "location": "eastus",
         "node_count": 2,
-        "node_size": "Standard_D2_v2",
+        "node_size": "Standard_D2als_v7",
     },
     {
         "name": "west",
         "location": "westus",
         "node_count": 2,
-        "node_size": "Standard_D2_v2",
+        "node_size": "Standard_D2als_v7",
     },
 ]
 
@@ -53,6 +49,7 @@ for config in aks_cluster_config:
             name="aksagentpool",
             node_count=config["node_count"],
             vm_size=config["node_size"],
+            temporary_name_for_rotation="akstemp",  # Necessary to change the VM size of an existing pool.
         ),
         dns_prefix="sample-kube",
     )

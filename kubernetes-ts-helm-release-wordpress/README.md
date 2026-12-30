@@ -3,8 +3,9 @@
 
 # WordPress Helm chart deployed using Helm Release resource
 
-Uses the Helm Release API of `@pulumi/kubernetes` to deploy `v13.0.6` of the WordPress Helm chart to a
+Uses the Helm Release API of `@pulumi/kubernetes` to deploy `v34.2.16` of the WordPress Helm chart to a
 Kubernetes cluster. The Helm Release resource will install the chart, mimicking the behavior of the Helm CLI.
+The chart uses the `latest` images of WordPress and MariaDB, the only ones that Bitnami publishes for free.
 
 ![wordpress](images/deploy.gif "WordPress Helm Release deployment")
 

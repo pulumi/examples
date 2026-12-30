@@ -26,8 +26,7 @@ This example creates an AWS Lambda function that does a simple `ToUpper` on the 
         - Get the `build-lambda-zip` tool:
 
             ```bash
-            set GO111MODULE=on
-            go.exe get -u github.com/aws/aws-lambda-go/cmd/build-lambda-zip
+            go.exe install github.com/aws/aws-lambda-go/cmd/build-lambda-zip@latest
             ```
 
         - Use the tool from your GOPATH:

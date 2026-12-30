@@ -41,7 +41,7 @@ const cluster = new eks.Cluster("gpu-cluster", {
     privateSubnetIds: vpc.privateSubnetIds,
     authenticationMode: eks.AuthenticationMode.Api,
     skipDefaultNodeGroup: true,
-    version: "1.34",
+    version: "1.36",
 });
 
 // IAM role for managed node group
@@ -120,11 +120,11 @@ const gpuNodeGroup = new eks.ManagedNodeGroup("gpu-nodes", {
     }],
 }, { dependsOn: [cluster] });
 
-// CoreDNS - Cluster DNS (latest for EKS 1.34)
+// CoreDNS - Cluster DNS
+// None of the add-ons sets addonVersion, so EKS installs its default version for this Kubernetes version
 const coreDnsAddon = new aws.eks.Addon("coredns", {
     clusterName: cluster.eksCluster.name,
     addonName: "coredns",
-    addonVersion: "v1.13.1-eksbuild.1",
     resolveConflictsOnCreate: "OVERWRITE",
     resolveConflictsOnUpdate: "OVERWRITE",
 }, { dependsOn: [systemNodeGroup] });
@@ -133,7 +133,6 @@ const coreDnsAddon = new aws.eks.Addon("coredns", {
 const podIdentityAddon = new aws.eks.Addon("eks-pod-identity-agent", {
     clusterName: cluster.eksCluster.name,
     addonName: "eks-pod-identity-agent",
-    addonVersion: "v1.3.10-eksbuild.2",
     resolveConflictsOnCreate: "OVERWRITE",
     resolveConflictsOnUpdate: "OVERWRITE",
 }, { dependsOn: [systemNodeGroup] });
@@ -159,7 +158,7 @@ const ebsCsiRole = new aws.iam.Role("ebs-csi-role", {
 
 const ebsCsiPolicyAttachment = new aws.iam.RolePolicyAttachment("ebs-csi-policy-attachment", {
     role: ebsCsiRole.name,
-    policyArn: "arn:aws:iam::aws:policy/service-role/AmazonEBSCSIDriverPolicy",
+    policyArn: "arn:aws:iam::aws:policy/AmazonEBSCSIDriverPolicyV2",
 });
 
 const ebsCsiPodIdentity = new aws.eks.PodIdentityAssociation("ebs-csi-pod-identity", {
@@ -172,7 +171,6 @@ const ebsCsiPodIdentity = new aws.eks.PodIdentityAssociation("ebs-csi-pod-identi
 const ebsCsiAddon = new aws.eks.Addon("aws-ebs-csi-driver", {
     clusterName: cluster.eksCluster.name,
     addonName: "aws-ebs-csi-driver",
-    addonVersion: "v1.54.0-eksbuild.1",
     resolveConflictsOnCreate: "OVERWRITE",
     resolveConflictsOnUpdate: "OVERWRITE",
 }, { dependsOn: [systemNodeGroup, ebsCsiPodIdentity] });
@@ -213,7 +211,8 @@ const gpuOperator = new k8s.helm.v3.Release("gpu-operator", {
     repositoryOpts: {
         repo: "https://helm.ngc.nvidia.com/nvidia",
     },
-    version: "v25.10.1",
+    // From v26.7.3, the metrics have new names that the Grafana dashboard below does not know
+    version: "v26.7.2",
     skipAwait: true,
     values: {
         driver: { enabled: false },
@@ -249,12 +248,12 @@ const draDriverNamespace = new k8s.core.v1.Namespace("dra-driver-ns", {
 }, { provider: k8sProvider });
 
 const draDriver = new k8s.helm.v3.Release("nvidia-dra-driver", {
-    chart: "nvidia-dra-driver-gpu",
+    chart: "dra-driver-nvidia-gpu",
     namespace: draDriverNamespace.metadata.name,
     repositoryOpts: {
         repo: "https://helm.ngc.nvidia.com/nvidia",
     },
-    version: "v25.8.1",
+    version: "0.5.1",
     skipAwait: true,
     values: {
         nvidiaDriverRoot: "/",
@@ -319,7 +318,6 @@ const prometheusStack = new k8s.helm.v3.Release("kube-prometheus-stack", {
         },
         grafana: {
             enabled: true,
-            adminPassword: "gpu-monitoring-demo",
             service: { type: "LoadBalancer" },
             dashboardProviders: {
                 "dashboardproviders.yaml": {
@@ -819,7 +817,6 @@ const migInvalidInferencePod = new k8s.core.v1.Pod("mig-invalid-inference", {
 // Export outputs
 export const kubeconfig = pulumi.secret(cluster.kubeconfig);
 export const clusterNameOutput = cluster.eksCluster.name;
-export const grafanaPassword = "gpu-monitoring-demo";
 export const vpcId = vpc.vpcId;
 export const privateSubnetIds = vpc.privateSubnetIds;
 export const publicSubnetIds = vpc.publicSubnetIds;

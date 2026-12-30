@@ -2,7 +2,6 @@
 
 import * as aws from "@pulumi/aws";
 import * as pulumi from "@pulumi/pulumi";
-import { ARN } from "@pulumi/aws";
 import { CallbackFunction } from "@pulumi/aws/lambda";
 import { EventRuleEvent } from "@pulumi/aws/cloudwatch";
 import { getS3Location } from "../../utils";
@@ -52,6 +51,7 @@ export class LambdaCronJob extends pulumi.ComponentResource {
         }, options);
 
         cron.onEvent(`${name}-cronJob`, new CallbackFunction(`${name}-callback`, {
+            runtime: aws.lambda.Runtime.NodeJS24dX,
             role: partitionRole,
             callback: jobFn,
             timeout: 900,
@@ -62,5 +62,5 @@ export class LambdaCronJob extends pulumi.ComponentResource {
 export interface LambdaCronJobArgs {
    jobFn: (event: EventRuleEvent) => any;
     scheduleExpression: string;
-    policyARNsToAttach?: pulumi.Input<ARN>[];
+    policyARNsToAttach?: pulumi.Input<string>[];
 }

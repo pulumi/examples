@@ -23,7 +23,6 @@ cluster = azure_native.containerservice.ManagedCluster(
         type=azure_native.containerservice.ResourceIdentityType.USER_ASSIGNED,
         user_assigned_identities=[identity.id],
     ),
-    kubernetes_version="1.26.3",
     dns_prefix="dns-prefix",
     enable_rbac=True,
     agent_pool_profiles=[
@@ -31,7 +30,7 @@ cluster = azure_native.containerservice.ManagedCluster(
             name="agentpool",
             mode="System",
             count=1,
-            vm_size="Standard_A2_v2",
+            vm_size="Standard_D2als_v7",
             os_type="Linux",
             os_disk_size_gb=30,
             type="VirtualMachineScaleSets",

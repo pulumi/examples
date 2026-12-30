@@ -27,6 +27,9 @@ function buildFunctionApp({ cosmosAccount, database, container, opts }: GlobalCo
             resourceGroup,
             location,
             route: "{key}",
+            // The default is Node.js 14, which Azure Functions no longer supports. Node.js 24 needs a 64-bit process.
+            nodeVersion: "~24",
+            siteConfig: { use32BitWorkerProcess: false },
             callbackFactory: () => {
                 const client = new CosmosClient({
                     endpoint: cosmosAccount.endpoint.get(),
@@ -43,7 +46,7 @@ function buildFunctionApp({ cosmosAccount, database, container, opts }: GlobalCo
                     }
 
                     try {
-                        const response = await collection.item(key, undefined).read();
+                        const response = await collection.item(key, key).read();
 
                         return { status: 200, body: response.resource || `Document '${key}' not found` };
                     } catch (e) {

@@ -6,7 +6,7 @@ import * as pulumi from "@pulumi/pulumi";
 // Get the id for the latest Amazon Linux 2023 AMI
 const ami = aws.ec2.getAmi({
     filters: [
-        { name: "name", values: ["al2023-ami-*-x86_64"] },
+        { name: "name", values: ["al2023-ami-2023.*-x86_64"] },
     ],
     owners: ["137112412989"], // Amazon
     mostRecent: true,
@@ -22,12 +22,13 @@ const group = new aws.ec2.SecurityGroup("web-secgrp", {
 // (optional) create a simple web server using the startup script for the instance
 const userData =
 `#!/bin/bash
+mkdir -p /srv/www && cd /srv/www || exit 1
 echo "Hello, World!" > index.html
-nohup python -m SimpleHTTPServer 80 >/dev/null 2>&1 &`;
+nohup python3 -m http.server 80 >/dev/null 2>&1 &`;
 
 const server = new aws.ec2.Instance("web-server-www", {
     tags: { "Name": "web-server-www" },
-    instanceType: aws.ec2.InstanceType.T2_Micro, // t2.micro is available in the AWS free tier
+    instanceType: aws.ec2.InstanceType.T3_Micro, // t3.micro is available in the AWS free tier
     vpcSecurityGroupIds: [ group.id ], // reference the group object above
     ami: ami,
     userData: userData,              // start a simple web server

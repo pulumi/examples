@@ -22,7 +22,7 @@ const redisLeaderDeployment = new k8s.apps.v1.Deployment("redis-leader", {
                 containers: [
                     {
                         name: "redis-leader",
-                        image: "redis",
+                        image: "redis:8.2",
                         resources: { requests: { cpu: "100m", memory: "100Mi" } },
                         ports: [{ containerPort: 6379 }],
                     },
@@ -56,11 +56,11 @@ const redisReplicaDeployment = new k8s.apps.v1.Deployment("redis-replica", {
                 containers: [
                     {
                         name: "replica",
-                        image: "pulumi/guestbook-redis-replica",
+                        image: "redis:8.2",
+                        // If your cluster config does not include a dns service, then to instead use the address of
+                        // the leader's service, change `metadata.name` to read `spec.clusterIP`.
+                        args: ["redis-server", "--replicaof", redisLeaderService.metadata.name, "6379"],
                         resources: { requests: { cpu: "100m", memory: "100Mi" } },
-                        // If your cluster config does not include a dns service, then to instead access an environment
-                        // variable to find the leader's host, change `value: "dns"` to read `value: "env"`.
-                        env: [{ name: "GET_HOSTS_FROM", value: "dns" }],
                         ports: [{ containerPort: 6379 }],
                     },
                 ],

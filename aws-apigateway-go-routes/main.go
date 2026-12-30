@@ -2,7 +2,7 @@
 package main
 
 import (
-	apigateway "github.com/pulumi/pulumi-aws-apigateway/sdk/v2/go/apigateway"
+	apigateway "github.com/pulumi/pulumi-aws-apigateway/sdk/v3/go/apigateway"
 	awsapigateway "github.com/pulumi/pulumi-aws/sdk/v7/go/aws/apigateway"
 	"github.com/pulumi/pulumi-aws/sdk/v7/go/aws/cognito"
 	"github.com/pulumi/pulumi-aws/sdk/v7/go/aws/route53"
@@ -24,7 +24,7 @@ func main() {
 
 		userPoolClient, err := cognito.NewUserPoolClient(ctx, "user-pool-client", &cognito.UserPoolClientArgs{
 			UserPoolId:        userPool.ID(),
-			ExplicitAuthFlows: pulumi.ToStringArray([]string{"ADMIN_NO_SRP_AUTH"}),
+			ExplicitAuthFlows: pulumi.ToStringArray([]string{"ALLOW_ADMIN_USER_PASSWORD_AUTH", "ALLOW_REFRESH_TOKEN_AUTH"}),
 		})
 		if err != nil {
 			return err

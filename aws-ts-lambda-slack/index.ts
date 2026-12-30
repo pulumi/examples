@@ -29,7 +29,7 @@ const rpa = new aws.iam.RolePolicyAttachment("lambdaRolePolicy", {
 // Create the Lambda function
 const lambdaFunction = new aws.lambda.Function("myLambda", {
   // https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtimes-supported
-  runtime: "nodejs20.x",
+  runtime: "nodejs24.x",
   role: lambdaRole.arn,
   handler: "index.handler",
   code: new pulumi.asset.AssetArchive({

@@ -7,7 +7,6 @@ open Pulumi.Azure.ContainerService.Inputs
 open Pulumi.Azure.Network
 open Pulumi.Azure.Authorization
 open Pulumi.FSharp
-open Pulumi.Random
 open Pulumi.Tls
 
 [<RequireQualifiedAccess>]
@@ -27,7 +26,7 @@ module Helpers =
 
     let createServicePrincipal name (app: Application) =
         ServicePrincipal(name,
-            ServicePrincipalArgs(ApplicationId = io app.ApplicationId))
+            ServicePrincipalArgs(ClientId = io app.ClientId))
 
     let createServicePrincipalPassword name  (servicePrincipal: ServicePrincipal) =
         ServicePrincipalPassword(name,
@@ -39,7 +38,7 @@ module Helpers =
     let assignNetworkContributorRole name (servicePrincipal: ServicePrincipal) (resourceGroup: ResourceGroup) =
         Assignment(name,
             AssignmentArgs(
-                PrincipalId = io servicePrincipal.Id,
+                PrincipalId = io servicePrincipal.ObjectId,
                 Scope = io resourceGroup.Id,
                 RoleDefinitionName = input "Network Contributor"))
 
@@ -65,13 +64,13 @@ module Helpers =
             (app: Application)
             (servicePrincipalPassword: ServicePrincipalPassword)
             (resourceGroup: ResourceGroup)
-            kubernetesVersion
             nodeCount =
         let defaultNodePoolArgs =
             KubernetesClusterDefaultNodePoolArgs(
                 Name = input "aksagentpool",
                 NodeCount = input nodeCount,
-                VmSize = input "Standard_B2s",
+                VmSize = input "Standard_D2als_v7",
+                TemporaryNameForRotation = input "akstemp", // Necessary to change the VM size of an existing pool.
                 OsDiskSizeGb = input 30,
                 VnetSubnetId = io subnet.Id
             )
@@ -85,7 +84,7 @@ module Helpers =
 
         let servicePrincipalArgs =
             KubernetesClusterServicePrincipalArgs(
-                ClientId = io app.ApplicationId,
+                ClientId = io app.ClientId,
                 ClientSecret = io servicePrincipalPassword.Value
             )
 
@@ -103,7 +102,6 @@ module Helpers =
                 DnsPrefix = input "fsaks",
                 LinuxProfile = input linuxProfileArgs,
                 ServicePrincipal = input servicePrincipalArgs,
-                KubernetesVersion = input kubernetesVersion,
                 RoleBasedAccessControlEnabled = input true,
                 NetworkProfile = input networkProfileArgs
             ))
@@ -119,7 +117,6 @@ let infra () =
     let subnet = Helpers.createSubnet "fsakssubnet" vnet resourceGroup
 
     let nodeCount = 3
-    let kubernetesVersion = "1.16.4"
 
     let cluster =
         Helpers.createCluster
@@ -129,7 +126,6 @@ let infra () =
             app
             servicePrincipalPassword
             resourceGroup
-            kubernetesVersion
             nodeCount
 
     // Export the kubeconfig string for the storage account
