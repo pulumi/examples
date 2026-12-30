@@ -2,14 +2,14 @@
 
 # Spawn the Rails App.
 echo "* SPAWNING RAILS:"
-bundle exec rails s -p 3000 -b '0.0.0.0' &
+bundle exec puma --log-requests -b tcp://0.0.0.0:3000 &
 
 # Wait for it to come up, and then ensure the database is created and migrated.
 sleep 5
 echo "* CREATING DATABASE (first time only):"
-bin/rails db:create
+bundle exec rake db:create
 echo "* MIGRATING DATABASE (if needed):"
-bin/rails db:migrate
+bundle exec rake db:migrate
 
 echo "* RUNNING..."
 wait

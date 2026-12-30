@@ -1,7 +1,9 @@
 // Copyright 2016-2025, Pulumi Corporation.  All rights reserved.
 
 using Pulumi;
-using Pulumi.Gcp.CloudFunctions;
+using Pulumi.Gcp.CloudFunctionsV2;
+using Pulumi.Gcp.CloudFunctionsV2.Inputs;
+using Pulumi.Gcp.CloudRunV2;
 using Pulumi.Gcp.Storage;
 
 class FunctionsStack : Stack
@@ -21,25 +23,38 @@ class FunctionsStack : Stack
 
         var function = new Function("python-func", new FunctionArgs
         {
-            SourceArchiveBucket = bucket.Name,
-            Runtime = "python312",
-            SourceArchiveObject = bucketObject.Name,
-            EntryPoint = "handler",
-            TriggerHttp = true,
-            AvailableMemoryMb = 128
+            Location = Pulumi.Gcp.Config.Region ?? "us-central1",
+            BuildConfig = new FunctionBuildConfigArgs
+            {
+                Runtime = "python314",
+                EntryPoint = "handler",
+                Source = new FunctionBuildConfigSourceArgs
+                {
+                    StorageSource = new FunctionBuildConfigSourceStorageSourceArgs
+                    {
+                        Bucket = bucket.Name,
+                        Object = bucketObject.Name
+                    }
+                }
+            },
+            ServiceConfig = new FunctionServiceConfigArgs
+            {
+                AvailableMemory = "128Mi"
+            }
         });
 
-        var invoker = new FunctionIamMember("invoker", new FunctionIamMemberArgs
+        // Allow everyone to call the function, which is a Cloud Run service with the same name
+        var invoker = new ServiceIamMember("invoker", new ServiceIamMemberArgs
         {
             Project = function.Project,
-            Region = function.Region,
-            CloudFunction = function.Name,
-            Role = "roles/cloudfunctions.invoker",
+            Location = function.Location,
+            Name = function.Name,
+            Role = "roles/run.invoker",
             Member = "allUsers"
         });
 
         // Export the URL of the function
-        this.PythonEndpoint = function.HttpsTriggerUrl;
+        this.PythonEndpoint = function.Url;
     }
 
     [Output] public Output<string> PythonEndpoint { get; set; }

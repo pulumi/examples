@@ -1,5 +1,5 @@
 # Use the official lightweight Ruby image.
-FROM ruby:3.4-slim@sha256:7f13f26e3f0e74b2e618df5afd9d3de44b3eb62c3dfc40d017a5d2c9d9e9c5e5
+FROM ruby:3.4-slim@sha256:99bc83f8c9df265e93b92afda71c3a01af9e826b51208383c48619c1e57ef109
 
 # Install production dependencies.
 WORKDIR /usr/src/app
@@ -9,6 +9,9 @@ RUN bundle install
 
 # Copy local code to the container image.
 COPY . ./
+
+# In development mode, its default, Sinatra rejects the host names of Cloud Run.
+ENV APP_ENV=production
 
 # Run the web service on container startup.
 CMD ["ruby", "./app.rb"]

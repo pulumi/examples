@@ -6,7 +6,6 @@
     "dependencies": {
         "@pulumi/gcp": "latest",
         "@pulumi/kubernetes": "latest",
-        "@pulumi/pulumi": "latest",
-        "@pulumi/random": "latest"
+        "@pulumi/pulumi": "latest"
     }
 }

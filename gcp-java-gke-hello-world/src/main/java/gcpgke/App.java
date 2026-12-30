@@ -57,6 +57,8 @@ public class App {
                         .removeDefaultNodePool(true)
                         .datapathProvider("ADVANCED_DATAPATH")
                         .minMasterVersion(masterVersion)
+                        // Lets `pulumi destroy` delete the cluster. In production, keep the default, `true`.
+                        .deletionProtection(false)
                         .build()
         );
 
@@ -101,22 +103,22 @@ public class App {
                 .applyValue(a -> a.clusterCaCertificate().orElseThrow());
 
         var yamlTemplate = """
-apiVersion: v1,
-clusters:,
-- cluster:,
-    certificate-authority-data: {2},
-    server: https://{1},
-  name: {0},
-contexts:,
-- context:,
-    cluster: {0},
-    user: {0},
-  name: {0},
-current-context: {0},
-kind: Config,
-preferences: '{}',
-users:,
-- name: {0},
+apiVersion: v1
+clusters:
+- cluster:
+    certificate-authority-data: {2}
+    server: https://{1}
+  name: {0}
+contexts:
+- context:
+    cluster: {0}
+    user: {0}
+  name: {0}
+current-context: {0}
+kind: Config
+preferences: '{}'
+users:
+- name: {0}
   user:
     exec:
       apiVersion: client.authentication.k8s.io/v1beta1

@@ -11,7 +11,8 @@ An example of deploying a custom Docker image into Google Cloud Run service usin
 2. [Configure GCP credentials](https://www.pulumi.com/docs/intro/cloud-providers/gcp/setup/)
 3. [Install Node.js](https://www.pulumi.com/docs/intro/languages/javascript/)
 4. [Install Docker](https://docs.docker.com/get-docker/)
-5. Enable Docker to deploy to Google Container Registry with `gcloud auth configure-docker`
+5. Enable the Artifact Registry and Cloud Run APIs with `gcloud services enable artifactregistry.googleapis.com run.googleapis.com`
+6. Enable Docker to deploy to Artifact Registry with `gcloud auth configure-docker <region>-docker.pkg.dev`. Use the same region for `gcp:region` below.
 
 ## Deploying the example
 
@@ -45,14 +46,14 @@ An example of deploying a custom Docker image into Google Cloud Run service usin
     ...
 
     Updating (dev):
-        Type                       Name              Status
-    +   pulumi:pulumi:Stack        gcp-cloudrun-dev  created
-    +   ├─ docker:image:Image      ruby-app          created
-    +   ├─ gcp:projects:Service    EnableCloudRun    created
-    +   ├─ gcp:cloudrun:Service    hello             created
-    +   ├─ gcp:cloudrun:Service    ruby              created
-    +   ├─ gcp:cloudrun:IamMember  hello-everyone    created
-    +   └─ gcp:cloudrun:IamMember  ruby-everyone     created
+        Type                                Name              Status
+    +   pulumi:pulumi:Stack                 gcp-cloudrun-dev  created
+    +   ├─ gcp:artifactregistry:Repository  images            created
+    +   ├─ docker:index:Image               ruby-app          created
+    +   ├─ gcp:cloudrun:Service             hello             created
+    +   ├─ gcp:cloudrun:Service             ruby              created
+    +   ├─ gcp:cloudrun:IamMember           hello-everyone    created
+    +   └─ gcp:cloudrun:IamMember           ruby-everyone     created
 
     Outputs:
         helloUrl: "https://hello-a28eea2-q1wszdxb2b-ew.a.run.app"

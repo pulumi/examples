@@ -16,6 +16,7 @@ This example assumes that you have GCP's `gcloud` CLI on your path. This is inst
 1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/)
 2. [Configure GCP credentials](https://www.pulumi.com/docs/intro/cloud-providers/gcp/setup/)
 3. [Install Node.js](https://www.pulumi.com/docs/intro/languages/javascript/)
+4. [Install the `gke-gcloud-auth-plugin`](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/cluster-access-for-kubectl#install_plugin)
 
 ## Deploying the example
 
@@ -32,7 +33,6 @@ After cloning this repo, `cd` into it and run these commands. A GKE Kubernetes c
     ```bash
     pulumi config set gcp:project [your-gcp-project-here]
     pulumi config set gcp:zone us-west1-a # any valid GCP zone here
-    pulumi config set password --secret [your-cluster-password-here]
     ```
 
    By default, your cluster will have 3 nodes of type `n1-standard-1`. This is configurable, however; for instance

@@ -18,6 +18,8 @@ class KubernetesStack : Stack
             InitialNodeCount = 2,
             MinMasterVersion = masterVersion,
             NodeVersion = masterVersion,
+            // Lets `pulumi destroy` delete the cluster. In production, keep the default, `true`.
+            DeletionProtection = false,
             NodeConfig = new ClusterNodeConfigArgs
             {
                 MachineType = "n1-standard-1",

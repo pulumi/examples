@@ -7,10 +7,10 @@ import * as docker from "@pulumi/docker";
 import * as k8s from "@pulumi/kubernetes";
 import * as pulumi from "@pulumi/pulumi";
 
-// Get the GCR repository for our app container, and build and publish the app image.
+// Build the app image, and publish it to Docker Hub.
 const appImage = new docker.Image("rails-app", {
     imageName: `${config.dockerUsername}/${pulumi.getProject()}_${pulumi.getStack()}`,
-    build: { context: "../app" },
+    build: { context: "../app", platform: "linux/amd64" },
     registry: {
         server: "docker.io",
         username: config.dockerUsername,
@@ -30,7 +30,7 @@ const appDeployment = new k8s.apps.v1.Deployment("rails-deployment", {
             spec: {
                 containers: [{
                     name: "rails-app",
-                    image: appImage.imageName,
+                    image: appImage.repoDigest,
                     env: [
                         { name: "DB_HOST", value: db.instance.firstIpAddress },
                         { name: "DB_USERNAME", value: config.dbUsername },

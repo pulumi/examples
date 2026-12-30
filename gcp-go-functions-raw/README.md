@@ -10,6 +10,9 @@ This example deploys a Google Cloud Function implemented in Python. The Pulumi p
 1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/)
 2. [Configure GCP credentials](https://www.pulumi.com/docs/intro/cloud-providers/gcp/setup/) and [set up a service account](https://www.pulumi.com/docs/intro/cloud-providers/gcp/service-account/)
 3. [Install Go](https://www.pulumi.com/docs/intro/languages/go/)
+4. Enable the Cloud Functions, Cloud Run, Cloud Build, and Artifact Registry APIs with `gcloud services enable cloudfunctions.googleapis.com run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com`
+
+In a project from July 2024 or later, the [build of a function](https://docs.cloud.google.com/functions/docs/building) may also need the role `roles/cloudbuild.builds.builder` for the default service account of Compute Engine.
 
 ## Deploying the example
 

@@ -3,7 +3,7 @@
 import * as gcp from "@pulumi/gcp";
 import * as k8s from "@pulumi/kubernetes";
 import * as pulumi from "@pulumi/pulumi";
-import { masterVersion, nodeCount, nodeMachineType, password, username } from "./config";
+import { masterVersion, nodeCount, nodeMachineType } from "./config";
 
 // Create the GKE cluster and export it.
 export const k8sCluster = new gcp.container.Cluster("gke-cluster", {
@@ -15,6 +15,8 @@ export const k8sCluster = new gcp.container.Cluster("gke-cluster", {
     datapathProvider: "ADVANCED_DATAPATH",
 
     minMasterVersion: masterVersion,
+    // Lets `pulumi destroy` delete the cluster. In production, keep the default, `true`.
+    deletionProtection: false,
 });
 
 const nodePool = new gcp.container.NodePool("primary-node-pool", {

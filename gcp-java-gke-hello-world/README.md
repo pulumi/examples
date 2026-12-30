@@ -11,7 +11,8 @@ This example deploys a Google Cloud Platform (GCP) [Google Kubernetes Engine (GK
 2. [Configure GCP credentials](https://www.pulumi.com/docs/intro/cloud-providers/gcp/setup/)
 3. [Install Java](https://www.pulumi.com/docs/intro/languages/java/)
 4. [Install the Google Cloud SDK (`gcloud`)](https://cloud.google.com/sdk/docs/downloads-interactive)
-5. Configure GCP auth by logging in with `gcloud`:
+5. [Install the GKE authentication plugin (`gke-gcloud-auth-plugin`)](https://cloud.google.com/kubernetes-engine/docs/how-to/cluster-access-for-kubectl#install_plugin)
+6. Configure GCP auth by logging in with `gcloud`:
 
     ```bash
     gcloud auth login

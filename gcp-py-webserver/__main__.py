@@ -21,6 +21,7 @@ compute_firewall = compute.Firewall(
 
 # A simple bash script that will run when the webserver is initalized
 startup_script = """#!/bin/bash
+mkdir -p /srv/www && cd /srv/www
 echo "Hello, World!" > index.html
 nohup python3 -m http.server 80 >/dev/null 2>&1 &"""
 
@@ -45,7 +46,8 @@ compute_instance = compute.Instance(
     service_account=compute.InstanceServiceAccountArgs(
         scopes=["https://www.googleapis.com/auth/cloud-platform"],
     ),
-    opts=ResourceOptions(depends_on=[compute_firewall]),
+    # Only one machine at a time can have the static address: delete the old one first.
+    opts=ResourceOptions(depends_on=[compute_firewall], delete_before_replace=True),
 )
 
 pulumi.export("instanceName", compute_instance.name)
