@@ -44,8 +44,8 @@ Provisions Azure SQL Database and Azure Application Insights to be used in combi
 
     Performing changes:
     ...
-    info: 11 changes performed:
-        + 11 resources created
+    info: 12 changes performed:
+        + 12 resources created
     Update duration: 1m14s
     ```
 

@@ -6,10 +6,10 @@ runtime:
 description: Creates Azure App Service with SQL Database and Application Insights in Python
 template:
   config:
-    azure:environment:
-      description: The Azure environment to use (`public`, `usgovernment`, `german`, `china`)
+    azure-native:environment:
+      description: The Azure environment to use (`public`, `usgovernment`, `china`)
       default: public
-    azure:location:
+    azure-native:location:
       description: The Azure location to use
       default: WestUS
     sqlPassword:

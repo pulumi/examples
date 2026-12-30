@@ -5,8 +5,8 @@
         "typescript": "^5.0.0"
     },
     "dependencies": {
+        "@aws-sdk/client-s3": "^3.386.0",
         "@pulumi/aws": "7.23.0",
-        "@pulumi/pulumi": "3.228.0",
-        "aws-sdk": "^2.1538.0"
+        "@pulumi/pulumi": "3.228.0"
     }
 }

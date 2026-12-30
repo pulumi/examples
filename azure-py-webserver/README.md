@@ -27,6 +27,10 @@ This example deploys an Azure Virtual Machine and starts an HTTP server on it.
     pulumi config set password --secret <your-password>
     ```
 
+    Some subscriptions have no quota for the default size of the virtual machine, `Standard_B2ats_v2`. To use a different
+    size, run `pulumi config set vmSize <size>`. The size must support images of
+    [generation 1](https://learn.microsoft.com/en-us/azure/virtual-machines/generation-2).
+
 1. Install dependencies:
 
     ```bash
@@ -44,14 +48,14 @@ This example deploys an Azure Virtual Machine and starts an HTTP server on it.
     ```
     Updating (azuredev):
 
-        Type                                      Name                         Status
-    +   pulumi:pulumi:Stack                       azure-py-webserver-azuredev  created
-    +   ├─ azure-native:core:ResourceGroup        server                       created
-    +   ├─ azure-native:network:VirtualNetwork    server-network               created
-    +   ├─ azure-native:network:PublicIp          server-ip                    created
-    +   ├─ azure-native:network:Subnet            server-subnet                created
-    +   ├─ azure-native:network:NetworkInterface  server-nic                   created
-    +   └─ azure-native:compute:VirtualMachine    server-vm                    created
+        Type                                          Name                         Status
+    +   pulumi:pulumi:Stack                           azure-py-webserver-azuredev  created
+    +   ├─ azure-native:resources:ResourceGroup       server                       created
+    +   ├─ azure-native:network:VirtualNetwork        server-network               created
+    +   ├─ azure-native:network:PublicIPAddress       server-ip                    created
+    +   ├─ azure-native:network:NetworkSecurityGroup  server-nsg                   created
+    +   ├─ azure-native:network:NetworkInterface      server-nic                   created
+    +   └─ azure-native:compute:VirtualMachine        server-vm                    created
 
     Outputs:
         public_ip: "137.117.15.111"

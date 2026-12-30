@@ -7,18 +7,17 @@ export const clusterName = cluster.k8sCluster.name;
 
 export const kubeconfig = pulumi.secret(cluster.kubeconfig);
 
-const apache = new k8s.helm.v3.Chart(
-    "apache-chart",
+const nginx = new k8s.helm.v3.Chart(
+    "nginx-chart",
     {
-        chart: "apache",
-        version: "9.1.17",
-        fetchOpts: {
-            repo: "https://charts.bitnami.com/bitnami",
-        },
+        chart: "oci://registry-1.docker.io/bitnamicharts/nginx",
+        version: "25.2.22",
+        // With TLS on, the chart would make a new certificate at every update.
+        values: { tls: { enabled: false } },
     },
     { provider: cluster.k8sProvider },
 );
 
-export const apacheServiceIP = cluster.kubeconfig.apply(kubeconfig => apache
-    .getResourceProperty("v1/Service", "default", "apache-chart", "status")
+export const nginxServiceIP = cluster.kubeconfig.apply(kubeconfig => nginx
+    .getResourceProperty("v1/Service", "default", "nginx-chart", "status")
     .apply(status => status.loadBalancer.ingress[0].ip));

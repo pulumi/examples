@@ -7,7 +7,6 @@ open Pulumi.Aws.Lambda
 
 module ManagedPolicies =
     let AWSLambdaBasicExecutionRole = "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
-    let AWSLambdaExecute         = "arn:aws:iam::aws:policy/AWSLambdaExecute"
 
 let openApiSpec (name, arn) =
     let quotedTitle = "\"" + name + "api\""
@@ -70,7 +69,7 @@ let infra () =
         Role (
             "lambdaRole",
             RoleArgs(
-                AssumeRolePolicy = input
+                AssumeRolePolicy = inputUnion1Of2
                     """{
                         "Version": "2012-10-17",
                         "Statement": [
@@ -87,15 +86,14 @@ let infra () =
                 )
             )
 
-    RolePolicyAttachment("lambdaS3ReadOnlyAccess", RolePolicyAttachmentArgs(Role = io lambdaRole.Id, PolicyArn = input ManagedPolicies.AWSLambdaExecute))            |> ignore
     RolePolicyAttachment("lambdaBasicExecution",   RolePolicyAttachmentArgs(Role = io lambdaRole.Id, PolicyArn = input ManagedPolicies.AWSLambdaBasicExecutionRole)) |> ignore
 
     let lambda =
         Function(
             "basicLambda",
             FunctionArgs(
-                Runtime = inputUnion2Of2 Pulumi.Aws.Lambda.Runtime.Dotnet8,
-                Code    = input (FileArchive "../LambdaWebServer/bin/Debug/net8.0/publish" :> Archive),
+                Runtime = inputUnion2Of2 Pulumi.Aws.Lambda.Runtime.Dotnet10,
+                Code    = input (FileArchive "../LambdaWebServer/bin/Release/net10.0/publish" :> Archive),
                 Handler = input "LambdaWebServer::Setup+LambdaEntryPoint::FunctionHandlerAsync",
                 Role    = io lambdaRole.Arn,
                 Timeout = input 30
@@ -112,8 +110,7 @@ let infra () =
         Deployment(
             "websiteApiDeployment",
             DeploymentArgs(
-                RestApi   = io restApi.Id,
-                StageName = input ""
+                RestApi = io restApi.Id
             )
         )
 
@@ -127,8 +124,8 @@ let infra () =
             )
         )
 
-    addInvokePermission "lambdaPermission1" (io accountId) (io lambda.Arn) (deployment.ExecutionArn |> Outputs.apply (fun arn -> arn + "*/*/")  |> io)
-    addInvokePermission "lambdaPermission2" (io accountId) (io lambda.Arn) (deployment.ExecutionArn |> Outputs.apply (fun arn -> arn + "*/*/*") |> io)
+    addInvokePermission "lambdaPermission1" (io accountId) (io lambda.Arn) (restApi.ExecutionArn |> Outputs.apply (fun arn -> arn + "/*/*/")  |> io)
+    addInvokePermission "lambdaPermission2" (io accountId) (io lambda.Arn) (restApi.ExecutionArn |> Outputs.apply (fun arn -> arn + "/*/*/*") |> io)
 
     let urlWithTrailingSlash =
         prodStage.InvokeUrl

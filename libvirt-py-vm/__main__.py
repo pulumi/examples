@@ -32,7 +32,9 @@ libvirt_provider = libvirt.Provider(f"{basename}-libvirt", uri=libvirt_server.li
 # Create a storage pool for the KVM VM that is going to be launched.
 vm_pool = libvirt.Pool(
     f"{basename}-vm_pool",
-    args=libvirt.PoolArgs(type="dir", path=libvirt_server.vm_pool_dir),
+    args=libvirt.PoolArgs(
+        type="dir", target=libvirt.PoolTargetArgs(path=libvirt_server.vm_pool_dir)
+    ),
     opts=ResourceOptions(provider=libvirt_provider),
 )
 export("libvirt pool name", vm_pool.name)

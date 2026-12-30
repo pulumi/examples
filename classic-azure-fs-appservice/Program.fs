@@ -32,15 +32,14 @@ let infra () =
     let container = 
         Container("zips", 
             ContainerArgs
-               (StorageAccountName = io storageAccount.Name,
+               (StorageAccountId = io storageAccount.Id,
                 ContainerAccessType = input "private"))
 
     let archive = FileArchive("wwwroot") :> AssetOrArchive
     let blob =
         Blob("zip", 
             BlobArgs
-               (StorageAccountName = io storageAccount.Name,
-                StorageContainerName = io container.Name,
+               (StorageContainerId = io container.Id,
                 Type = input "Block",
                 Source = input archive))
 
@@ -53,13 +52,13 @@ let infra () =
                  ResourceGroupName = io resourceGroup.Name))
 
     let config = Config()
-    let username = config.Get "sqlAdmin"
+    let username = config.Get "sqlAdmin" |> Option.ofObj |> Option.defaultValue "pulumi"
     let password = config.RequireSecret "sqlPassword"
     let sqlServer = 
         Server("sql", 
             ServerArgs
                (ResourceGroupName = io resourceGroup.Name,
-                AdministratorLogin = input (if not(isNull username) then username else "pulumi"),
+                AdministratorLogin = input username,
                 AdministratorLoginPassword = io password,
                 Version = input "12.0"))
 
@@ -67,7 +66,9 @@ let infra () =
         Database("db",
             DatabaseArgs
                (ServerId = io sqlServer.Id,
-                SkuName = input "S0"))
+                SkuName = input "Basic",
+                // The most that Basic allows. Without it, the update of an existing database keeps the old maximum, which can be higher.
+                MaxSizeGb = input 2.0))
 
     let connectionString = 
         Outputs.pair3 sqlServer.Name database.Name password
@@ -82,11 +83,6 @@ let infra () =
             Type = input "SQLAzure",
             Value = io connectionString)
             
-    let appInsightsConnectionString =
-        appInsights.InstrumentationKey
-        |> Outputs.apply(fun (key) ->
-            sprintf "InstrumentationKey=%s" key)
-
     let app = 
         LinuxWebApp("app", 
             LinuxWebAppArgs
@@ -94,9 +90,8 @@ let infra () =
                 ServicePlanId = io appServicePlan.Id,
                 AppSettings = inputMap 
                     ["WEBSITE_RUN_FROM_PACKAGE", io codeBlobUrl;
-                    "APPINSIGHTS_INSTRUMENTATIONKEY", io appInsights.InstrumentationKey;
-                    "APPLICATIONINSIGHTS_CONNECTION_STRING", io appInsightsConnectionString;
-                    "ApplicationInsightsAgent_EXTENSION_VERSION", input "~2"],
+                    "APPLICATIONINSIGHTS_CONNECTION_STRING", io appInsights.ConnectionString;
+                    "ApplicationInsightsAgent_EXTENSION_VERSION", input "~3"],
                 SiteConfig = LinuxWebAppSiteConfigArgs(),
                 ConnectionStrings = inputList [input connectionStringSetting]))
 

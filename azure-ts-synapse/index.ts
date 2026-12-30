@@ -94,5 +94,5 @@ const sparkPool = new synapse.BigDataPool("Spark1", {
     nodeCount: 3,
     nodeSize: synapse.NodeSize.Small,
     nodeSizeFamily: synapse.NodeSizeFamily.MemoryOptimized,
-    sparkVersion: "2.4",
+    sparkVersion: "3.5",
 });

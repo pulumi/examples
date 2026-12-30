@@ -83,7 +83,7 @@ var AzureNativeTests = TestDefinitions{
 		Dir:  "azure-py-appservice-docker",
 		Options: integration.ProgramTestOptions{
 			ExtraRuntimeValidation: func(t *testing.T, stack integration.RuntimeValidationStackInfo) {
-				assertAppServiceResultContains(t, stack.Outputs["helloEndpoint"], "Hello, world!")
+				assertAppServiceResultContains(t, stack.Outputs["helloEndpoint"], "Welcome to nginx!")
 			},
 		},
 	},
@@ -94,6 +94,7 @@ var AzureNativeTests = TestDefinitions{
 			Config: map[string]string{
 				"username": "testuser",
 				"password": "testTEST1234+-*/",
+				"vmSize":   "Standard_A1_v2", // The test subscription has no quota for the default size.
 			},
 			ExtraRuntimeValidation: func(t *testing.T, stack integration.RuntimeValidationStackInfo) {
 				helpers.AssertHTTPHelloWorld(t, stack.Outputs["public_ip"], nil)
@@ -122,6 +123,7 @@ var AzureNativeTests = TestDefinitions{
 		Dir:  "azure-ts-appservice-docker",
 		Options: integration.ProgramTestOptions{
 			ExtraRuntimeValidation: func(t *testing.T, stack integration.RuntimeValidationStackInfo) {
+				assertAppServiceResultContains(t, stack.Outputs["helloEndpoint"], "Welcome to nginx!")
 				assertAppServiceResultContains(t, stack.Outputs["getStartedEndpoint"], "Azure App Service")
 			},
 		},
@@ -144,6 +146,7 @@ var AzureNativeTests = TestDefinitions{
 			Config: map[string]string{
 				"username": "webmaster",
 				"password": "MySuperS3cretPassw0rd",
+				"vmSize":   "Standard_A1_v2", // The test subscription has no quota for the default size.
 			},
 			ExtraRuntimeValidation: func(t *testing.T, stack integration.RuntimeValidationStackInfo) {
 				helpers.AssertHTTPResult(t, stack.Outputs["ipAddress"].(string), nil, func(body string) bool {

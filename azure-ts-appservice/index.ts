@@ -1,6 +1,7 @@
 // Copyright 2016-2025, Pulumi Corporation.  All rights reserved.
 
-import * as insights from "@pulumi/azure-native/insights";
+import * as applicationinsights from "@pulumi/azure-native/applicationinsights";
+import * as operationalinsights from "@pulumi/azure-native/operationalinsights";
 import * as pulumi from "@pulumi/pulumi";
 import * as resource from "@pulumi/azure-native/resources";
 import * as sql from "@pulumi/azure-native/sql";
@@ -43,11 +44,15 @@ const blob = new storage.Blob("blob", {
 
 const codeBlobUrl = getSASToken(storageAccount.name, storageContainer.name, blob.name, resourceGroup.name);
 
-const appInsights = new insights.Component("ai", {
+const workspace = new operationalinsights.Workspace("workspace", {
+    resourceGroupName: resourceGroup.name,
+});
+
+const appInsights = new applicationinsights.Component("ai", {
     resourceGroupName: resourceGroup.name,
     kind: "web",
-    ingestionMode: "ApplicationInsights",
-    applicationType: insights.ApplicationType.Web,
+    applicationType: applicationinsights.ApplicationType.Web,
+    workspaceResourceId: workspace.id,
 });
 
 const username = "pulumi";
@@ -77,12 +82,8 @@ const app = new web.WebApp("webapp", {
     siteConfig: {
         appSettings: [
             {
-                name: "APPINSIGHTS_INSTRUMENTATIONKEY",
-                value: appInsights.instrumentationKey,
-            },
-            {
                 name: "APPLICATIONINSIGHTS_CONNECTION_STRING",
-                value: pulumi.interpolate`InstrumentationKey=${appInsights.instrumentationKey}`,
+                value: appInsights.connectionString,
             },
             {
                 name: "ApplicationInsightsAgent_EXTENSION_VERSION",

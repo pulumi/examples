@@ -15,9 +15,9 @@ const tailscaleAuthKey = config.requireSecret("tailscaleAuthKey");
 const tailnetDnsName = config.require("tailnetDnsName");
 
 // Optional with defaults
-const vmSize = config.get("vmSize") ?? "Standard_B2s";
+const vmSize = config.get("vmSize") ?? "Standard_B2als_v2";
 const location = config.get("location") ?? "eastus";
-const model = config.get("model") ?? "anthropic/claude-sonnet-4";
+const model = config.get("model") ?? "anthropic/claude-sonnet-5-6";
 const enableSandbox = config.getBoolean("enableSandbox") ?? true;
 const gatewayPort = config.getNumber("gatewayPort") ?? 18789;
 const browserPort = config.getNumber("browserPort") ?? 18791;
@@ -111,7 +111,8 @@ const nic = new network.NetworkInterface("openclaw-nic", {
 });
 
 // --- Cloud-Init User Data ---
-// This script is IDENTICAL to the AWS/Hetzner examples.
+// This script is the same as in the AWS example, but it does not add a swap file,
+// because the default VM size has 4 GB of memory.
 // Azure delivers it via base64-encoded customData instead of raw userData.
 
 const userData = pulumi.all([tailscaleAuthKey, anthropicApiKey, gatewayToken]).apply(([tsAuthKey, apiKey, gwToken]) => {
@@ -140,16 +141,16 @@ set -e
 cd ~
 
 # Install NVM
-curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash
 
 # Load NVM
 export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
 
-# Install Node.js 22
-nvm install 22
-nvm use 22
-nvm alias default 22
+# Install Node.js 24
+nvm install 24
+nvm use 24
+nvm alias default 24
 
 # Install OpenClaw
 npm install -g openclaw@latest
@@ -183,7 +184,7 @@ systemctl start user@1000.service
 
 # Run OpenClaw onboarding as ubuntu user (skip daemon install, do it separately)
 echo "Running OpenClaw onboarding..."
-sudo -H -u ubuntu ANTHROPIC_API_KEY="${apiKey}" GATEWAY_PORT="${gatewayPort}" bash -c '
+sudo -H -u ubuntu ANTHROPIC_API_KEY="${apiKey}" GATEWAY_PORT="${gatewayPort}" MODEL="${model}" bash -c '
 export HOME=/home/ubuntu
 export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
@@ -196,6 +197,8 @@ openclaw onboard --non-interactive --accept-risk \
     --gateway-bind loopback \
     --skip-daemon \
     --skip-skills || echo "WARNING: OpenClaw onboarding failed. Run openclaw onboard manually."
+
+openclaw models set "$MODEL" || echo "WARNING: OpenClaw did not accept the model. Run openclaw models set manually."
 '
 
 # Install daemon service with XDG_RUNTIME_DIR set
@@ -208,7 +211,7 @@ export NVM_DIR="$HOME/.nvm"
 openclaw daemon install || echo "WARNING: Daemon install failed. Run openclaw daemon install manually."
 '
 
-# Configure gateway for Tailscale Serve (trustedProxies + skip device pairing + set token)
+# Configure gateway for Tailscale Serve (trustedProxies + set token)
 echo "Configuring gateway for Tailscale Serve..."
 sudo -H -u ubuntu GATEWAY_TOKEN="${gwToken}" python3 << 'PYTHON_SCRIPT'
 import json
@@ -218,8 +221,7 @@ with open(config_path) as f:
     config = json.load(f)
 config["gateway"]["trustedProxies"] = ["127.0.0.1"]
 config["gateway"]["controlUi"] = {
-    "enabled": True,
-    "allowInsecureAuth": True
+    "enabled": True
 }
 config["gateway"]["auth"] = {
     "mode": "token",
@@ -306,5 +308,5 @@ export const gatewayTokenOutput = gatewayToken;
 // Azure VMs use their computer name as the Tailscale MagicDNS hostname
 const tailscaleHostname = vm.osProfile.apply(p => p?.computerName || "openclaw");
 
-export const tailscaleUrlWithToken = pulumi.interpolate`https://${tailscaleHostname}.${tailnetDnsName}/?token=${gatewayToken}`;
+export const tailscaleUrlWithToken = pulumi.interpolate`https://${tailscaleHostname}.${tailnetDnsName}/#token=${gatewayToken}`;
 export const sshCommand = pulumi.interpolate`ssh -i <private-key-file> ubuntu@${publicIpAddress}`;

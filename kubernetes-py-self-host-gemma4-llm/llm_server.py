@@ -59,7 +59,8 @@ class LlmServer(pulumi.ComponentResource):
             str(fit_target),
             "-fa",
             "on",
-            "--no-mmap",
+            "--load-mode",
+            "none",
             *(["--jinja"] if jinja else []),
             "-ctk",
             "q8_0",
@@ -100,7 +101,7 @@ class LlmServer(pulumi.ComponentResource):
                 name="download-model",
                 # Uses uvx to run hf download without baking huggingface-cli into a custom image.
                 # hf download is idempotent — skips files already on the PVC.
-                image="ghcr.io/astral-sh/uv:python3.12-bookworm-slim",
+                image="ghcr.io/astral-sh/uv:python3.12-trixie-slim",
                 command=[
                     "sh",
                     "-c",
@@ -146,6 +147,7 @@ class LlmServer(pulumi.ComponentResource):
                             k8s.core.v1.ContainerArgs(
                                 name=name,
                                 image=image,
+                                image_pull_policy="Always",  # The tag moves to each new build.
                                 args=args,
                                 ports=[
                                     k8s.core.v1.ContainerPortArgs(container_port=_INTERNAL_PORT)

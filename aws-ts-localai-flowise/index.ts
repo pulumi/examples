@@ -23,7 +23,7 @@ const config = new pulumi.Config();
 const minClusterSize = config.getNumber("minClusterSize") || 3;
 const maxClusterSize = config.getNumber("maxClusterSize") || 6;
 const desiredClusterSize = config.getNumber("desiredClusterSize") || 3;
-const eksNodeInstanceType = config.get("eksNodeInstanceType") || "t3.medium";
+const eksNodeInstanceType = config.get("eksNodeInstanceType") || "t3.large";
 const vpcNetworkCidr = config.get("vpcNetworkCidr") || "10.0.0.0/16";
 
 const publicSubnetCIDRs: pulumi.Input<string>[] = config.getObject<pulumi.Input<string>[]>("publicSubnetCIDRs") || [
@@ -91,7 +91,7 @@ const cluster = new eks.Cluster("eks-cluster", {
     endpointPrivateAccess: false,
     endpointPublicAccess: true,
     createOidcProvider: true,
-    nodeRootVolumeSize: 150,
+    nodeRootVolumeSize: 30,
 });
 
 // Export some values for use elsewhere
@@ -140,7 +140,7 @@ const ebsRole = new aws.iam.Role("eks-ebsi-role", {
 
 const rolePolicyAttachment = new aws.iam.RolePolicyAttachment("eks-ebs-role-policy", {
     role: ebsRole,
-    policyArn: "arn:aws:iam::aws:policy/service-role/AmazonEBSCSIDriverPolicy",
+    policyArn: "arn:aws:iam::aws:policy/AmazonEBSCSIDriverPolicyV2",
 });
 
 
@@ -165,6 +165,8 @@ const awsEBSCSIDriver = new k8s.helm.v3.Release("aws-ebs-csi-driver", {
 });
 
 
+const modelFile = "Phi-3-mini-4k-instruct-q4.gguf";
+
 const localai = new k8s.helm.v3.Release("local-ai", {
     chart: "local-ai",
     version: "3.2.0",
@@ -178,26 +180,37 @@ const localai = new k8s.helm.v3.Release("local-ai", {
         deployment: {
             image: {
                 repository: "quay.io/go-skynet/local-ai",
-                tag: "latest",
+                tag: "v5.3.1",
             },
             env: {
                 debug: "true",
-                context_size: 512,
+                context_size: 4096,
                 modelsPath: "/models",
+                // LocalAI downloads this model, and the backend that runs it, when it starts.
+                preload_models: JSON.stringify([{
+                    name: modelFile,
+                    // This definition is empty. The settings of the model are in files and overrides.
+                    url: "github:mudler/LocalAI/gallery/virtual.yaml@v5.3.1",
+                    files: [{
+                        filename: modelFile,
+                        uri: `huggingface://microsoft/Phi-3-mini-4k-instruct-gguf/${modelFile}`,
+                        sha256: "8a83c7fb9049a9b2e92266fa7ad04933bb53aa1e85136b7b30f1b8000ff2edef",
+                    }],
+                    overrides: {
+                        backend: "llama-cpp",
+                        parameters: { model: modelFile },
+                        template: { use_tokenizer_template: true },
+                        // Without cache_ram, the backend keeps up to 8 GiB of old chats in memory. A t3.large node has
+                        // only 8 GiB in total.
+                        options: ["use_jinja:true", "cache_ram:0"],
+                    },
+                }]),
             },
         }, resources: {
             requests: {
-                cpu: "8",
-                memory: "32Gi",
+                cpu: "1",
+                memory: "6Gi",
             },
-        },
-        models: {
-            list: [
-                {
-                    url: "https://gpt4all.io/models/ggml-gpt4all-j.bin",
-                    name: "ggml-gpt4all-j",
-                },
-            ],
         },
         persistence: {
             models: {

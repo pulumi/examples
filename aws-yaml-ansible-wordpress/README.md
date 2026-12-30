@@ -37,7 +37,7 @@ This project demonstrates how to use Pulumi and Ansible together. Pulumi handles
 
    This will create two files: your private (`wordpress-keypair`) and your public (`wordpress-keypair.pub`) keys. Keep your private key safe, since anybody with access to it can log into your EC2 machine! Note that you may choose a different file name if you're creating multiple stacks, for instance.
 
-1. Set the required configuration variables, choosing any valid AWS region. The code is written in such a way to work in any AWS region, including fetching the right Amazon Linux 2 AMI and availability zones:
+1. Set the required configuration variables, choosing any valid AWS region. The code is written in such a way to work in any AWS region, including fetching the right Amazon Linux 2023 AMI and availability zones:
 
     ```bash
     pulumi config set aws:region us-east-1
@@ -49,7 +49,7 @@ This project demonstrates how to use Pulumi and Ansible together. Pulumi handles
     There are some other optional variables you can set if you choose. Feel free to skip these. If you don't set them, they'll receive the default values shown below:
 
     ```bash
-    pulumi config set dbInstanceSize db.t3.small
+    pulumi config set dbInstanceSize db.t3.micro
     pulumi config set dbName wordpressdb
     pulumi config set dbUsername admin
     pulumi config set ec2InstanceSize t3.small

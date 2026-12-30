@@ -45,20 +45,28 @@ that will delete all of the objects it contains.
 
         Type                                          Name                           Status
     +   pulumi:pulumi:Stack                           aws-ts-scheduled-function-dev  created
+    +   ├─ aws:s3:Bucket                              trash                          created
+    +   ├─ aws:iam:Role                               emptyTrash                     created
     +   ├─ aws:cloudwatch:EventRuleEventSubscription  emptyTrash                     created
     +   │  ├─ aws:cloudwatch:EventRule                emptyTrash                     created
-    +   │  ├─ aws:iam:Role                            emptyTrash                     created
-    +   │  ├─ aws:iam:RolePolicyAttachment            emptyTrash-32be53a2            created
-    +   │  ├─ aws:lambda:Function                     emptyTrash                     created
-    +   │  ├─ aws:cloudwatch:EventTarget              emptyTrash                     created
-    +   │  └─ aws:lambda:Permission                   emptyTrash                     created
-    +   └─ aws:s3:Bucket                              trash                          created
+    +   │  ├─ aws:lambda:Permission                   emptyTrash                     created
+    +   │  └─ aws:cloudwatch:EventTarget              emptyTrash                     created
+    +   ├─ aws:iam:RolePolicyAttachment               emptyTrash-a1de8170            created
+    +   ├─ aws:iam:RolePolicyAttachment               emptyTrash-d32a66fa            created
+    +   ├─ aws:iam:RolePolicyAttachment               emptyTrash-74d12784            created
+    +   ├─ aws:iam:RolePolicyAttachment               emptyTrash-4aaabb8e            created
+    +   ├─ aws:iam:RolePolicyAttachment               emptyTrash-7cd09230            created
+    +   ├─ aws:iam:RolePolicyAttachment               emptyTrash-b5aeb6b6            created
+    +   ├─ aws:iam:RolePolicyAttachment               emptyTrash-1b4caae3            created
+    +   ├─ aws:iam:RolePolicyAttachment               emptyTrash-e1a3786d            created
+    +   ├─ aws:iam:RolePolicyAttachment               emptyTrash-019020e7            created
+    +   └─ aws:lambda:Function                        emptyTrash                     created
 
     Outputs:
         bucketName: "trash-28693b6"
 
     Resources:
-        + 9 created
+        + 17 created
 
     Duration: 16s
     ```

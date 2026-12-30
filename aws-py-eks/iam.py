@@ -21,13 +21,6 @@ eks_role = iam.Role(
 )
 
 iam.RolePolicyAttachment(
-    "eks-service-policy-attachment",
-    role=eks_role.id,
-    policy_arn="arn:aws:iam::aws:policy/AmazonEKSServicePolicy",
-)
-
-
-iam.RolePolicyAttachment(
     "eks-cluster-policy-attachment",
     role=eks_role.id,
     policy_arn="arn:aws:iam::aws:policy/AmazonEKSClusterPolicy",

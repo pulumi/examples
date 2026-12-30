@@ -47,13 +47,37 @@ class Server(ComponentResource):
         public_ip = network.PublicIPAddress(
             f"{basename}-ip",
             resource_group_name=resource_group.name,
-            public_ip_allocation_method=network.IPAllocationMethod.DYNAMIC,
+            sku=network.PublicIPAddressSkuArgs(
+                name=network.PublicIPAddressSkuName.STANDARD,
+            ),
+            public_ip_allocation_method=network.IPAllocationMethod.STATIC,
+            opts=ResourceOptions(parent=self),
+        )
+
+        # A Standard public IP address is closed to inbound traffic, so open the port for SSH.
+        security_group = network.NetworkSecurityGroup(
+            f"{basename}-nsg",
+            resource_group_name=resource_group.name,
+            security_rules=[
+                network.SecurityRuleArgs(
+                    name="ssh",
+                    protocol=network.SecurityRuleProtocol.TCP,
+                    source_port_range="*",
+                    source_address_prefix="Internet",
+                    destination_port_range="22",
+                    destination_address_prefix="*",
+                    access=network.SecurityRuleAccess.ALLOW,
+                    priority=100,
+                    direction=network.SecurityRuleDirection.INBOUND,
+                )
+            ],
             opts=ResourceOptions(parent=self),
         )
 
         network_iface = network.NetworkInterface(
             f"{basename}-nic",
             resource_group_name=resource_group.name,
+            network_security_group=network.NetworkSecurityGroupArgs(id=security_group.id),
             ip_configurations=[
                 network.NetworkInterfaceIPConfigurationArgs(
                     name="serveripcfg",
@@ -78,11 +102,11 @@ class Server(ComponentResource):
 
         # Install KVM
         sudo apt update
-        sudo apt-get -y install qemu-kvm libvirt-bin
+        sudo apt-get -y install qemu-kvm libvirt-daemon-system
         # hack to account for this bug: https://bugs.launchpad.net/ubuntu/+source/libvirt/+bug/1677398
         # Work around: https://bugs.launchpad.net/ubuntu/+source/libvirt/+bug/1677398/comments/42
         sudo sed -i '$ a security_driver = "none"' /etc/libvirt/qemu.conf
-        sudo systemctl restart libvirt-bin
+        sudo systemctl restart libvirtd
 
         """
 
@@ -94,9 +118,7 @@ class Server(ComponentResource):
                     compute.NetworkInterfaceReferenceArgs(id=network_iface.id),
                 ],
             ),
-            hardware_profile=compute.HardwareProfileArgs(
-                vm_size=compute.VirtualMachineSizeTypes.STANDARD_D4S_V3
-            ),
+            hardware_profile=compute.HardwareProfileArgs(vm_size="Standard_F1als_v7"),
             os_profile=compute.OSProfileArgs(
                 computer_name=computername,
                 admin_username=username,
@@ -118,8 +140,8 @@ class Server(ComponentResource):
                 ),
                 image_reference=compute.ImageReferenceArgs(
                     publisher="canonical",
-                    offer="UbuntuServer",
-                    sku="18.04-LTS",
+                    offer="ubuntu-24_04-lts",
+                    sku="server",
                     version="latest",
                 ),
             ),
@@ -130,7 +152,7 @@ class Server(ComponentResource):
         # when the KVM/qemu service can start accepting connections.
         # So, wait a bit to allow the KVM server to become fully ready.
         # But only do the wait if the VM has been provisioned (i.e. not during a preview).
-        vm.provisioning_state.apply(lambda state: time.sleep(90))
+        vm.provisioning_state.apply(lambda state: time.sleep(150))
 
         public_ip_addr = vm.id.apply(
             lambda _: network.get_public_ip_address_output(
@@ -164,8 +186,9 @@ class Server(ComponentResource):
         )
 
         # Return where the VM pool should be created.
-        # In this case, the "vm pool" is simply placed under the KVM host user's home folder
-        self.vm_pool_dir = f"/home/{username}/vms"
+        # In this case, the "vm pool" is placed under libvirt's folder for images, because the VMs
+        # run as another user, who has no access to the KVM host user's home folder.
+        self.vm_pool_dir = "/var/lib/libvirt/images/vms"
 
         # Other values for convenience to output useful information
         self.ip = public_ip_addr.ip_address

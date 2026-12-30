@@ -14,7 +14,7 @@ const exampleVpc = new alicloud.vpc.Network("pulumiExampleVpc", {
     resourceGroupId: exampleRg.id,
 });
 
-const exampleSubnet = new alicloud.vpc.Subnet("pulumiExampleSubnet", {
+const exampleSubnet = new alicloud.vpc.Switch("pulumiExampleSubnet", {
     zoneId: "us-east-1a",
     cidrBlock: "172.20.112.0/20",
     description: "System created default virtual switch.",

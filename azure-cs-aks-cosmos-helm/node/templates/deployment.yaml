@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+spec:
+  selector:
+    matchLabels:
+      app: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Release.Name }}
+      annotations:
+        # Replaces the pod when server.mjs or index.html changes.
+        checksum/config: {{ include (print .Template.BasePath "/configmap.yaml") . | sha256sum }}
+    spec:
+      securityContext:
+        runAsUser: 1000 # The user `node` of the image
+      containers:
+        - name: node
+          image: node:24-alpine
+          workingDir: /home/node
+          command: ["sh", "-c", "npm install --ignore-scripts express@5 mongoose@9 && NODE_ENV=production node server.mjs"]
+          envFrom:
+            - prefix: MONGO_
+              secretRef:
+                name: {{ .Values.externaldb.secretName }}
+          ports:
+            - containerPort: 8080
+          # The server listens only after it has connected to MongoDB.
+          readinessProbe:
+            tcpSocket:
+              port: 8080
+          volumeMounts:
+            - name: app
+              mountPath: /home/node/server.mjs
+              subPath: server.mjs
+            - name: app
+              mountPath: /home/node/index.html
+              subPath: index.html
+      volumes:
+        - name: app
+          configMap:
+            name: {{ .Release.Name }}

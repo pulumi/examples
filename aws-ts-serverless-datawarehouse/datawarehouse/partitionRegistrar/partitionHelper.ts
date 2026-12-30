@@ -1,6 +1,6 @@
 // Copyright 2016-2025, Pulumi Corporation.  All rights reserved.
 
-import * as moment from "moment-timezone";
+import moment = require("moment-timezone");
 
 export const createPartitionDDLStatement = (dbName: string, tableName: string, locationPath: string, partitionKey: string, eventTime: string, hours = 12): string => {
     const date = moment(eventTime);

@@ -70,29 +70,27 @@ Previewing update (dev):
 
 Updating (dev):
 
-     Type                                Name                                         Status      Info
- +   pulumi:pulumi:Stack                 lambda-authorizer-dev                        created     1 message
- +   ├─ aws:apigateway:x:API             myapi                                        created
- +   │  ├─ aws:iam:Role                  myapi70a45a97                                created
- +   │  ├─ aws:iam:RolePolicyAttachment  myapi70a45a97-32be53a2                       created
- +   │  ├─ aws:lambda:Function           myapi70a45a97                                created
- +   │  ├─ aws:apigateway:RestApi        myapi                                        created
- +   │  ├─ aws:apigateway:Deployment     myapi                                        created
- +   │  ├─ aws:lambda:Permission         myapi-31a4e902                               created
- +   │  └─ aws:apigateway:Stage          myapi                                        created
- +   ├─ aws:iam:Role                     jwt-rsa-custom-authorizer                    created
- +   ├─ aws:iam:Role                     jwt-rsa-custom-authorizer-authorizer-role    created
- +   ├─ aws:iam:RolePolicyAttachment     jwt-rsa-custom-authorizer-32be53a2           created
- +   ├─ aws:lambda:Function              jwt-rsa-custom-authorizer                    created
- +   └─ aws:iam:RolePolicy               jwt-rsa-custom-authorizer-invocation-policy  created
+     Type                             Name                                         Status      Info
+ +   pulumi:pulumi:Stack              lambda-authorizer-dev                        created
+ +   ├─ aws:iam:Role                  hello-handler                                created
+ +   ├─ aws:iam:Role                  jwt-rsa-custom-authorizer                    created
+ +   ├─ aws:iam:RolePolicyAttachment  hello-handler-58ed699a                       created
+ +   ├─ aws:iam:RolePolicyAttachment  jwt-rsa-custom-authorizer-58ed699a           created
+ +   ├─ aws:lambda:Function           hello-handler                                created
+ +   ├─ aws:lambda:Function           jwt-rsa-custom-authorizer                    created
+ +   └─ aws-apigateway:index:RestAPI  myapi                                        created
+ +      ├─ aws:iam:Role               jwt-rsa-custom-authorizer-authorizer-role    created
+ +      ├─ aws:iam:RolePolicy         jwt-rsa-custom-authorizer-invocation-policy  created
+ +      ├─ aws:apigateway:RestApi     myapi                                        created
+ +      ├─ aws:apigateway:Deployment  myapi                                        created     1 warning
+ +      ├─ aws:lambda:Permission      myapi-62a1b306                               created
+ +      └─ aws:apigateway:Stage       myapi                                        created
 
 Outputs:
     url: "https://***.execute-api.us-east-2.amazonaws.com/stage/"
 
 Resources:
     + 14 created
-
-Duration: 18s
 ```
 
 ## Testing our API

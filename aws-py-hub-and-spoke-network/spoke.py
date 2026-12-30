@@ -58,18 +58,19 @@ class SpokeVpc(pulumi.ComponentResource):
             ),
         )
 
-        # The AWSX VPC creates subnets in the order of subnet_specs, with
-        # one subnet per AZ for each spec. Since we have 3 AZs (the default)
+        # The AWSX VPC creates the subnets one AZ after the other, and in each
+        # AZ in the order of subnet_specs. Since we have 3 AZs (the default)
         # and two specs ("private" then "tgw"), isolated_subnet_ids contains
-        # 6 IDs: indices 0-2 are "private" subnets, indices 3-5 are "tgw".
+        # 6 IDs: indices 0, 2, and 4 are "private" subnets, indices 1, 3, and
+        # 5 are "tgw".
         #
         # We extract them into lists of known length so that we can create
         # resources without using apply(), which is bad practice because the
         # pulumi preview output would not necessarily match the pulumi up
         # behavior.
         tgw_subnet_ids = [
+            self.vpc.isolated_subnet_ids.apply(lambda x: x[1]),
             self.vpc.isolated_subnet_ids.apply(lambda x: x[3]),
-            self.vpc.isolated_subnet_ids.apply(lambda x: x[4]),
             self.vpc.isolated_subnet_ids.apply(lambda x: x[5]),
         ]
 
@@ -118,8 +119,8 @@ class SpokeVpc(pulumi.ComponentResource):
 
         private_subnet_ids = [
             self.vpc.isolated_subnet_ids.apply(lambda x: x[0]),
-            self.vpc.isolated_subnet_ids.apply(lambda x: x[1]),
             self.vpc.isolated_subnet_ids.apply(lambda x: x[2]),
+            self.vpc.isolated_subnet_ids.apply(lambda x: x[4]),
         ]
         self.workload_subnet_ids = private_subnet_ids
 

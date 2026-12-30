@@ -6,9 +6,9 @@ import (
 	"context"
 	"fmt"
 
-	armauth "github.com/Azure/azure-sdk-for-go/services/authorization/mgmt/2015-07-01/authorization"
-	"github.com/Azure/go-autorest/autorest"
-	"github.com/Azure/go-autorest/autorest/adal"
+	"github.com/Azure/azure-sdk-for-go/sdk/azcore"
+	"github.com/Azure/azure-sdk-for-go/sdk/azcore/policy"
+	"github.com/Azure/azure-sdk-for-go/sdk/resourcemanager/authorization/armauthorization/v2"
 	"github.com/pulumi/pulumi-azure-native-sdk/authorization/v3"
 	"github.com/pulumi/pulumi-azure-native-sdk/containerregistry/v3"
 	"github.com/pulumi/pulumi-azure-native-sdk/resources/v3"
@@ -56,21 +56,23 @@ func main() {
 	})
 }
 
-func getRoleDefinitionsClient(ctx *pulumi.Context) (*armauth.RoleDefinitionsClient, error) {
-	config, err := authorization.GetClientConfig(ctx)
-	if err != nil {
-		return nil, err
-	}
+// tokenCredential gives the token of the Pulumi provider to the clients of the Azure SDK.
+type tokenCredential struct {
+	token string
+}
+
+func (c tokenCredential) GetToken(ctx context.Context, options policy.TokenRequestOptions) (azcore.AccessToken, error) {
+	return azcore.AccessToken{Token: c.token}, nil
+}
+
+func getRoleDefinitionsClient(ctx *pulumi.Context) (*armauthorization.RoleDefinitionsClient, error) {
 	token, err := authorization.GetClientToken(ctx, nil)
 	if err != nil {
 		return nil, err
 	}
-	authorizer := autorest.NewBearerAuthorizer(&adal.Token{AccessToken: token.Token})
 	// Note: reuse the credentials and/or the client in case your scenario needs
 	// multiple calls to Azure SDKs.
-	client := armauth.NewRoleDefinitionsClient(config.SubscriptionId)
-	client.Authorizer = authorizer
-	return &client, nil
+	return armauthorization.NewRoleDefinitionsClient(tokenCredential{token: token.Token}, nil)
 }
 
 func getRoleIdByName(ctx *pulumi.Context, roleName string, scope string) (*string, error) {
@@ -78,16 +80,21 @@ func getRoleIdByName(ctx *pulumi.Context, roleName string, scope string) (*strin
 	if err != nil {
 		return nil, err
 	}
-	roles, err := client.List(context.Background(), scope, fmt.Sprintf("roleName eq '%s'", roleName))
-	if err != nil {
-		return nil, err
+	filter := fmt.Sprintf("roleName eq '%s'", roleName)
+	pager := client.NewListPager(scope, &armauthorization.RoleDefinitionsClientListOptions{Filter: &filter})
+	var roles []*armauthorization.RoleDefinition
+	for pager.More() {
+		page, err := pager.NextPage(context.Background())
+		if err != nil {
+			return nil, err
+		}
+		roles = append(roles, page.Value...)
 	}
-	if len(roles.Values()) == 0 {
+	if len(roles) == 0 {
 		return nil, fmt.Errorf("role %q not found at scope %q", roleName, scope)
 	}
-	if len(roles.Values()) > 1 {
-		return nil, fmt.Errorf("too many roles %q found at scope %q. Found: %d", roleName, scope, len(roles.Values()))
+	if len(roles) > 1 {
+		return nil, fmt.Errorf("too many roles %q found at scope %q. Found: %d", roleName, scope, len(roles))
 	}
-	role := roles.Values()[0]
-	return role.ID, nil
+	return roles[0].ID, nil
 }

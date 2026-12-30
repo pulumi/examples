@@ -48,13 +48,13 @@ ami = aws.ec2.get_ami(
     filters=[
         aws.ec2.GetAmiFilterArgs(
             name="name",
-            values=["amzn2-ami-hvm-*-x86_64-gp2"],
+            values=["al2023-ami-2023.*-x86_64"],
         )
     ],
 )
 
 # Create an EC2 server that we'll then provision stuff onto.
-size = "t2.micro"
+size = "t3.micro"
 if key_name is None:
     key = aws.ec2.KeyPair("key", public_key=public_key)
     key_name = key.key_name

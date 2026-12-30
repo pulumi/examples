@@ -5,6 +5,7 @@ import { CommandResult, execCommand } from "./execute";
 export class PulumiRunner {
 
     private stackName: string;
+    private stackCreated = false;
     private outputs: { [key: string]: string } = {};
     private pulumiProjDir: string;
     private config: string[];
@@ -24,6 +25,7 @@ export class PulumiRunner {
             if (!initResult.success) {
                 return Promise.resolve({ success: false, error: initResult.error });
             }
+            this.stackCreated = true;
 
             const upResult = await this.up();
             if (!upResult.success) {
@@ -35,12 +37,16 @@ export class PulumiRunner {
                 return Promise.resolve({ success: false, error: outputResult.error });
             }
             return Promise.resolve({ success: true });
-        } catch (e) {
+        } catch (e: any) {
             return Promise.resolve({ success: false, error: e });
         }
     }
 
     public async teardown(): Promise<RunnerResult> {
+        // If `pulumi stack init` failed, a stack with this name can belong to a different run.
+        if (!this.stackCreated) {
+            return { success: true };
+        }
         try {
             const destroyResult = await this.destroy();
             if (!destroyResult.success) {
@@ -51,7 +57,7 @@ export class PulumiRunner {
                 return Promise.resolve({ success: false, error: rmResult.error });
             }
             return Promise.resolve({ success: true });
-        } catch (e) {
+        } catch (e: any) {
             return Promise.resolve({ success: false, error: e });
         }
     }
@@ -73,7 +79,7 @@ export class PulumiRunner {
     }
 
     private async up(): Promise<CommandResult> {
-        return await execCommand("pulumi", ["up", "--non-interactive", "--cwd", this.pulumiProjDir, ...this.config]);
+        return await execCommand("pulumi", ["up", "--yes", "--non-interactive", "--stack", this.stackName, "--cwd", this.pulumiProjDir, ...this.config]);
     }
 
     private async stackOutputs(): Promise<CommandResult> {
@@ -82,9 +88,9 @@ export class PulumiRunner {
             const onStdOut = (output: string) => {
                 result.push(output);
             };
-            const outputResult = await execCommand("pulumi", ["stack", "output", "--cwd", this.pulumiProjDir, "--json"], undefined, onStdOut);
+            const outputResult = await execCommand("pulumi", ["stack", "output", "--stack", this.stackName, "--cwd", this.pulumiProjDir, "--json"], undefined, onStdOut);
             if (!outputResult.success) {
-                throw new Error("Failed to get stack outputs: ${outputResult.error}");
+                throw new Error(`Failed to get stack outputs: ${outputResult.error}`);
             }
 
             const json = result.join();
@@ -93,14 +99,14 @@ export class PulumiRunner {
                 this.outputs[key] = parsedOutput[key];
             }
             return Promise.resolve({ success: true });
-        } catch (e) {
+        } catch (e: any) {
             return Promise.resolve({ success: false, error: e });
         }
 
     }
 
     private async destroy(): Promise<CommandResult> {
-        return await execCommand("pulumi", ["destroy", "--non-interactive", "--cwd", this.pulumiProjDir]);
+        return await execCommand("pulumi", ["destroy", "--yes", "--non-interactive", "--stack", this.stackName, "--cwd", this.pulumiProjDir]);
     }
 
     private async stackRemove(): Promise<CommandResult> {

@@ -5,7 +5,6 @@ import * as pulumi from "@pulumi/pulumi";
 import { HourlyPartitionRegistrar, PartitionRegistrarArgs } from "./partitionRegistrar";
 import { InputStream, InputStreamArgs } from "./inputStream";
 import { LambdaCronJob, LambdaCronJobArgs } from "./lambdaCron";
-import { ARN } from "@pulumi/aws";
 import { BucketArgs } from "@pulumi/aws/s3";
 import { EventRuleEvent } from "@pulumi/aws/cloudwatch";
 import { getS3Location } from "../utils";
@@ -218,6 +217,6 @@ export interface BatchInputTableArgs {
     partitionKeys?: input.glue.CatalogTablePartitionKey[];
     jobFn: (event: EventRuleEvent) => any;
     scheduleExpression: string;
-    policyARNsToAttach?: pulumi.Input<ARN>[];
+    policyARNsToAttach?: pulumi.Input<string>[];
     dataFormat?: DataFormat;
 }

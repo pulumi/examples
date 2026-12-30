@@ -22,7 +22,7 @@ resources:
             labels:
               app.kubernetes.io/name: nginx-demo
           spec:
-            containers: [{ name: app, image: "nginx:1.15-alpine" }]
+            containers: [{ name: app, image: "nginx:1.30-alpine" }]
   service:
     type: kubernetes:core/v1:Service
     properties:

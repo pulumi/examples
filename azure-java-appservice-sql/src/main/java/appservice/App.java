@@ -3,9 +3,11 @@ package appservice;
 import com.pulumi.Context;
 import com.pulumi.Pulumi;
 import com.pulumi.asset.FileArchive;
-import com.pulumi.azurenative.insights.Component;
-import com.pulumi.azurenative.insights.ComponentArgs;
-import com.pulumi.azurenative.insights.enums.ApplicationType;
+import com.pulumi.azurenative.applicationinsights.Component;
+import com.pulumi.azurenative.applicationinsights.ComponentArgs;
+import com.pulumi.azurenative.applicationinsights.enums.ApplicationType;
+import com.pulumi.azurenative.operationalinsights.Workspace;
+import com.pulumi.azurenative.operationalinsights.WorkspaceArgs;
 import com.pulumi.azurenative.resources.ResourceGroup;
 import com.pulumi.azurenative.sql.Database;
 import com.pulumi.azurenative.sql.DatabaseArgs;
@@ -67,10 +69,15 @@ public class App {
 
         var codeBlobUrl = getSASToken(storageAccount.name(), storageContainer.name(), blob.name(), resourceGroup.name());
 
+        var workspace = new Workspace("workspace",
+                WorkspaceArgs.builder().resourceGroupName(resourceGroup.name())
+                        .build());
+
         var appInsights = new Component("ai",
                 ComponentArgs.builder().resourceGroupName(resourceGroup.name())
                         .kind("web")
                         .applicationType(ApplicationType.Web)
+                        .workspaceResourceId(workspace.id())
                         .build());
 
         var username = "pulumi";
@@ -103,12 +110,8 @@ public class App {
                         .siteConfig(SiteConfigArgs.builder()
                                 .appSettings(
                                         NameValuePairArgs.builder()
-                                                .name("APPINSIGHTS_INSTRUMENTATIONKEY")
-                                                .value(appInsights.instrumentationKey())
-                                                .build(),
-                                        NameValuePairArgs.builder()
                                                 .name("APPLICATIONINSIGHTS_CONNECTION_STRING")
-                                                .value(Output.format("InstrumentationKey=%s", appInsights.instrumentationKey()))
+                                                .value(appInsights.connectionString())
                                                 .build(),
                                         NameValuePairArgs.builder()
                                                 .name("ApplicationInsightsAgent_EXTENSION_VERSION")
@@ -146,7 +149,7 @@ public class App {
                 .sharedAccessExpiryTime("2030-01-01")
                 .resource(SignedResource.C)
                 .permissions(Permissions.R)
-                .canonicalizedResource(String.format("/blob/%s/%s", storageAccount, storageContainer))
+                .canonicalizedResource(Output.format("/blob/%s/%s", storageAccount, storageContainer))
                 .contentType("application/json")
                 .cacheControl("max-age=5")
                 .contentDisposition("inline")

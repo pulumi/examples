@@ -5,10 +5,7 @@
 
 Starting point for building web application hosted in Azure App Service from Docker images.
 
-The example shows two scenarios:
-
-- Deploying an existing image from Docker Hub
-- Deploying a new custom registry in Azure Container Registry, building a custom Docker image, and running the image from the custom registry
+The example deploys a new custom registry in Azure Container Registry, builds a custom Docker image, and runs the image from the custom registry.
 
 ## Prerequisites
 
@@ -49,7 +46,7 @@ The example shows two scenarios:
     Performing changes:
     ...
     Resources:
-        + 8 created
+        + 6 created
 
     Duration: 56s
     ```

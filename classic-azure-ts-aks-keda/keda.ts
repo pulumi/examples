@@ -11,7 +11,7 @@ export interface KedaServiceArgs {
     k8sProvider: k8s.Provider;
 }
 
-// A component to deploy shared parts of KEDA (container registry, kedacore/keda-edge Helm chart)
+// A component to deploy shared parts of KEDA (container registry, KEDA Helm chart)
 export class KedaService extends pulumi.ComponentResource {
     public registry: azure.containerservice.Registry;
     public k8sProvider: k8s.Provider;
@@ -49,17 +49,17 @@ export class KedaService extends pulumi.ComponentResource {
         },
         { provider: args.k8sProvider, parent: this });
 
-        // Deploy a KEDA Edge Helm chart
+        // Deploy the KEDA Helm chart
         const keda = new k8s.helm.v4.Chart("keda-edge", {
             chart: "keda",
             repositoryOpts: {
                 repo: "https://kedacore.github.io/charts",
             },
-            version: "2.2.1",
+            version: "2.21.2",
             values: {
-                logLevel: "debug",
+                logging: { operator: { level: "debug" } },
             },
-        }, { providers: { kubernetes: args.k8sProvider }, parent: this });
+        }, { provider: args.k8sProvider, parent: this });
 
         this.k8sProvider = args.k8sProvider;
         this.registry = registry;
@@ -91,6 +91,7 @@ export class KedaStorageQueueHandler extends pulumi.ComponentResource {
             imageName: pulumi.interpolate`${registry.loginServer}/${args.queue.name}:v1.0.0`,
             build: {
                 context: args.path,
+                platform: "linux/amd64",
             },
             registry: {
                 server: registry.loginServer,
@@ -99,11 +100,13 @@ export class KedaStorageQueueHandler extends pulumi.ComponentResource {
             },
         }, { parent: this });
 
-        // Put the storage account connection string into a secret
+        // Put the storage account connection string into a secret, for the queue and for the Functions host itself
+        const connectionString =
+            args.storageAccount.primaryConnectionString.apply(c => Buffer.from(c).toString("base64"));
         const secretQueue = new k8s.core.v1.Secret("queue-secret", {
             data: {
-                queueConnectionString:
-                    args.storageAccount.primaryConnectionString.apply(c => Buffer.from(c).toString("base64")),
+                AzureWebJobsStorage: connectionString,
+                queueConnectionString: connectionString,
             },
         }, { provider: args.service.k8sProvider, parent: this });
 
@@ -124,7 +127,7 @@ export class KedaStorageQueueHandler extends pulumi.ComponentResource {
                     spec: {
                         containers: [{
                             name,
-                            image: dockerImage.imageName,
+                            image: dockerImage.repoDigest,
                             env: [{ name: "queuename", value: args.queue.name }],
                             envFrom: [{ secretRef: {name: secretQueue.metadata.name } }],
                         }],
@@ -136,24 +139,23 @@ export class KedaStorageQueueHandler extends pulumi.ComponentResource {
 
         // Deploy a custom resource Scale Object and point it to the queue
         const scaledObject = new k8s.apiextensions.CustomResource("scaleobject", {
-            apiVersion: "keda.k8s.io/v1alpha1",
+            apiVersion: "keda.sh/v1alpha1",
             kind: "ScaledObject",
-            metadata: {
-                labels: { deploymentName: name },
-            },
             spec: {
-                scaleTargetRef: { deploymentName: name },
+                scaleTargetRef: { name: deployment.metadata.name },
                 triggers: [{
                     type: "azure-queue",
                     metadata: {
-                        type: "queueTrigger",
-                        connection: "queueConnectionString",
+                        connectionFromEnv: "queueConnectionString",
                         queueName: args.queue.name,
-                        name: "myQueueItem",
                     },
                 }],
             },
-        }, { provider: args.service.k8sProvider, parent: this });
+        }, {
+            provider: args.service.k8sProvider,
+            parent: this,
+            dependsOn: args.service, // The KEDA chart installs the type ScaledObject.
+        });
 
         this.registerOutputs();
     }
