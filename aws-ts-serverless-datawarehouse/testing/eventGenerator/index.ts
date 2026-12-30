@@ -11,31 +11,27 @@ export class EventGenerator extends pulumi.ComponentResource {
 
         const { eventType, inputStreamName } = args;
 
-        const eventGenCallback = (event: EventRuleEvent) => {
-            const AWS = require("aws-sdk");
-            const uuid = require("uuid/v4");
-            const kinesis = new AWS.Kinesis();
+        const eventGenCallback = async (event: EventRuleEvent) => {
+            const { Kinesis } = require("@aws-sdk/client-kinesis");
+            const { randomUUID } = require("crypto");
+            const kinesis = new Kinesis({});
             const records: any = [];
 
-            const sessionId = uuid();
-            const eventId = uuid();
+            const sessionId = randomUUID();
+            const eventId = randomUUID();
             const record = {
-                Data: JSON.stringify({
+                Data: Buffer.from(JSON.stringify({
                     id: eventId,
                     session_id: sessionId,
                     event_time: event.time,
-                }),
+                })),
                 PartitionKey: sessionId,
             };
             records.push(record);
 
-            kinesis.putRecords({
+            await kinesis.putRecords({
                 Records: records,
                 StreamName: inputStreamName.get(),
-            }, (err: any) => {
-                if (err) {
-                    console.error(err);
-                }
             });
         };
 
