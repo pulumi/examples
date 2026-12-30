@@ -51,7 +51,7 @@ redis_leader_deployment = Deployment(
                 "containers": [
                     {
                         "name": "redis-leader",
-                        "image": "redis",
+                        "image": "redis:8.2",
                         "resources": {
                             "requests": {
                                 "cpu": "100m",
@@ -101,23 +101,21 @@ redis_replica_deployment = Deployment(
                 "containers": [
                     {
                         "name": "redis-replica",
-                        "image": "pulumi/guestbook-redis-replica",
+                        "image": "redis:8.2",
+                        # If your cluster config does not include a dns service, then to instead use the address
+                        # of the leader's service, change 'metadata.name' to read 'spec.cluster_ip'.
+                        "args": [
+                            "redis-server",
+                            "--replicaof",
+                            redis_leader_service.metadata.name,
+                            "6379",
+                        ],
                         "resources": {
                             "requests": {
                                 "cpu": "100m",
                                 "memory": "100Mi",
                             },
                         },
-                        "env": [
-                            {
-                                "name": "GET_HOSTS_FROM",
-                                "value": "dns",
-                                # If your cluster config does not include a dns service, then to instead access an environment
-                                # variable to find the leader's host, comment out the 'value: dns' line above, and
-                                # uncomment the line below:
-                                # value: "env"
-                            }
-                        ],
                         "ports": [
                             {
                                 "container_port": 6379,

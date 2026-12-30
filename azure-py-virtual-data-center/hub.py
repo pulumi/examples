@@ -67,9 +67,7 @@ class Hub(ComponentResource):
         next_sn = next(subnets)  # first subnet reserved for special uses
         first_sn = next_sn.subnets(new_prefix=26)  # split it into /26 subnets
         gws_nw = next(first_sn)  # GatewaySubnet /26
-        rem_nw = next(first_sn)  # at least one more /26 subnet, perhaps more
-        rem_sn = rem_nw.subnets(new_prefix=27)  # only need /27 save the rest
-        abs_nw = next(rem_sn)  # AzureBastionSubnet /27 or greater
+        abs_nw = next(first_sn)  # AzureBastionSubnet /26 or greater
 
         # cast repeatedly referenced networks to strings
         dmz_ar = str(dmz_nw)

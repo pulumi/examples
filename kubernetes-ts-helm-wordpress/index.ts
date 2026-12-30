@@ -4,7 +4,7 @@ import * as k8s from "@pulumi/kubernetes";
 
 // Deploy the bitnami/wordpress chart.
 const wordpress = new k8s.helm.v3.Chart("wpdev", {
-    version: "15.0.5",
+    version: "34.2.16",
     chart: "wordpress",
     fetchOpts: {
         repo: "https://charts.bitnami.com/bitnami",

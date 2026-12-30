@@ -6,6 +6,6 @@
     },
     "dependencies": {
         "@pulumi/pulumi": "3.228.0",
-        "@pulumi/azure": "6.33.0"
+        "@pulumi/azure": "6.40.2"
     }
 }

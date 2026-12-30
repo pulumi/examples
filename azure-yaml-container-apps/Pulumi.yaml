@@ -17,21 +17,21 @@ variables:
       arguments:
         resourceGroupName: ${resourceGroup.name}
         workspaceName: ${workspace.name}
-      Return: primarySharedKey
+      return: primarySharedKey
   adminUsername:
     fn::invoke:
       function: azure-native:containerregistry:listRegistryCredentials
       arguments:
         resourceGroupName: ${resourceGroup.name}
         registryName: ${registry.name}
-      Return: username
+      return: username
   adminPasswords:
     fn::invoke:
       function: azure-native:containerregistry:listRegistryCredentials
       arguments:
         resourceGroupName: ${resourceGroup.name}
         registryName: ${registry.name}
-      Return: passwords
+      return: passwords
 resources:
   resourceGroup:
     type: azure-native:resources:ResourceGroup
@@ -42,11 +42,10 @@ resources:
       sku:
         name: "PerGB2018"
       retentionInDays: 30
-  kubeEnv:
-    type: azure-native:web:KubeEnvironment
+  managedEnv:
+    type: azure-native:app:ManagedEnvironment
     properties:
       resourceGroupName: ${resourceGroup.name}
-      environmentType: Managed
       appLogsConfiguration:
         destination: "log-analytics"
         logAnalyticsConfiguration:
@@ -75,10 +74,10 @@ resources:
     options:
       provider: ${provider}
   containerapp:
-    type: azure-native:web:ContainerApp
+    type: azure-native:app:ContainerApp
     properties:
       resourceGroupName: ${resourceGroup.name}
-      kubeEnvironmentId: ${kubeEnv}
+      managedEnvironmentId: ${managedEnv.id}
       configuration:
         ingress:
             external: true

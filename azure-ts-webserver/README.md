@@ -29,6 +29,10 @@ This example provisions a Linux web server in an Azure Virtual Machine and gives
     pulumi config set password --secret <your-password>
     ```
 
+    Some subscriptions have no quota for the default size of the virtual machine, `Standard_B2ats_v2`. To use a different
+    size, run `pulumi config set vmSize <size>`. The size must support images of
+    [generation 1](https://learn.microsoft.com/en-us/azure/virtual-machines/generation-2).
+
 1.  Log in to the Azure CLI (you will be prompted to do this during deployment if you forget this step):
 
     ```bash

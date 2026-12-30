@@ -55,7 +55,7 @@ The example shows two scenarios:
     Performing changes:
     ...
     Resources:
-        + 8 created
+        + 7 created
 
     Duration: 56s
     ```

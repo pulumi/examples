@@ -109,7 +109,7 @@ Testing a valid Cognito token is a little more involved.
 4. Authenticate to create a new session:
 
     ```bash
-    TOKEN=$(aws cognito-idp admin-initiate-auth --region $(pulumi config get aws:region) --user-pool-id $(pulumi stack output user-pool-id) --client-id $(pulumi stack output user-pool-client-id) --auth-flow ADMIN_NO_SRP_AUTH --auth-parameters "{\"USERNAME\":\"test@domain.example\",\"PASSWORD\":\"$PASSWORD\"}")
+    TOKEN=$(aws cognito-idp admin-initiate-auth --region $(pulumi config get aws:region) --user-pool-id $(pulumi stack output user-pool-id) --client-id $(pulumi stack output user-pool-client-id) --auth-flow ADMIN_USER_PASSWORD_AUTH --auth-parameters "{\"USERNAME\":\"test@domain.example\",\"PASSWORD\":\"$PASSWORD\"}")
     ```
 
 5. Perform authenticated request
@@ -156,7 +156,7 @@ $ pulumi up
 Test your API is now available on your custom domain:
 
 ```bash
-curl -w '\n' "$(pulumi stack output customUrl)static"
+curl -w '\n' "$(pulumi stack output custom-url)static"
 ```
 
 ## Cleaning up

@@ -45,11 +45,9 @@ func createLambdas(ctx *pulumi.Context) (*lambda.Function, *lambda.Function, err
 	}
 
 	authLambda, err := lambda.NewFunction(ctx, "auth-lambda", &lambda.FunctionArgs{
-		Runtime: lambda.RuntimeGo1dx,
-		Code: pulumi.NewAssetArchive(map[string]interface{}{
-			".": pulumi.NewFileArchive("./bin/authorizer.zip"),
-		}),
-		Handler: pulumi.String("authorizer"),
+		Runtime: lambda.RuntimeCustomAL2023,
+		Code:    pulumi.NewFileArchive("./bin/authorizer.zip"),
+		Handler: pulumi.String("bootstrap"),
 		Role:    role.Arn,
 	}, pulumi.DependsOn([]pulumi.Resource{logPolicy}))
 	if err != nil {
@@ -57,11 +55,9 @@ func createLambdas(ctx *pulumi.Context) (*lambda.Function, *lambda.Function, err
 	}
 
 	helloHandler, err := lambda.NewFunction(ctx, "hello-handler", &lambda.FunctionArgs{
-		Runtime: lambda.RuntimeGo1dx,
-		Code: pulumi.NewAssetArchive(map[string]interface{}{
-			".": pulumi.NewFileArchive("./bin/handler.zip"),
-		}),
-		Handler: pulumi.String("handler"),
+		Runtime: lambda.RuntimeCustomAL2023,
+		Code:    pulumi.NewFileArchive("./bin/handler.zip"),
+		Handler: pulumi.String("bootstrap"),
 		Role:    role.Arn,
 	}, pulumi.DependsOn([]pulumi.Resource{logPolicy}))
 	if err != nil {

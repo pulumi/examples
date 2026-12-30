@@ -10,7 +10,7 @@ public_key_path = config.require("publicKeyPath")
 # A path to the EC2 keypair's private key:
 private_key_path = config.require("privateKeyPath")
 # The WordPress database size:
-db_instance_size = config.get("dbInstanceSize") or "db.t3.small"
+db_instance_size = config.get("dbInstanceSize") or "db.t3.micro"
 # The WordPress database name:
 db_name = config.get("dbName") or "wordpressdb"
 # The WordPress database user's name:
@@ -22,13 +22,13 @@ ec2_instance_size = config.get("ec2InstanceSize") or "t3.small"
 
 # Dynamically fetch AZs so we can spread across them.
 availability_zones = aws.get_availability_zones()
-# Dynamically query for the Amazon Linux 2 AMI in this region.
+# Dynamically query for the Amazon Linux 2023 AMI in this region.
 aws_linux_ami = aws.ec2.get_ami(
     owners=["amazon"],
     filters=[
         aws.ec2.GetAmiFilterArgs(
             name="name",
-            values=["amzn2-ami-hvm-*-x86_64-ebs"],
+            values=["al2023-ami-2023.*-x86_64"],
         )
     ],
     most_recent=True,
@@ -174,9 +174,9 @@ rds_subnet_grp = aws.rds.SubnetGroup(
 # Create the RDS instance:
 wordpressdb = aws.rds.Instance(
     "wordpressdb",
-    allocated_storage=10,
+    allocated_storage=20,
     engine="mysql",
-    engine_version="5.7",
+    engine_version="8.4",
     instance_class=db_instance_size,
     db_subnet_group_name=rds_subnet_grp.id,
     vpc_security_group_ids=[rds_allow_rule.id],
@@ -228,9 +228,8 @@ update_python_cmd = command.remote.Command(
         user="ec2-user",
         private_key=private_key,
     ),
-    create="""(sudo yum update -y || true);
-(sudo yum install python35 -y);
-(sudo yum install amazon-linux-extras -y)
+    create="""(sudo dnf update -y || true);
+(sudo dnf install python3 -y)
 """,
 )
 

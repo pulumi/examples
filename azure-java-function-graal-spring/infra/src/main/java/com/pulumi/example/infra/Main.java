@@ -43,7 +43,8 @@ public class Main {
 
         // Storage account is required by Function App.
         // Also, we will upload the function code to the same storage account.
-        var storageAccount = new StorageAccount("linux-fn-sa", StorageAccountArgs.builder()
+        // Its name can only have lower-case letters and digits.
+        var storageAccount = new StorageAccount("linuxfnsa", StorageAccountArgs.builder()
                 .resourceGroupName(resourceGroup.name())
                 .kind(Kind.StorageV2)
                 .sku(SkuArgs.builder()
@@ -84,28 +85,27 @@ public class Main {
         var storageConnectionString = getConnectionString(resourceGroup.name(), storageAccount.name());
         var codeBlobUrl = signedBlobReadUrl(codeBlob, codeContainer, storageAccount, resourceGroup);
 
-        var app = storageConnectionString.applyValue(
-                conn -> new WebApp("function", WebAppArgs.builder()
-                        .resourceGroupName(resourceGroup.name())
-                        .serverFarmId(plan.id())
-                        .kind("functionapp,linux,container")
-                        .httpsOnly(true)
-                        .siteConfig(SiteConfigArgs.builder()
-                                .numberOfWorkers(1)
-                                .minTlsVersion(SupportedTlsVersions._1_2)
-                                .ftpsState(FtpsState.Disabled)
-                                .appSettings(
-                                        NameValuePairArgs.builder().name("AzureWebJobsStorage").value(conn).build(),
-                                        NameValuePairArgs.builder().name("WEBSITE_RUN_FROM_PACKAGE").value(codeBlobUrl).build(),
-                                        NameValuePairArgs.builder().name("FUNCTIONS_EXTENSION_VERSION").value("~3").build(),
-                                        NameValuePairArgs.builder().name("FUNCTIONS_WORKER_RUNTIME").value("powershell").build()
-                                ).build())
-                        .build())
-        );
-        ctx.export("functionName", app.apply(WebApp::name));
+        var app = new WebApp("function", WebAppArgs.builder()
+                .resourceGroupName(resourceGroup.name())
+                .serverFarmId(plan.id())
+                .kind("functionapp,linux")
+                .reserved(true) // required for Linux
+                .httpsOnly(true)
+                .siteConfig(SiteConfigArgs.builder()
+                        .numberOfWorkers(1)
+                        .minTlsVersion(SupportedTlsVersions._1_2)
+                        .ftpsState(FtpsState.Disabled)
+                        .appSettings(
+                                NameValuePairArgs.builder().name("AzureWebJobsStorage").value(storageConnectionString).build(),
+                                NameValuePairArgs.builder().name("WEBSITE_RUN_FROM_PACKAGE").value(codeBlobUrl).build(),
+                                NameValuePairArgs.builder().name("FUNCTIONS_EXTENSION_VERSION").value("~4").build(),
+                                NameValuePairArgs.builder().name("FUNCTIONS_WORKER_RUNTIME").value("custom").build()
+                        ).build())
+                .build());
+        ctx.export("functionName", app.name());
         ctx.export("endpoint", Output.format(
                 "https://%s/api/hello", // 'hello' corresponds to app/src/main/function/hello
-                app.apply(WebApp::defaultHostName)
+                app.defaultHostName()
         ));
     }
 
@@ -121,7 +121,7 @@ public class Main {
         return Output.format(
                 "DefaultEndpointsProtocol=https;AccountName=%s;AccountKey=%s",
                 accountName, primaryStorageKey
-        );
+        ).asSecret();
     }
 
     static Output<String> signedBlobReadUrl(
@@ -134,17 +134,16 @@ public class Main {
                     .sharedAccessStartTime("2021-01-01")
                     .resource(SignedResource.C)
                     .permissions(Permissions.R)
-                    .canonicalizedResource(String.format("/blob/%s/%s", account.name(), container.name()))
+                    .canonicalizedResource(Output.format("/blob/%s/%s", account.name(), container.name()))
                     .contentType("application/json")
                     .cacheControl("max-age=5")
                     .contentDisposition("inline")
-                    .contentEncoding("deflate")
                     .build())
                 .applyValue(sas -> sas.serviceSasToken());
         return Output.format(
-                "https://%s.blob.core.windows.net/%s/%s?$%s",
+                "https://%s.blob.core.windows.net/%s/%s?%s",
                 account.name(), container.name(), blob.name(), blobSASServiceSasToken
-        );
+        ).asSecret();
     }
 
     private static File findAppArchive() {
@@ -152,7 +151,7 @@ public class Main {
             .listFiles((dir, name) -> name.endsWith("-app.zip"));
         if (files == null || files.length == 0) {
             throw new IllegalStateException("Could not find app archive in `./app/build/dist/*-app.zip`;"+
-                                            " did you run `gradle app:packageDistribution`?");
+                                            " did you build it as described in README.md?");
         }
         if (files.length > 1) {
             throw new IllegalStateException("Found more than one app archive `./app/build/dist/*-app.zip`;"+

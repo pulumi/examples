@@ -30,8 +30,9 @@ for (let i = 0; i < count; i++) {
         username,
         password,
         bootScript: `#!/bin/bash\n
-echo "Hello, from Server #{i+1}!" > index.html
-nohup python -m SimpleHTTPServer 80 >/dev/null 2>&1 &`,
+mkdir -p /srv/www && cd /srv/www
+echo "Hello, from Server #${i + 1}!" > index.html
+nohup python3 -m http.server 80 >/dev/null 2>&1 &`,
         resourceGroupName: resourceGroupName,
         subnetId: network.subnets[0].id,
     });

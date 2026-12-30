@@ -5,9 +5,9 @@ import * as tls from "@pulumi/tls";
 
 const config = new pulumi.Config();
 
-const instanceType = config.get("instanceType") ?? "t3.medium";
+const instanceType = config.get("instanceType") ?? "t3.small";
 const anthropicApiKey = config.requireSecret("anthropicApiKey");
-const model = config.get("model") ?? "anthropic/claude-sonnet-4";
+const model = config.get("model") ?? "anthropic/claude-sonnet-5-6";
 const enableSandbox = config.getBoolean("enableSandbox") ?? true;
 const gatewayPort = config.getNumber("gatewayPort") ?? 18789;
 const browserPort = config.getNumber("browserPort") ?? 18791;
@@ -109,6 +109,13 @@ export DEBIAN_FRONTEND=noninteractive
 apt-get update
 apt-get upgrade -y
 
+# Add a swap file, because 2 GB of memory is not always sufficient for OpenClaw
+fallocate -l 2G /swapfile
+chmod 600 /swapfile
+mkswap /swapfile
+swapon /swapfile
+echo '/swapfile none swap sw 0 0' >> /etc/fstab
+
 # Install Docker
 curl -fsSL https://get.docker.com | sh
 systemctl enable docker
@@ -125,16 +132,16 @@ set -e
 cd ~
 
 # Install NVM
-curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash
 
 # Load NVM
 export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
 
-# Install Node.js 22
-nvm install 22
-nvm use 22
-nvm alias default 22
+# Install Node.js 24
+nvm install 24
+nvm use 24
+nvm alias default 24
 
 # Install OpenClaw
 npm install -g openclaw@latest
@@ -168,7 +175,7 @@ systemctl start user@1000.service
 
 # Run OpenClaw onboarding as ubuntu user (skip daemon install, do it separately)
 echo "Running OpenClaw onboarding..."
-sudo -H -u ubuntu ANTHROPIC_API_KEY="${apiKey}" GATEWAY_PORT="${gatewayPort}" bash -c '
+sudo -H -u ubuntu ANTHROPIC_API_KEY="${apiKey}" GATEWAY_PORT="${gatewayPort}" MODEL="${model}" bash -c '
 export HOME=/home/ubuntu
 export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
@@ -181,6 +188,8 @@ openclaw onboard --non-interactive --accept-risk \
     --gateway-bind loopback \
     --skip-daemon \
     --skip-skills || echo "WARNING: OpenClaw onboarding failed. Run openclaw onboard manually."
+
+openclaw models set "$MODEL" || echo "WARNING: OpenClaw did not accept the model. Run openclaw models set manually."
 '
 
 # Install daemon service with XDG_RUNTIME_DIR set
@@ -193,7 +202,7 @@ export NVM_DIR="$HOME/.nvm"
 openclaw daemon install || echo "WARNING: Daemon install failed. Run openclaw daemon install manually."
 '
 
-# Configure gateway for Tailscale Serve (trustedProxies + skip device pairing + set token)
+# Configure gateway for Tailscale Serve (trustedProxies + set token)
 echo "Configuring gateway for Tailscale Serve..."
 sudo -H -u ubuntu GATEWAY_TOKEN="${gwToken}" python3 << 'PYTHON_SCRIPT'
 import json
@@ -203,8 +212,7 @@ with open(config_path) as f:
     config = json.load(f)
 config["gateway"]["trustedProxies"] = ["127.0.0.1"]
 config["gateway"]["controlUi"] = {
-    "enabled": True,
-    "allowInsecureAuth": True
+    "enabled": True
 }
 config["gateway"]["auth"] = {
     "mode": "token",
@@ -246,5 +254,5 @@ export const privateKey = sshKey.privateKeyOpenssh;
 // AWS private IPs like 10.0.1.15 become hostnames like ip-10-0-1-15
 const tailscaleHostname = instance.privateIp.apply(ip => `ip-${ip.replace(/\./g, "-")}`);
 
-export const tailscaleUrlWithToken = pulumi.interpolate`https://${tailscaleHostname}.${tailnetDnsName}/?token=${gatewayToken}`;
+export const tailscaleUrlWithToken = pulumi.interpolate`https://${tailscaleHostname}.${tailnetDnsName}/#token=${gatewayToken}`;
 export const gatewayTokenOutput = gatewayToken;

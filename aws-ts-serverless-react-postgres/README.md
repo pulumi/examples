@@ -79,7 +79,7 @@ The app runs on top of the [`aws-ts-landing-zone`](../aws-ts-landing-zone) examp
 ## Project layout
 
 - `website/` - Vite + React SPA, built to `website/dist/`.
-- `api/` - Node 20 TypeScript handler, bundled to `api/dist/handler.js` with esbuild.
+- `api/` - Node 24 TypeScript handler, bundled to `api/dist/handler.js` with esbuild.
 - `index.ts` - reads the landing-zone outputs, then instantiates the `Database` and `Edge` components.
 
 ## Cleaning up

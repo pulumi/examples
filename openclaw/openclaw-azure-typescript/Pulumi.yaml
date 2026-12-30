@@ -16,13 +16,13 @@ template:
       description: Your tailnet DNS name (e.g. tailXXXXX.ts.net)
     vmSize:
       description: The Azure VM size
-      default: Standard_B2s
+      default: Standard_B2als_v2
     location:
       description: The Azure region to deploy into
       default: eastus
     model:
       description: The LLM model identifier
-      default: anthropic/claude-sonnet-4
+      default: anthropic/claude-sonnet-5-6
     enableSandbox:
       description: Enable the Docker sandbox for code execution
       default: true

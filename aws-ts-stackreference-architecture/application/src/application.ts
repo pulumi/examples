@@ -47,7 +47,6 @@ export interface ApplicationResources {
 
 export class Application extends ComponentResource {
     applicationLoadBalancer: awsx.lb.ApplicationLoadBalancer;
-    applicationListener: aws.lb.Listener;
     cluster: aws.ecs.Cluster;
     fargateService: awsx.ecs.FargateService;
 
@@ -60,33 +59,27 @@ export class Application extends ComponentResource {
         const albSecGroup = args.albSecurityGroupIds || [
             new aws.ec2.SecurityGroup(`${name}-service-alb-sg`, {
                 vpcId: vpc.id,
+                ingress: [
+                    {
+                        fromPort: args.appPort,
+                        toPort: args.appPort,
+                        protocol: "tcp",
+                        cidrBlocks: ["0.0.0.0/0"],
+                    },
+                ],
+                egress: [{ fromPort: 0, toPort: 0, protocol: "-1", cidrBlocks: ["0.0.0.0/0"] }],
             }, { parent: vpc }).id,
         ];
 
         this.applicationLoadBalancer = new awsx.lb.ApplicationLoadBalancer(`${name}-service-alb`, {
             subnetIds: args.albSubnetIds,
             securityGroups: albSecGroup,
+            defaultTargetGroupPort: args.appPort,
             tags: {
                 ...args.baseTags,
                 Name: `${args.description} ALB`,
             },
         }, { parent: this });
-
-        const targetGroup = new aws.lb.TargetGroup(`${name}-service-tg`, {
-            port: args.appPort,
-            protocol: "HTTP",
-            targetType: "ip",
-            vpcId: vpc.id,
-        }, { parent: this });
-
-        this.applicationListener = new aws.lb.Listener(`${name}-service-alb-listener`, {
-            loadBalancerArn: this.applicationLoadBalancer.loadBalancer.arn,
-            port: args.appPort,
-            defaultActions: [{
-                type: "forward",
-                targetGroupArn: targetGroup.arn,
-            }],
-        }, { parent: this.applicationLoadBalancer });
 
         this.cluster = new aws.ecs.Cluster(`${name}-cluster`, {
             tags: {
@@ -113,7 +106,6 @@ export class Application extends ComponentResource {
 
         this.fargateService = new awsx.ecs.FargateService(`${name}-service`, {
             cluster: this.cluster.arn,
-            assignPublicIp: false,
             networkConfiguration: {
                 subnets: args.appSubnetIds,
                 securityGroups: appSecGroup,
@@ -124,7 +116,10 @@ export class Application extends ComponentResource {
                     name: name,
                     ...args.appResources, // cpu, memory, etc.
                     image: args.appImage,
-                    portMappings: [{ containerPort: args.appPort, targetGroup: targetGroup }],
+                    portMappings: [{
+                        containerPort: args.appPort,
+                        targetGroup: this.applicationLoadBalancer.defaultTargetGroup,
+                    }],
                     environment: [
                         {
                             name: "DB_HOST",

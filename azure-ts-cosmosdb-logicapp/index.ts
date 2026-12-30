@@ -1,7 +1,7 @@
 // Copyright 2016-2025, Pulumi Corporation.  All rights reserved.
 
 import * as authorization from "@pulumi/azure-native/authorization";
-import * as documentdb from "@pulumi/azure-native/documentdb";
+import * as cosmosdb from "@pulumi/azure-native/cosmosdb";
 import * as logic from "@pulumi/azure-native/logic";
 import * as pulumi from "@pulumi/pulumi";
 import * as resources from "@pulumi/azure-native/resources";
@@ -21,20 +21,20 @@ const storageAccount = new storage.StorageAccount("logicappdemosa", {
 });
 
 // Cosmos DB Account
-const cosmosdbAccount = new documentdb.DatabaseAccount("logicappdemo-cdb", {
+const cosmosdbAccount = new cosmosdb.DatabaseAccount("logicappdemo-cdb", {
     resourceGroupName: resourceGroup.name,
-    databaseAccountOfferType: documentdb.DatabaseAccountOfferType.Standard,
+    databaseAccountOfferType: cosmosdb.DatabaseAccountOfferType.Standard,
     locations: [{
         locationName: resourceGroup.location,
         failoverPriority: 0,
     }],
     consistencyPolicy: {
-        defaultConsistencyLevel: documentdb.DefaultConsistencyLevel.Session,
+        defaultConsistencyLevel: cosmosdb.DefaultConsistencyLevel.Session,
     },
 });
 
 // Cosmos DB Database
-const db = new documentdb.SqlResourceSqlDatabase("sqldb", {
+const db = new cosmosdb.SqlResourceSqlDatabase("sqldb", {
     resourceGroupName: resourceGroup.name,
     accountName: cosmosdbAccount.name,
     resource: {
@@ -43,7 +43,7 @@ const db = new documentdb.SqlResourceSqlDatabase("sqldb", {
 });
 
 // Cosmos DB SQL Container
-const dbContainer = new documentdb.SqlResourceSqlContainer("container", {
+const dbContainer = new cosmosdb.SqlResourceSqlContainer("container", {
     resourceGroupName: resourceGroup.name,
     accountName: cosmosdbAccount.name,
     databaseName: db.name,
@@ -56,7 +56,7 @@ const dbContainer = new documentdb.SqlResourceSqlContainer("container", {
     },
 });
 
-const accountKeys = documentdb.listDatabaseAccountKeysOutput({
+const accountKeys = cosmosdb.listDatabaseAccountKeysOutput({
     accountName: cosmosdbAccount.name,
     resourceGroupName: resourceGroup.name,
 });
@@ -112,6 +112,7 @@ const workflow = new logic.Workflow("httpToCosmos", {
                     body: {
                         data: "@triggerBody()",
                         id: "@utcNow()",
+                        myPartitionKey: "@guid()",
                     },
                     host: {
                         connection: {
@@ -119,7 +120,7 @@ const workflow = new logic.Workflow("httpToCosmos", {
                         },
                     },
                     method: "post",
-                    path: pulumi.interpolate`/dbs/${db.name}/colls/${dbContainer.name}/docs`,
+                    path: pulumi.interpolate`/v2/cosmosdb/${cosmosdbAccount.name}/dbs/${db.name}/colls/${dbContainer.name}/docs`,
                 },
             },
         },

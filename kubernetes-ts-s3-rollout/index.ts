@@ -34,7 +34,7 @@ const nginx = new k8s.apps.v1.Deployment("nginx", {
                 // nginx container, picks up the configuration file automatically.
                 containers: [
                     {
-                        image: "nginx:1.13.6-alpine",
+                        image: "nginx:1.30-alpine",
                         name: "nginx",
                         volumeMounts: [nginxConfigMount],
                     },
@@ -43,6 +43,9 @@ const nginx = new k8s.apps.v1.Deployment("nginx", {
             },
         },
     },
+}, {
+    // The init container can only read the configuration once the bucket policy makes it public.
+    dependsOn: nginxConfigBucket.policy,
 });
 
 // Expose proxy to the public Internet.

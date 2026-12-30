@@ -1,4 +1,5 @@
-import pulumi_azure_native.insights as insights
+import pulumi_azure_native.applicationinsights as applicationinsights
+import pulumi_azure_native.operationalinsights as operationalinsights
 import pulumi_azure_native.resources as resource
 import pulumi_azure_native.sql as sql
 import pulumi_azure_native.storage as storage
@@ -9,7 +10,7 @@ from pulumi_azure_native.storage import BlobContainer, PublicAccess, StorageAcco
 username = "pulumi"
 
 config = Config()
-pwd = config.require("sqlPassword")
+pwd = config.require_secret("sqlPassword")
 
 resource_group = resource.ResourceGroup("appservicerg")
 
@@ -63,22 +64,29 @@ blob_sas = storage.list_storage_account_service_sas_output(
     content_encoding="deflate",
 )
 
-signed_blob_url = Output.concat(
-    "https://",
-    storage_account.name,
-    ".blob.core.windows.net/",
-    storage_container.name,
-    "/",
-    blob.name,
-    "?",
-    blob_sas.service_sas_token,
+signed_blob_url = Output.secret(
+    Output.concat(
+        "https://",
+        storage_account.name,
+        ".blob.core.windows.net/",
+        storage_container.name,
+        "/",
+        blob.name,
+        "?",
+        blob_sas.service_sas_token,
+    )
 )
 
-app_insights = insights.Component(
+workspace = operationalinsights.Workspace(
+    "appservice-ws",
+    resource_group_name=resource_group.name,
+)
+
+app_insights = applicationinsights.Component(
     "appservice-ai",
-    application_type=insights.ApplicationType.WEB,
+    application_type=applicationinsights.ApplicationType.WEB,
     kind="web",
-    ingestion_mode="applicationInsights",
+    workspace_resource_id=workspace.id,
     resource_group_name=resource_group.name,
 )
 
@@ -119,14 +127,8 @@ app = web.WebApp(
     site_config=web.SiteConfigArgs(
         app_settings=[
             web.NameValuePairArgs(
-                name="APPINSIGHTS_INSTRUMENTATIONKEY",
-                value=app_insights.instrumentation_key,
-            ),
-            web.NameValuePairArgs(
                 name="APPLICATIONINSIGHTS_CONNECTION_STRING",
-                value=app_insights.instrumentation_key.apply(
-                    lambda key: "InstrumentationKey=" + key
-                ),
+                value=app_insights.connection_string,
             ),
             web.NameValuePairArgs(name="ApplicationInsightsAgent_EXTENSION_VERSION", value="~2"),
             web.NameValuePairArgs(name="WEBSITE_RUN_FROM_PACKAGE", value=signed_blob_url),

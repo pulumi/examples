@@ -11,3 +11,6 @@ template:
       aws-ts-pulumi-webhooks:slackWebhook:
         description: Webhook URL from the Slack app
         secret: true
+      aws-ts-pulumi-webhooks:sharedSecret:
+        description: Shared secret of the Pulumi webhook, which the app uses to verify requests (optional)
+        secret: true

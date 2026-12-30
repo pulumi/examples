@@ -94,7 +94,7 @@ func main() {
 			Build: docker.DockerBuildArgs{
 				Context: pulumi.String("./node-app"),
 			},
-			Registry: docker.ImageRegistryArgs{
+			Registry: docker.RegistryArgs{
 				Server:   registry.LoginServer,
 				Username: adminUsername,
 				Password: adminPassword,

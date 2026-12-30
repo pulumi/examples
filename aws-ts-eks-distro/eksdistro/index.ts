@@ -1,10 +1,10 @@
 // Copyright 2016-2026, Pulumi Corporation.  All rights reserved.
-import * as cp from "child_process";
-import * as fs from "fs";
-import * as mustache from "mustache";
 import * as path from "path";
 import * as pulumi from "@pulumi/pulumi";
-import * as tmp from "tmp";
+import cp from "child_process";
+import fs from "fs";
+import mustache from "mustache";
+import tmp from "tmp";
 
 interface ClusterProviderArgs {
     // KOPS_STATE_STORE
@@ -101,7 +101,7 @@ export interface ClusterArgs {
 }
 
 export class Cluster extends pulumi.dynamic.Resource {
-    kubeconfig!: pulumi.Output<string>;
+    declare kubeconfig: pulumi.Output<string>;
     constructor(name: string, args: ClusterArgs, opts?: pulumi.CustomResourceOptions) {
         super(clusterprovider, name, {
             ... args,

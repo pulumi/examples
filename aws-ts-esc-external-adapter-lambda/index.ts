@@ -2,10 +2,10 @@
 
 import * as apigateway from "@pulumi/aws-apigateway";
 import * as aws from "@pulumi/aws";
-import * as crypto from "crypto";
-import * as jwksClient from "jwks-rsa";
 import * as jwt from "jsonwebtoken";
 import * as pulumi from "@pulumi/pulumi";
+import crypto from "crypto";
+import jwksClient from "jwks-rsa";
 
 interface APIGatewayProxyEvent {
     headers: { [key: string]: string | undefined };
@@ -116,6 +116,7 @@ class ESCRequestValidator {
 }
 
 const adapterFunction = new aws.lambda.CallbackFunction("escExternalAdapter", {
+    runtime: aws.lambda.Runtime.NodeJS24dX,
     callback: async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
         try {
             // Initialize the validator (Lambda will cache across invocations)

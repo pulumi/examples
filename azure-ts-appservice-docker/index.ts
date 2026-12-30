@@ -20,10 +20,10 @@ const plan = new web.AppServicePlan("plan", {
 
 //
 // Scenario 1: deploying an image from Docker Hub.
-// The example uses a HelloWorld application written in Go.
-// Image: https://hub.docker.com/r/microsoft/azure-appservices-go-quickstart/
+// The example deploys the nginx image without changes.
+// Image: https://hub.docker.com/_/nginx
 //
-const imageInDockerHub = "microsoft/azure-appservices-go-quickstart";
+const imageInDockerHub = "nginx";
 
 const helloApp = new web.WebApp("helloApp", {
     resourceGroupName: resourceGroup.name,
@@ -39,7 +39,7 @@ const helloApp = new web.WebApp("helloApp", {
     httpsOnly: true,
 });
 
-export const helloEndpoint = pulumi.interpolate`https://${helloApp.defaultHostName}/hello`;
+export const helloEndpoint = pulumi.interpolate`https://${helloApp.defaultHostName}`;
 
 //
 // Scenario 2: deploying a custom image from Azure Container Registry.

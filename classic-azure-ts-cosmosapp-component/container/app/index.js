@@ -19,7 +19,7 @@ app.get("/cosmos", async (req, res) => {
 
   const client = new cosmos.CosmosClient({ endpoint, key, connectionPolicy: { preferredLocations: [location] } });
   const container = client.database(database).container(collection);
-  const response = await container.item("test", undefined).read();
+  const response = await container.item("test", "test").read();
 
   if (response.resource && response.resource.url) {
     res.send(response.resource.url);

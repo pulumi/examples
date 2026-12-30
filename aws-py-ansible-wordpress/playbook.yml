@@ -1,28 +1,26 @@
-# An Ansible Playbook that installs Wordpress on a fresh Amazon Linux 2 Server.
-# The only prerequisite is that Python 2.7 and Ansible are available on the server.
-- name: Install Wordpress on new Amazon Linux 2 Server.
+# An Ansible Playbook that installs Wordpress on a fresh Amazon Linux 2023 Server.
+# The only prerequisite is that Python 3 and Ansible are available on the server.
+- name: Install Wordpress on new Amazon Linux 2023 Server.
   hosts: all
   become: yes
 
   vars:
-    # Explicitly use Python2.7, since this playbook requires it.
-    ansible_python_interpreter: /usr/bin/python
+    # Explicitly use the system's Python 3, since the dnf module requires it.
+    ansible_python_interpreter: /usr/bin/python3
 
   tasks:
 
   - name: Setting up variables
     set_fact:
       php_modules:
-        - 'php-fpm'
-        - 'php-mysqlnd'
-        - 'php-curl'
-        - 'php-gd'
-        - 'php-mbstring'
-        - 'php-xml'
-        - 'php-xmlrpc'
-        - 'php-soap'
-        - 'php-intl'
-        - 'php-zip'
+        - 'php8.4-fpm'
+        - 'php8.4-mysqlnd'
+        - 'php8.4-gd'
+        - 'php8.4-mbstring'
+        - 'php8.4-xml'
+        - 'php8.4-soap'
+        - 'php8.4-intl'
+        - 'php8.4-zip'
 
       # RDS MySQL variables populated post-provisioning:
       mysql_rds: $DB_RDS
@@ -30,24 +28,19 @@
       mysql_user: $DB_USERNAME
       mysql_password: $DB_PASSWORD
 
-  - name: Yum update
-    yum:
+  - name: DNF update
+    dnf:
       name: '*'
       state: latest
 
   # Install Apache and PHP.
-  - name: Install Apache server
-    yum: name={{ item }} state=present
-    loop: [ 'httpd', 'mysql' ]
-  - name: Installing PHP
-    shell: amazon-linux-extras enable php7.4
-
-  - name: Clean Yum metadata
-    shell: yum clean metadata
+  - name: Install Apache and the MariaDB client
+    dnf: name={{ item }} state=present
+    loop: [ 'httpd', 'mariadb1011' ]
 
   # Install PHP extension that Wordpress needs.
   - name: Install PHP extensions
-    yum: name={{ item }} state=present
+    dnf: name={{ item }} state=present
     loop: "{{ php_modules }}"
 
   - name: Set permissions for HTML directories

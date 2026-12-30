@@ -52,22 +52,26 @@ The example shows two scenarios:
     Updating (dev):
     ...
     Resources:
-        + 8 created
+        + 7 created
     Duration: 56s
     ```
 
 1.  Check the deployed endpoints:
 
     ```bash
-    pulumi stack output HelloEndpoint
-    curl "$(pulumi stack output HelloEndpoint)"
-    pulumi stack output GetStartedEndpoint
-    curl "$(pulumi stack output GetStartedEndpoint)"
+    pulumi stack output helloEndpoint
+    curl "$(pulumi stack output helloEndpoint)"
+    pulumi stack output getStartedEndpoint
+    curl "$(pulumi stack output getStartedEndpoint)"
     ```
 
     ```
-    http://hello-app-91dfea.azurewebsites.net/hello
-    Hello, world!
+    http://hello-app-91dfea.azurewebsites.net
+    <!DOCTYPE html>
+    <html>
+    <head>
+    <title>Welcome to nginx!</title>
+    ...
 
     http://get-started-15da13.azurewebsites.net
     <html>

@@ -11,7 +11,7 @@ const publicKeyPath = config.require("publicKeyPath");
 // A path to the EC2 keypair's private key:
 const privateKeyPath = config.require("privateKeyPath");
 // The WordPress database size:
-const dbInstanceSize = config.get("dbInstanceSize") || "db.t3.small";
+const dbInstanceSize = config.get("dbInstanceSize") || "db.t3.micro";
 // The WordPress database name:
 const dbName = config.get("dbName") || "wordpressdb";
 // The WordPress database user's name:
@@ -24,12 +24,12 @@ const ec2InstanceSize = config.get("ec2InstanceSize") || "t3.small";
 // Dynamically fetch AZs so we can spread across them.
 const availabilityZones = aws.getAvailabilityZones();
 
-// Dynamically query for the Amazon Linux 2 AMI in this region.
+// Dynamically query for the Amazon Linux 2023 AMI in this region.
 const awsLinuxAmi = aws.ec2.getAmi({
     owners: ["amazon"],
     filters: [{
         name: "name",
-        values: ["amzn2-ami-hvm-*-x86_64-ebs"],
+        values: ["al2023-ami-2023.*-x86_64"],
     }],
     mostRecent: true,
 });
@@ -154,9 +154,9 @@ const rdsSubnetGrp = new aws.rds.SubnetGroup("rds-subnet-grp", {subnetIds: [
 
 // Create the RDS instance:
 const wordpressdb = new aws.rds.Instance("wordpressdb", {
-    allocatedStorage: 10,
+    allocatedStorage: 20,
     engine: "mysql",
-    engineVersion: "5.7",
+    engineVersion: "8.4",
     instanceClass: dbInstanceSize,
     dbSubnetGroupName: rdsSubnetGrp.id,
     vpcSecurityGroupIds: [rdsAllowRule.id],
@@ -206,9 +206,8 @@ const updatePythonCmd = new command.remote.Command("updatePythonCmd", {
         user: "ec2-user",
         privateKey: privateKey,
     },
-    create: `(sudo yum update -y || true);
-(sudo yum install python35 -y);
-(sudo yum install amazon-linux-extras -y)
+    create: `(sudo dnf update -y || true);
+(sudo dnf install python3 -y)
 `,
 });
 

@@ -9,7 +9,7 @@ const wordpress = new k8s.helm.v3.Release("wpdev", {
     repositoryOpts: {
         repo: "https://charts.bitnami.com/bitnami",
     },
-    version: "13.0.6",
+    version: "34.2.16",
     // Force to use ClusterIP so no assumptions on support for LBs etc. is required.
     values: {
         service: {
