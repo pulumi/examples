@@ -74,7 +74,7 @@ bucket.onObjectCreated("onNewVideo", new aws.lambda.CallbackFunction<aws.s3.Buck
             const thumbnailFile = file.substring(0, file.indexOf("_")) + ".jpg";
             const framePos = file.substring(file.indexOf("_")+1, file.indexOf(".")).replace("-", ":");
 
-            await ecs.runTask({
+            const { failures } = await ecs.runTask({
                 cluster: cluster.arn.get(),
                 taskDefinition: taskDefinitionArn.get(),
                 launchType: "FARGATE",
@@ -96,6 +96,10 @@ bucket.onObjectCreated("onNewVideo", new aws.lambda.CallbackFunction<aws.s3.Buck
                     }],
                 },
             });
+            // AWS can accept the request and not start the task. After an error, Lambda tries again.
+            if (failures?.length) {
+                throw new Error(`The thumbnailer task did not start: ${JSON.stringify(failures)}`);
+            }
 
             console.log("Running thumbnailer task.");
         }
