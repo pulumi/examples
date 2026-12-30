@@ -14,8 +14,7 @@ const namespace = new azure.eventhub.EventHubNamespace("streams-ns", {
 });
 
 const inputHub = new azure.eventhub.EventHub("inputs", {
-    resourceGroupName: resourceGroup.name,
-    namespaceName: namespace.name,
+    namespaceId: namespace.id,
     partitionCount: 2,
     messageRetention: 7,
 });
@@ -27,8 +26,7 @@ const consumerGroup = new azure.eventhub.ConsumerGroup("analytics", {
 });
 
 const outputHub = new azure.eventhub.EventHub("outputs", {
-    resourceGroupName: resourceGroup.name,
-    namespaceName: namespace.name,
+    namespaceId: namespace.id,
     partitionCount: 2,
     messageRetention: 7,
 });
@@ -91,6 +89,9 @@ const output = new azure.streamanalytics.OutputEventHub("output", {
 
 // Create an Azure Function to subscribe to the output and print all outputs of the job
 outputHub.onEvent("analytics-output", {
+    // The default is Node.js 14, which Azure Functions no longer supports. Node.js 24 needs a 64-bit process.
+    nodeVersion: "~24",
+    siteConfig: { use32BitWorkerProcess: false },
     callback: async (context, event) => {
         console.log(JSON.stringify(event));
     },

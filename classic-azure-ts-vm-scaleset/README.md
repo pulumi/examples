@@ -39,6 +39,10 @@ This example provisions a Scale Set of Linux web servers with nginx deployed, co
     pulumi config set adminPassword <your-password> --secret
     ```
 
+    Some subscriptions have no quota for the default size of the virtual machines, `Standard_B2ats_v2`. To use a different
+    size, run `pulumi config set vmSize <size>`. The size must support images of
+    [generation 1](https://learn.microsoft.com/en-us/azure/virtual-machines/generation-2).
+
 1. Install dependencies:
 
     ```bash
@@ -58,7 +62,7 @@ This example provisions a Scale Set of Linux web servers with nginx deployed, co
     Updating:
     ...
     Resources:
-        13 created
+        14 created
     Update duration: 2m19s
     ```
 

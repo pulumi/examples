@@ -20,9 +20,10 @@ func main() {
 		}
 
 		profile, err := cdn.NewProfile(ctx, "profile", &cdn.ProfileArgs{
+			Location:          pulumi.String("global"),
 			ResourceGroupName: resourceGroup.Name,
 			Sku: &cdn.SkuArgs{
-				Name: pulumi.String(cdn.SkuName_Standard_Microsoft),
+				Name: pulumi.String(cdn.SkuName_Standard_AzureFrontDoor),
 			},
 		})
 		if err != nil {
@@ -46,22 +47,58 @@ func main() {
 			return endpoint
 		}).(pulumi.StringOutput)
 
-		queryStringCachingBehaviorNotSet := cdn.QueryStringCachingBehaviorNotSet
-		endpoint, err := cdn.NewEndpoint(ctx, "endpoint", &cdn.EndpointArgs{
-			IsHttpAllowed:    pulumi.Bool(false),
-			IsHttpsAllowed:   pulumi.Bool(true),
-			OriginHostHeader: endpointOrigin,
-			Origins: cdn.DeepCreatedOriginArray{
-				&cdn.DeepCreatedOriginArgs{
-					HostName:  endpointOrigin,
-					HttpsPort: pulumi.Int(443),
-					Name:      pulumi.String("origin-storage-account"),
-				},
-			},
-			ProfileName:                profile.Name,
-			QueryStringCachingBehavior: &queryStringCachingBehaviorNotSet,
-			ResourceGroupName:          resourceGroup.Name,
+		endpoint, err := cdn.NewAFDEndpoint(ctx, "endpoint", &cdn.AFDEndpointArgs{
+			EnabledState:      pulumi.String(cdn.EnabledStateEnabled),
+			Location:          pulumi.String("global"),
+			ProfileName:       profile.Name,
+			ResourceGroupName: resourceGroup.Name,
 		})
+		if err != nil {
+			return err
+		}
+
+		originGroup, err := cdn.NewAFDOriginGroup(ctx, "originGroup", &cdn.AFDOriginGroupArgs{
+			LoadBalancingSettings: &cdn.LoadBalancingSettingsParametersArgs{
+				SampleSize:                pulumi.Int(4),
+				SuccessfulSamplesRequired: pulumi.Int(3),
+			},
+			ProfileName:       profile.Name,
+			ResourceGroupName: resourceGroup.Name,
+		})
+		if err != nil {
+			return err
+		}
+
+		origin, err := cdn.NewAFDOrigin(ctx, "origin", &cdn.AFDOriginArgs{
+			HostName:          endpointOrigin,
+			OriginGroupName:   originGroup.Name,
+			OriginHostHeader:  endpointOrigin,
+			Priority:          pulumi.Int(1),
+			ProfileName:       profile.Name,
+			ResourceGroupName: resourceGroup.Name,
+			Weight:            pulumi.Int(1000),
+		})
+		if err != nil {
+			return err
+		}
+
+		// The route depends on the origin, because the origin group must not be empty when the route is created.
+		_, err = cdn.NewRoute(ctx, "route", &cdn.RouteArgs{
+			// Without this setting, Front Door does not cache.
+			CacheConfiguration: &cdn.AfdRouteCacheConfigurationArgs{
+				QueryStringCachingBehavior: pulumi.String(cdn.AfdQueryStringCachingBehaviorIgnoreQueryString),
+			},
+			EndpointName:        endpoint.Name,
+			ForwardingProtocol:  pulumi.String(cdn.ForwardingProtocolHttpsOnly),
+			LinkToDefaultDomain: pulumi.String(cdn.LinkToDefaultDomainEnabled),
+			OriginGroup: &cdn.ResourceReferenceArgs{
+				Id: originGroup.ID(),
+			},
+			PatternsToMatch:    pulumi.StringArray{pulumi.String("/*")},
+			ProfileName:        profile.Name,
+			ResourceGroupName:  resourceGroup.Name,
+			SupportedProtocols: pulumi.StringArray{pulumi.String(cdn.AFDEndpointProtocolsHttps)},
+		}, pulumi.DependsOn([]pulumi.Resource{origin}))
 		if err != nil {
 			return err
 		}

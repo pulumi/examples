@@ -8,7 +8,7 @@ redis_host = "redisdb"
 
 network = docker.Network("network", name="services")
 
-redis_image = docker.RemoteImage("redis_image", name="redis:6.2", keep_locally=True)
+redis_image = docker.RemoteImage("redis_image", name="redis:8.2", keep_locally=True)
 
 redis_container = docker.Container(
     "redis_container",

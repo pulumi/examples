@@ -58,7 +58,7 @@ func getRegions(pctx *pulumi.Context) ([]string, error) {
 func upRegion(ctx *pulumi.Context, regionName string) error {
 
 	config := config.New(ctx, "")
-	slackWebhookURL := config.Require("slackWebhookURL")
+	slackWebhookURL := config.RequireSecret("slackWebhookURL")
 	slackMessageUsername := config.Get("slackMessageUsername")
 	slackMessageText := config.Get("slackMessageText")
 	trailObjectExpirationInDays := config.GetInt("trailObjectExpirationInDays")
@@ -94,13 +94,14 @@ func upRegion(ctx *pulumi.Context, regionName string) error {
 			Bucket: bucket.Bucket,
 			Rules: s3.BucketLifecycleConfigurationRuleArray{
 				s3.BucketLifecycleConfigurationRuleArgs{
+					Id:     pulumi.String("expire-trail-objects"),
 					Status: pulumi.String("Enabled"),
 					Expiration: s3.BucketLifecycleConfigurationRuleExpirationArgs{
 						Days: pulumi.Int(trailObjectExpirationInDays),
 					},
 				},
 			},
-		})
+		}, pulumi.Provider(awsProvider))
 		if err != nil {
 			return err
 		}
@@ -155,8 +156,6 @@ func upRegion(ctx *pulumi.Context, regionName string) error {
 		},
 	},
 		pulumi.Provider(awsProvider), pulumi.Parent(bucket), pulumi.DependsOn([]pulumi.Resource{bucket, bucketPolicy}),
-		// Ignore changes to eventSelectors until https://github.com/terraform-providers/terraform-provider-aws/issues/11712 is resolved.
-		pulumi.IgnoreChanges([]string{"eventSelectors"}),
 	)
 	if err != nil {
 		return err
@@ -196,13 +195,13 @@ func upRegion(ctx *pulumi.Context, regionName string) error {
 	}, pulumi.Provider(awsProvider), pulumi.Parent(lambdaRole))
 
 	function, err := lambda.NewFunction(ctx, resourceName, &lambda.FunctionArgs{
-		Handler: pulumi.String("handler"),
-		Runtime: pulumi.String("go1.x"),
+		Handler: pulumi.String("bootstrap"),
+		Runtime: pulumi.String("provided.al2023"),
 		Code:    pulumi.NewFileArchive("./handler/dist/handler.zip"),
 		Role:    lambdaRole.Arn,
 		Environment: &lambda.FunctionEnvironmentArgs{
 			Variables: pulumi.StringMap{
-				"SLACK_WEBHOOK_URL":      pulumi.String(slackWebhookURL),
+				"SLACK_WEBHOOK_URL":      slackWebhookURL,
 				"SLACK_WEBHOOK_USERNAME": pulumi.String(slackMessageUsername),
 				"SLACK_MESSAGE_TEXT":     pulumi.String(slackMessageText),
 			},

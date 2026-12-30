@@ -48,14 +48,14 @@ interface AppUrl {
 }
 export let appUrls: AppUrl[] = [];
 
-const kuardImageTag = "blue";
-// const kuardImageTag = "green";
+const podinfoImageTag = "7.0.0";
+// const podinfoImageTag = "7.1.0";
 
 // Create the application on each of the selected clusters.
 for (const cluster of clusters) {
     const instance = new app.DemoApp(cluster.name, {
         provider: cluster.provider,
-        imageTag: kuardImageTag,
+        imageTag: podinfoImageTag,
         staticAppIP: cluster.staticAppIP,
     });
 

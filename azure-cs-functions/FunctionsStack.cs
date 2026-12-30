@@ -1,7 +1,8 @@
 // Copyright 2016-2025, Pulumi Corporation.  All rights reserved.
 
 using Pulumi;
-using Pulumi.AzureNative.Insights;
+using Pulumi.AzureNative.ApplicationInsights;
+using Pulumi.AzureNative.OperationalInsights;
 using Pulumi.AzureNative.Web;
 using Pulumi.AzureNative.Web.Inputs;
 using Pulumi.AzureNative.Storage;
@@ -61,21 +62,29 @@ class FunctionsStack : Stack
         var codeBlobUrl = SignedBlobReadUrl(blob, container, storageAccount, resourceGroup);
 
         // Application insights
+        var workspace = new Workspace("workspace", new WorkspaceArgs
+        {
+            ResourceGroupName = resourceGroup.Name,
+        });
+
         var appInsights = new Component("appInsights", new ComponentArgs
         {
             ApplicationType = ApplicationType.Web,
             Kind = "web",
             ResourceGroupName = resourceGroup.Name,
+            WorkspaceResourceId = workspace.Id,
         });
 
 
         var app = new WebApp("app", new WebAppArgs
         {
-            Kind = "FunctionApp",
+            Kind = "functionapp,linux",
+            Reserved = true,
             ResourceGroupName = resourceGroup.Name,
             ServerFarmId = appServicePlan.Id,
             SiteConfig = new SiteConfigArgs
             {
+                LinuxFxVersion = "Python|3.12",
                 AppSettings = new[]
                 {
                     new NameValuePairArgs{
@@ -83,8 +92,8 @@ class FunctionsStack : Stack
                         Value = GetConnectionString(resourceGroup.Name, storageAccount.Name),
                     },
                     new NameValuePairArgs{
-                        Name = "runtime",
-                        Value = "python",
+                        Name = "FUNCTIONS_EXTENSION_VERSION",
+                        Value = "~4",
                     },
                     new NameValuePairArgs{
                         Name = "FUNCTIONS_WORKER_RUNTIME",
@@ -96,7 +105,7 @@ class FunctionsStack : Stack
                     },
                     new NameValuePairArgs{
                         Name = "APPLICATIONINSIGHTS_CONNECTION_STRING",
-                        Value = Output.Format($"InstrumentationKey={appInsights.InstrumentationKey}"),
+                        Value = appInsights.ConnectionString,
                     },
                 },
             },
@@ -122,10 +131,9 @@ class FunctionsStack : Stack
             ContentType = "application/json",
             CacheControl = "max-age=5",
             ContentDisposition = "inline",
-            ContentEncoding = "deflate",
         }).Apply(blobSAS => blobSAS.ServiceSasToken);
 
-        return Output.Format($"https://{account.Name}.blob.core.windows.net/{container.Name}/{blob.Name}?{serviceSasToken}");
+        return Output.CreateSecret(Output.Format($"https://{account.Name}.blob.core.windows.net/{container.Name}/{blob.Name}?{serviceSasToken}"));
     }
 
     private static Output<string> GetConnectionString(Input<string> resourceGroupName, Input<string> accountName)
@@ -137,13 +145,13 @@ class FunctionsStack : Stack
             AccountName = accountName
         });
 
-        return storageAccountKeys.Apply(keys =>
+        return Output.CreateSecret(storageAccountKeys.Apply(keys =>
         {
             var primaryStorageKey = keys.Keys[0].Value;
 
             // Build the connection string to the storage account.
             return Output.Format($"DefaultEndpointsProtocol=https;AccountName={accountName};AccountKey={primaryStorageKey}");
-        });
+        }));
     }
 
 }

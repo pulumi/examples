@@ -32,7 +32,7 @@ const nginx = new k8s.apps.v1.Deployment(appName, {
             spec: {
                 containers: [
                     {
-                        image: "nginx:1.13.6-alpine",
+                        image: "nginx:1.30-alpine",
                         name: "nginx",
                         volumeMounts: [{ name: "nginx-configs", mountPath: "/etc/nginx/conf.d" }],
                     },

@@ -15,30 +15,29 @@ This example shows how this might be done for Azure Key Vault. It creates a stor
 4. The Azure CLI installed, and you should also ensure:
    * You are logged in via the `az` command line tool.
    * You have created a resource group.
-   * You have the environment variable `AZURE_KEYVAULT_AUTH_VIA_CLI` set to `true`, e.g. `export AZURE_KEYVAULT_AUTH_VIA_CLI=true`.
 
 ## Deploying the example
 
 1. Create an Azure Key Vault key. When creating your key, be sure to specify permissions that restrict access to only those that need to use the key.
 
-   > `$YOUR_OBJECT_ID` in this case corresponds to the object ID of the Azure ServicePrincipal or account currently logged into the `az` CLI. You will likely need to run a ` az ad sp show --id {app id} | jq -r .objectId` or `az ad user show --id {user id}` query to get this value.
+   > `$YOUR_OBJECT_ID` in this case corresponds to the object ID of the Azure ServicePrincipal or account currently logged into the `az` CLI. You will likely need to run a `az ad sp show --id {app id} | jq -r .id` or `az ad user show --id {user id} | jq -r .id` query to get this value.
 
    ```bash
-   # First, create a keyvault
-   az keyvault create -l westus -n pulumi --resource-group $RESOURCE_GROUP_NAME
+   # First, create a keyvault that uses access policies. Its name must be unique in all of Azure.
+   az keyvault create -l westus -n $YOUR_VAULT_NAME --resource-group $RESOURCE_GROUP_NAME --enable-rbac-authorization false
 
    # Then, create a key
-   az keyvault key create --name pulumi-secret --vault-name pulumi
+   az keyvault key create --name pulumi-secret --vault-name $YOUR_VAULT_NAME
 
    # Finally, set the relevant permissions on the keyvault
-   az keyvault set-policy --name pulumi --object-id $YOUR_OBJECT_ID --key-permissions decrypt get create delete list update import backup restore recover encrypt
+   az keyvault set-policy --name $YOUR_VAULT_NAME --object-id $YOUR_OBJECT_ID --key-permissions decrypt get create delete list update import backup restore recover encrypt
    ```
 
 1. Initialize your stack with Pulumi, ensuring you set the `--secrets-provider` flag:
 
    ```bash
    # Using your vault and key name
-   pulumi stack init $PULUMI_ORG_NAME/$PULUMI_STACK_NAME --secrets-provider="azurekeyvault://pulumi.vault.azure.net/keys/pulumi-secret"
+   pulumi stack init $PULUMI_ORG_NAME/$PULUMI_STACK_NAME --secrets-provider="azurekeyvault://$YOUR_VAULT_NAME.vault.azure.net/keys/pulumi-secret"
    ```
 
 1. Install dependencies:
@@ -100,8 +99,15 @@ This example shows how this might be done for Azure Key Vault. It creates a stor
 A quick way to verify if the encryption is using the Azure Key Vault key is to remove your application credentials temporarily:
 
 ```bash
-unset AZURE_KEYVAULT_AUTH_VIA_CLI
+az logout
+pulumi up
 ```
+
+```
+error: getting stack configuration: get stack secrets manager: secrets (code=Unknown): DefaultAzureCredential: failed to acquire a token.
+```
+
+Log in again with `az login` before you continue.
 
 ## Cleaning up
 

@@ -57,9 +57,9 @@ func main() {
 
 		// Set arguments for constructing the function resource.
 		args := &lambda.FunctionArgs{
-			Handler: pulumi.String("handler"),
+			Handler: pulumi.String("bootstrap"),
 			Role:    role.Arn,
-			Runtime: pulumi.String("go1.x"),
+			Runtime: pulumi.String("provided.al2023"),
 			Code:    pulumi.NewFileArchive("./handler/handler.zip"),
 		}
 
@@ -144,7 +144,7 @@ func main() {
 			Action:    pulumi.String("lambda:InvokeFunction"),
 			Function:  function.Name,
 			Principal: pulumi.String("apigateway.amazonaws.com"),
-			SourceArn: pulumi.Sprintf("arn:aws:execute-api:%s:%s:%s/*/*/*", region.Name, account.AccountId, gateway.ID()),
+			SourceArn: pulumi.Sprintf("arn:aws:execute-api:%s:%s:%s/*/*/*", region.Region, account.AccountId, gateway.ID()),
 		}, pulumi.DependsOn([]pulumi.Resource{apiresource}))
 		if err != nil {
 			return err

@@ -53,13 +53,34 @@ on each cluster.
     ```
 
     Here's what it should look like once it completes:
-    ![appUrls](images/appUrls.png)
 
-1.  You can connect to the example app (kuard) on each cluster using the exported URLs.
-    ![kuard](images/kuard.png)
+    ```
+    Outputs:
+        appUrls: [
+            [0]: {
+                name: "aks"
+                url : "http://51.143.16.222:80"
+            }
+            [1]: {
+                name: "eks"
+                url : "http://afb764d7bb92411e99813023ce90c9a0-909612227.us-west-2.elb.amazonaws.com:80"
+            }
+            [2]: {
+                name: "gke"
+                url : "http://34.83.6.36:80"
+            }
+            [3]: {
+                name: "local"
+                url : "http://localhost:80"
+            }
+        ]
+    ```
 
-    Important: This application is exposed publicly over HTTP, and can be used to view sensitive details about the
-    node. Do not run this application on production clusters!
+1.  You can connect to the example app ([podinfo](https://github.com/stefanprodan/podinfo)) on each cluster using the
+    exported URLs. Its page shows the version of the app and the name of the pod that answers.
+
+    Important: This application is exposed publicly over HTTP, and can be used to view the environment variables of
+    the pod and to crash it. Do not run this application on production clusters!
 
 ## Cleaning up
 
@@ -70,6 +91,6 @@ pulumi destroy
 pulumi stack rm
 ```
 
-Note: The static IP workaround required for the AKS Service can cause a destroy failure if the IP has not
+Note: The static IP of the AKS Service can cause a destroy failure if the IP has not
 finished detaching from the LoadBalancer. If you encounter this error, simply rerun `pulumi destroy`,
 and it should succeed.

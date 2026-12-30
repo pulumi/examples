@@ -22,7 +22,7 @@ export class WebServer extends pulumi.ComponentResource {
         // Allocate a public IP and assign it to our NIC.
         this.publicIp = new azure.network.PublicIp(`${name}-ip`, {
             resourceGroupName: args.resourceGroupName,
-            allocationMethod: "Dynamic",
+            allocationMethod: "Static",
         }, { parent: this });
         this.networkInterface = new azure.network.NetworkInterface(`${name}-nic`, {
             resourceGroupName: args.resourceGroupName,
@@ -34,11 +34,31 @@ export class WebServer extends pulumi.ComponentResource {
             }],
         }, { parent: this });
 
+        // A Standard public IP lets nothing in unless a security group allows it.
+        const securityGroup = new azure.network.NetworkSecurityGroup(`${name}-nsg`, {
+            resourceGroupName: args.resourceGroupName,
+            securityRules: [{
+                name: "http",
+                priority: 100,
+                direction: "Inbound",
+                access: "Allow",
+                protocol: "Tcp",
+                sourceAddressPrefix: "*",
+                sourcePortRange: "*",
+                destinationAddressPrefix: "*",
+                destinationPortRange: "80",
+            }],
+        }, { parent: this });
+        const securityGroupAssociation = new azure.network.NetworkInterfaceSecurityGroupAssociation(`${name}-nic-nsg`, {
+            networkInterfaceId: this.networkInterface.id,
+            networkSecurityGroupId: securityGroup.id,
+        }, { parent: this });
+
         // Now create the VM, using the resource group and NIC allocated above.
         this.vm = new azure.compute.VirtualMachine(`${name}-vm`, {
             resourceGroupName: args.resourceGroupName,
             networkInterfaceIds: [this.networkInterface.id],
-            vmSize: args.vmSize || "Standard_A1_v2",
+            vmSize: args.vmSize || "Standard_B2ats_v2",
             deleteDataDisksOnTermination: true,
             deleteOsDiskOnTermination: true,
             osProfile: {
@@ -56,20 +76,16 @@ export class WebServer extends pulumi.ComponentResource {
             },
             storageImageReference: {
                 publisher: "canonical",
-                offer: "UbuntuServer",
-                sku: "16.04-LTS",
+                offer: "ubuntu-24_04-lts",
+                sku: "server-gen1",
                 version: "latest",
             },
-        }, { parent: this });
+            // Azure cannot change the network interface while it deletes the VM. So `pulumi destroy` deletes the VM first.
+        }, { parent: this, dependsOn: securityGroupAssociation, deleteBeforeReplace: true });
     }
 
     public getIpAddress(): pulumi.Output<string> {
-        // The public IP address is not allocated until the VM is running, so wait for that
-        // resource to create, and then lookup the IP address again to report its public IP.
-        return this.vm.id.apply(_ => azure.network.getPublicIPOutput({
-            name: this.publicIp.name,
-            resourceGroupName: this.publicIp.resourceGroupName,
-        })).ipAddress;
+        return this.publicIp.ipAddress;
     }
 }
 
@@ -87,7 +103,7 @@ export interface WebServerArgs {
      */
     bootScript?: pulumi.Input<string>;
     /**
-     * An optional VM size; if unspecified, Standard_A1_v2 (micro) will be used.
+     * An optional VM size; if unspecified, Standard_B2ats_v2 will be used.
      */
     vmSize?: pulumi.Input<string>;
     /**

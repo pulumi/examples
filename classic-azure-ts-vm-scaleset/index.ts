@@ -12,11 +12,12 @@ const adminPassword = config.getSecret("adminPassword") || new random.RandomPass
 }).result;
 const domain = config.get("domain") || new random.RandomString("domain", {
     length: 10,
-    number: false,
+    numeric: false,
     special: false,
     upper: false,
 }).result;
 const applicationPort = config.getNumber("applicationPort") || 80;
+const vmSize = config.get("vmSize") || "Standard_B2ats_v2";
 
 const resourceGroup = new azure.core.ResourceGroup("vmss-rg");
 
@@ -65,6 +66,22 @@ const subnet = new azure.network.Subnet("subnet", {
     virtualNetworkName: vnet.name,
 });
 
+// A Standard load balancer lets nothing through to the machines unless a security group allows it.
+const securityGroup = new azure.network.NetworkSecurityGroup("nsg", {
+    resourceGroupName: resourceGroup.name,
+    securityRules: [{
+        name: "http",
+        priority: 100,
+        direction: "Inbound",
+        access: "Allow",
+        protocol: "Tcp",
+        sourceAddressPrefix: "*",
+        sourcePortRange: "*",
+        destinationAddressPrefix: "*",
+        destinationPortRange: applicationPort.toString(),
+    }],
+});
+
 const scaleSet = new azure.compute.LinuxVirtualMachineScaleSet("vmscaleset", {
     resourceGroupName: resourceGroup.name,
     networkInterfaces: [{
@@ -75,6 +92,7 @@ const scaleSet = new azure.compute.LinuxVirtualMachineScaleSet("vmscaleset", {
             subnetId: subnet.id,
         }],
         name: "networkprofile",
+        networkSecurityGroupId: securityGroup.id,
         primary: true,
     }],
     adminUsername: adminUser,
@@ -85,7 +103,8 @@ const scaleSet = new azure.compute.LinuxVirtualMachineScaleSet("vmscaleset", {
 packages:
     - nginx`).toString("base64"),
     disablePasswordAuthentication: false,
-    sku: "Standard_DS1_v2",
+    sku: vmSize,
+    instances: 1,
     dataDisks: [{
         storageAccountType: "Standard_LRS",
         caching: "ReadWrite",
@@ -94,9 +113,9 @@ packages:
         lun: 0,
     }],
     sourceImageReference: {
-        offer: "UbuntuServer",
+        offer: "ubuntu-24_04-lts",
         publisher: "Canonical",
-        sku: "16.04-LTS",
+        sku: "server-gen1",
         version: "latest",
     },
     osDisk: {
@@ -104,7 +123,12 @@ packages:
         storageAccountType: "Standard_LRS",
     },
     upgradeMode: "Manual",
-}, { dependsOn: [bpepool] });
+}, {
+    // The machines use this rule to reach the internet, where they get nginx.
+    dependsOn: [natRule],
+    // The autoscale setting changes the number of machines.
+    ignoreChanges: ["instances"],
+});
 
 const autoscale = new azure.monitoring.AutoscaleSetting("vmss-autoscale", {
     resourceGroupName: resourceGroup.name,

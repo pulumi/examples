@@ -4,6 +4,7 @@ import * as aws from "@pulumi/aws";
 
 // Create a Lambda function to respond to HTTP requests
 export const helloHandler = new aws.lambda.CallbackFunction("hello-handler", {
+    runtime: aws.lambda.Runtime.NodeJS24dX,
     callback: async (ev, ctx) => {
         console.log(JSON.stringify(ev));
         return {

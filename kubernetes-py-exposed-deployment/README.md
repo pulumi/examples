@@ -102,7 +102,7 @@ pulumi stack rm
 Now that `nginx` is deployed and exposed to the internet with an IP, try playing around with the
 example!
 
-If we change the `nginx` image to `nginx:1.16-alpine`, we can run `pulumi preview --diff` and see
+If we change the `nginx` image to `nginx:1.31-alpine`, we can run `pulumi preview --diff` and see
 this change reported to us:
 
 ![Diff](images/diff.gif "Reporting a diff after we change the app")

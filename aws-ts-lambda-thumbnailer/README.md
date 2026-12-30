@@ -36,7 +36,7 @@ Navigate to [Running Container Images in AWS Lambda](https://www.pulumi.com/blog
     npm install
     ```
 
-1.  Preview and deploy the app via `pulumi up`. The preview will take some time, as it builds a Docker container. A total of 16 resources are created.
+1.  Preview and deploy the app via `pulumi up`. The preview will take some time, as it builds a Docker container. A total of 18 resources are created.
 
     ```bash
     pulumi up
@@ -52,9 +52,10 @@ Navigate to [Running Container Images in AWS Lambda](https://www.pulumi.com/blog
 
          Type                                  Name                          Status
     +   pulumi:pulumi:Stack                   video-thumbnailer-lambda-dev  created
-    +   ├─ awsx:ecr:Repository                sampleapp                     created
-    +   │  ├─ aws:ecr:Repository              sampleapp                     created
-    +   │  └─ aws:ecr:LifecyclePolicy         sampleapp                     created
+    +   ├─ awsx:ecr:Repository                repo                          created
+    +   │  ├─ aws:ecr:Repository              repo-repository               created
+    +   │  └─ aws:ecr:LifecyclePolicy         repo-lifecyclePolicy          created
+    +   ├─ awsx:ecr:Image                     image                         created
     +   ├─ aws:s3:Bucket                      bucket                        created
     +   │  ├─ aws:s3:BucketEventSubscription  onNewThumbnail                created
     +   │  │  └─ aws:lambda:Permission        onNewThumbnail                created
@@ -64,15 +65,16 @@ Navigate to [Running Container Images in AWS Lambda](https://www.pulumi.com/blog
     +   ├─ aws:iam:Role                       onNewThumbnail                created
     +   ├─ aws:iam:Role                       thumbnailerRole               created
     +   ├─ aws:lambda:Function                onNewThumbnail                created
-    +   ├─ aws:iam:RolePolicyAttachment       onNewThumbnail-32be53a2       created
-    +   ├─ aws:iam:RolePolicyAttachment       lambdaFullAccess              created
+    +   ├─ aws:iam:RolePolicyAttachment       onNewThumbnail-58ed699a       created
+    +   ├─ aws:iam:RolePolicyAttachment       lambdaLogs                    created
+    +   ├─ aws:iam:RolePolicy                 lambdaS3Access                created
     +   └─ aws:lambda:Function                thumbnailer                   created
 
     Outputs:
         bucketName: "bucket-7c6b55a"
 
     Resources:
-        + 16 created
+        + 18 created
 
     Duration: 1m41s
     ```

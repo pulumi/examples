@@ -4,13 +4,15 @@ import * as authorization from "@pulumi/azure-native/authorization";
 import * as containerregistry from "@pulumi/azure-native/containerregistry";
 import * as pulumi from "@pulumi/pulumi";
 import * as resources from "@pulumi/azure-native/resources";
-import { AuthorizationManagementClient } from "@azure/arm-authorization";
-import { TokenCredentials } from "@azure/ms-rest-js";
+import { AuthorizationManagementClient, RoleDefinition } from "@azure/arm-authorization";
 
 async function getAuthorizationManagementClient(): Promise<AuthorizationManagementClient> {
     const config = await authorization.getClientConfig();
     const token = await authorization.getClientToken();
-    const credentials = new TokenCredentials(token.token);
+    // The expiration time of the token is not known. With 0, the client asks for the token before each request.
+    const credentials = {
+        getToken: async () => ({ token: token.token, expiresOnTimestamp: 0 }),
+    };
     // Note: reuse the credentials and/or the client in case your scenario needs
     // multiple calls to Azure SDKs.
     return new AuthorizationManagementClient(credentials, config.subscriptionId);
@@ -18,12 +20,16 @@ async function getAuthorizationManagementClient(): Promise<AuthorizationManageme
 
 async function getRoleIdByName(roleName: string, scope?: string): Promise<string> {
     const client = await getAuthorizationManagementClient();
-    const roles = await client.roleDefinitions.list(
+    const roles: RoleDefinition[] = [];
+    const definitions = client.roleDefinitions.list(
         scope || "",
         {
             filter: `roleName eq '${roleName}'`,
         },
     );
+    for await (const definition of definitions) {
+        roles.push(definition);
+    }
     if (roles.length === 0) {
         throw new Error(`role "${roleName}" not found at scope "${scope}"`);
     }

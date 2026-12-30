@@ -9,7 +9,6 @@ DESIRED_DEPS = {
     "pulumi-docker": "pulumi-docker>=3.0.0,<4.0.0",
     "pulumi-gcp": "pulumi-gcp>=10.0.0,<11.0.0",
     "pulumi-kubernetes": "pulumi-kubernetes>=3.4.0,<4.0.0",
-    "pulumi-libvirt": "pulumi-libvirt>=0.1.0,<1.0.0",
     "pulumi-mysql": "pulumi-mysql>=3.0.0,<4.0.0",
     "pulumi-openstack": "pulumi-openstack>=3.2.0,<4.0.0",
     "pulumi-policy": "pulumi-policy>=1.3.0,<2.0.0",

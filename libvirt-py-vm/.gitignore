@@ -1,3 +1,4 @@
 *.pyc
 venv/
 *.priv
+sdks/

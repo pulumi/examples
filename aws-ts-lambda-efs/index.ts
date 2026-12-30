@@ -3,11 +3,11 @@
 import * as apigateway from "@pulumi/aws-apigateway";
 import * as aws from "@pulumi/aws";
 import * as awsx from "@pulumi/awsx";
-import * as cp from "child_process";
-import * as fs from "fs";
 import * as pulumi from "@pulumi/pulumi";
 import * as time from "@pulumiverse/time";
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from "aws-lambda";
+import cp from "child_process";
+import fs from "fs";
 
 export = async () => {
 
@@ -27,6 +27,13 @@ export = async () => {
                 toPort: 443,
                 protocol: "tcp",
                 cidrBlocks: ["0.0.0.0/0"],
+            },
+            // EFS uses port 2049 (NFS). The mount targets and all of their clients are in this group.
+            {
+                fromPort: 2049,
+                toPort: 2049,
+                protocol: "tcp",
+                self: true,
             },
         ],
         egress: [
@@ -78,16 +85,17 @@ export = async () => {
                 Effect: "Allow",
             }],
         }),
-        managedPolicyArns: [
-            aws.iam.ManagedPolicy.AWSLambdaVPCAccessExecutionRole,
-            aws.iam.ManagedPolicy.LambdaFullAccess,
-        ],
+    });
+    const lambdaVpcAccess = new aws.iam.RolePolicyAttachment("lambda-vpc-access", {
+        role: lambdaRole.name,
+        policyArn: aws.iam.ManagedPolicy.AWSLambdaVPCAccessExecutionRole,
     });
 
     // Lambda
     function efsvpcCallback(name: string, f: aws.lambda.Callback<APIGatewayProxyEvent, APIGatewayProxyResult>) {
         return new aws.lambda.CallbackFunction(name, {
             role: lambdaRole,
+            runtime: aws.lambda.Runtime.NodeJS24dX,
 
             vpcConfig: {
                 subnetIds: vpc.privateSubnetIds,
@@ -95,7 +103,7 @@ export = async () => {
             },
             fileSystemConfig: { arn: ap.arn, localMountPath: "/mnt/storage" },
             callback: f,
-        }, { dependsOn: [ delay ]});
+        }, { dependsOn: [ delay, lambdaVpcAccess ]});
     }
 
     // API Gateway

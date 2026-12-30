@@ -9,9 +9,10 @@ resource_group = resources.ResourceGroup("resourceGroup")
 
 profile = cdn.Profile(
     "profile",
+    location="global",
     resource_group_name=resource_group.name,
     sku=cdn.SkuArgs(
-        name=cdn.SkuName.STANDARD_MICROSOFT,
+        name=cdn.SkuName.STANDARD_AZURE_FRONT_DOOR,
     ),
 )
 
@@ -45,22 +46,53 @@ endpoint_origin = storage_account.primary_endpoints.apply(
     lambda primary_endpoints: primary_endpoints.web.replace("https://", "").replace("/", "")
 )
 
-endpoint = cdn.Endpoint(
+endpoint = cdn.AFDEndpoint(
     "endpoint",
-    endpoint_name=storage_account.name.apply(lambda sa: f"cdn-endpnt-{sa}"),
-    is_http_allowed=False,
-    is_https_allowed=True,
-    origin_host_header=endpoint_origin,
-    origins=[
-        cdn.DeepCreatedOriginArgs(
-            host_name=endpoint_origin,
-            https_port=443,
-            name="origin-storage-account",
-        )
-    ],
+    enabled_state=cdn.EnabledState.ENABLED,
+    location="global",
     profile_name=profile.name,
-    query_string_caching_behavior=cdn.QueryStringCachingBehavior.NOT_SET,
     resource_group_name=resource_group.name,
+)
+
+origin_group = cdn.AFDOriginGroup(
+    "originGroup",
+    load_balancing_settings=cdn.LoadBalancingSettingsParametersArgs(
+        sample_size=4,
+        successful_samples_required=3,
+    ),
+    profile_name=profile.name,
+    resource_group_name=resource_group.name,
+)
+
+origin = cdn.AFDOrigin(
+    "origin",
+    host_name=endpoint_origin,
+    origin_group_name=origin_group.name,
+    origin_host_header=endpoint_origin,
+    priority=1,
+    profile_name=profile.name,
+    resource_group_name=resource_group.name,
+    weight=1000,
+)
+
+route = cdn.Route(
+    "route",
+    # Without this setting, Front Door does not cache.
+    cache_configuration=cdn.AfdRouteCacheConfigurationArgs(
+        query_string_caching_behavior=cdn.AfdQueryStringCachingBehavior.IGNORE_QUERY_STRING,
+    ),
+    endpoint_name=endpoint.name,
+    forwarding_protocol=cdn.ForwardingProtocol.HTTPS_ONLY,
+    link_to_default_domain=cdn.LinkToDefaultDomain.ENABLED,
+    origin_group=cdn.ResourceReferenceArgs(
+        id=origin_group.id,
+    ),
+    patterns_to_match=["/*"],
+    profile_name=profile.name,
+    resource_group_name=resource_group.name,
+    supported_protocols=[cdn.AFDEndpointProtocols.HTTPS],
+    # The origin group must not be empty when the route is created.
+    opts=pulumi.ResourceOptions(depends_on=[origin]),
 )
 
 # Enable static website support
@@ -74,7 +106,7 @@ static_website = storage.StorageAccountStaticWebsite(
 
 # Upload the files
 index_html = storage.Blob(
-    "index_html",
+    "index.html",
     resource_group_name=resource_group.name,
     account_name=storage_account.name,
     container_name=static_website.container_name,
@@ -82,7 +114,7 @@ index_html = storage.Blob(
     content_type="text/html",
 )
 notfound_html = storage.Blob(
-    "notfound_html",
+    "404.html",
     resource_group_name=resource_group.name,
     account_name=storage_account.name,
     container_name=static_website.container_name,

@@ -16,13 +16,13 @@ template:
       description: Your tailnet DNS name (e.g. tailXXXXX.ts.net)
     serverType:
       description: The Hetzner Cloud server type
-      default: cax21
+      default: cpx12
     location:
       description: The Hetzner Cloud location to deploy into
       default: fsn1
     model:
       description: The LLM model identifier
-      default: anthropic/claude-sonnet-4
+      default: anthropic/claude-sonnet-5-6
     enableSandbox:
       description: Enable the Docker sandbox for code execution
       default: true

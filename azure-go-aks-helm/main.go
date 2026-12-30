@@ -28,27 +28,29 @@ func main() {
 		}
 
 		chartArgs := helm.ChartArgs{
-			Chart:   pulumi.String("apache"),
-			Version: pulumi.String("8.12.1"),
-			FetchArgs: helm.FetchArgs{
-				Repo: pulumi.String("https://raw.githubusercontent.com/bitnami/charts/archive-full-index/bitnami"),
-			},
+			Chart:     pulumi.String("oci://registry-1.docker.io/bitnamicharts/nginx"),
+			Version:   pulumi.String("25.2.22"),
+			Namespace: pulumi.String("default"),
+			// With TLS on, the chart would make a new certificate at every update.
+			Values: pulumi.Map{"tls": pulumi.Map{"enabled": pulumi.Bool(false)}},
 		}
 
-		chart, err := helm.NewChart(ctx, "apache-chart", chartArgs,
+		chart, err := helm.NewChart(ctx, "nginx-chart", chartArgs,
 			pulumi.Providers(k8sProvider))
 		if err != nil {
 			return err
 		}
 
-		ip := chart.GetResource("v1/Service", "apache-chart", "").
-			ApplyT(func(input interface{}) pulumi.StringPtrOutput {
-				service := input.(*v1.Service)
-				return service.Status.LoadBalancer().
-					Ingress().Index(pulumi.Int(0)).Ip()
-			})
+		// Until the cluster exists, as in the first preview, the chart has no resources.
+		ip := kubeconfig.ApplyT(func(string) pulumi.AnyOutput {
+			return chart.GetResource("v1/Service", "nginx-chart", "default")
+		}).ApplyT(func(input interface{}) pulumi.StringPtrOutput {
+			service := input.(*v1.Service)
+			return service.Status.LoadBalancer().
+				Ingress().Index(pulumi.Int(0)).Ip()
+		})
 
-		ctx.Export("apacheServiceIP", ip)
+		ctx.Export("nginxServiceIP", ip)
 		ctx.Export("kubeconfig", kubeconfig)
 		ctx.Export("clusterName", k8sCluster.ManagedCluster.Name)
 

@@ -9,8 +9,8 @@ import pulumi
 import pulumi_aws as aws
 
 config = pulumi.Config("mentionbot")
-slack_token = config.get("slackToken")
-verification_token = config.get("verificationToken")
+slack_token = config.get_secret("slackToken")
+signing_secret = config.get_secret("signingSecret")
 
 #  Make a simple table that keeps track of which users have requested to be notified when their name
 #  is mentioned, and which channel they'll be notified in.
@@ -25,12 +25,6 @@ subscriptions_table = aws.dynamodb.Table(
     billing_mode="PAY_PER_REQUEST",
     hash_key="id",
 )
-
-# Slack has strict requirements on how fast you must be when responding to their messages. In order
-# to ensure we don't respond too slowly, all we do is enqueue messages to this topic, and then
-# return immediately.
-# message_bus = aws.cloudwatch.EventBus('messages')
-# message_bus =
 
 ##################
 ## Lambda Function
@@ -55,17 +49,23 @@ lambda_role_policy = aws.iam.RolePolicy(
     }""",
 )
 
-# Create a Lambda function, using code from the `./app` folder.
+# Create a Lambda function, using the code from `mention_processing_lambda.py`. The packages that
+# this code imports are part of the Python runtime of AWS Lambda.
 lambda_func = aws.lambda_.Function(
     "mention-processing-lambda",
     role=iam.lambda_role.arn,
-    runtime="python3.7",
+    runtime="python3.13",
     handler="mention_processing_lambda.webhook_handler",
-    code=pulumi.AssetArchive({".": pulumi.FileArchive(".")}),
+    # Slack waits only three seconds for an answer. A function with more memory also gets more
+    # processor time. With the default of 128 MB, the first event can take too long.
+    memory_size=512,
+    code=pulumi.AssetArchive(
+        {"mention_processing_lambda.py": pulumi.FileAsset("mention_processing_lambda.py")}
+    ),
     environment={
         "variables": {
             "SLACK_TOKEN": slack_token,
-            "SLACK_VERIFICATION_CODE": verification_token,
+            "SLACK_SIGNING_SECRET": signing_secret,
             # TODO: is this "apply" necessary?
             "SUBSCRIPTIONS_TABLE_NAME": subscriptions_table.name.apply(lambda name: name),
         }
@@ -134,3 +134,5 @@ invoke_permission = aws.lambda_.Permission(
     principal="apigateway.amazonaws.com",
     source_arn=stage.execution_arn.apply(lambda arn: arn + "*/*"),
 )
+
+pulumi.export("url", stage.invoke_url)

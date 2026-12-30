@@ -11,7 +11,7 @@ func main() {
 	pulumi.Run(func(ctx *pulumi.Context) error {
 		// Deploy the bitnami/wordpress chart.
 		wordpress, err := helm.NewRelease(ctx, "wpdev", &helm.ReleaseArgs{
-			Version: pulumi.String("13.0.6"),
+			Version: pulumi.String("34.2.16"),
 			Chart:   pulumi.String("wordpress"),
 			Values:  pulumi.Map{"service": pulumi.StringMap{"type": pulumi.String("ClusterIP")}},
 			RepositoryOpts: &helm.RepositoryOptsArgs{

@@ -1,7 +1,7 @@
 package main
 
 import (
-	"github.com/ovh/pulumi-ovh/sdk/go/ovh/cloudproject"
+	"github.com/ovh/pulumi-ovh/sdk/v2/go/ovh/cloudproject"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 	"os"
 	"strconv"

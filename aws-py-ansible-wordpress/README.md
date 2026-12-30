@@ -48,7 +48,7 @@ commands to accomplish the desired effect. The result is repeatable automation t
     Note that you may choose a different file name if you're creating multiple stacks, for instance.
 
 1.  Set the required configuration variables, choosing any valid AWS region. The code is written in such
-    a way to work in any AWS region, including fetching the right Amazon Linux 2 AMI and availability zones:
+    a way to work in any AWS region, including fetching the right Amazon Linux 2023 AMI and availability zones:
 
     ```bash
     pulumi config set aws:region us-east-1
@@ -61,7 +61,7 @@ commands to accomplish the desired effect. The result is repeatable automation t
     set them, they'll receive the default values shown below:
 
     ```bash
-    pulumi config set dbInstanceSize db.t3.small
+    pulumi config set dbInstanceSize db.t3.micro
     pulumi config set dbName wordpressdb
     pulumi config set dbUsername admin
     pulumi config set ec2InstanceSize t3.small

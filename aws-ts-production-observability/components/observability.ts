@@ -68,7 +68,7 @@ export class ObservableLambda extends pulumi.ComponentResource {
         const fn = new aws.lambda.Function(`${name}-sample`, {
             name: `${args.namePrefix}-sample`,
             role: role.arn,
-            runtime: aws.lambda.Runtime.NodeJS20dX,
+            runtime: aws.lambda.Runtime.NodeJS24dX,
             handler: "index.handler",
             code: new pulumi.asset.AssetArchive({
                 "index.js": new pulumi.asset.StringAsset(

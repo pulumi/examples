@@ -4,9 +4,10 @@ import { AiApp } from "./components/ai-app";
 
 const config = new pulumi.Config();
 
-// The Bedrock foundation model to invoke. Make sure model access is enabled for
-// this model in your account and region (Bedrock console -> Model access).
-const modelId = config.get("modelId") ?? "anthropic.claude-haiku-4-5-20251001-v1:0";
+// The Bedrock model to invoke. Most regions offer Claude Haiku 5.5 only through
+// an inference profile. "us." is the profile for regions in the US and Canada;
+// the README lists the others, and says how to get access to the model.
+const modelId = config.get("modelId") ?? "us.anthropic.claude-haiku-5-5";
 
 const app = new AiApp("ai-app", {
     namePrefix: `${pulumi.getProject()}-${pulumi.getStack()}`,
