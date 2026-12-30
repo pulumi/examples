@@ -37,7 +37,6 @@ const ffmpegThumbnailTask = new awsx.ecs.FargateTaskDefinition("ffmpegThumbTask"
 });
 const taskDefinitionArn = ffmpegThumbnailTask.taskDefinition.arn;
 
-// Let the task read videos from the bucket and write thumbnails to it.
 const taskS3Access = new aws.iam.RolePolicy("taskS3Access", {
     role: ffmpegThumbnailTask.taskRole.apply(role => role!.name),
     policy: {

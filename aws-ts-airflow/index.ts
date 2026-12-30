@@ -156,7 +156,6 @@ const deployment = { deploymentMinimumHealthyPercent: 0, deploymentMaximumPercen
 // The servers start before the services, and stop after them
 const serviceOptions = { dependsOn: [autoScalingGroup] };
 
-// Keep the logs for one day
 const logGroup = { args: { retentionInDays: 1 } };
 
 // The other containers of the controller wait until "migrate" is done

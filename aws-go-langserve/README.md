@@ -10,9 +10,9 @@ This example demonstrates how to deploy a simple LangServe app to AWS using Pulu
 
 ## Prerequisites
 
-1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/)
-2. [Configure AWS credentials](https://www.pulumi.com/docs/intro/cloud-providers/aws/setup/)
-3. [Install Go](https://www.pulumi.com/docs/intro/languages/go/)
+1. [Install Pulumi](https://www.pulumi.com/docs/install/)
+2. [Configure AWS credentials](https://www.pulumi.com/registry/packages/aws/installation-configuration/)
+3. [Install Go](https://www.pulumi.com/docs/iac/languages-sdks/go/)
 4. [Install Docker](https://docs.docker.com/get-docker/)
 5. [Install the AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
 

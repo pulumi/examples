@@ -8,6 +8,7 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/hex"
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"path"
@@ -260,7 +261,12 @@ func TestAccAwsTsAirflow(t *testing.T) {
 				endpoint := stack.Outputs["airflowEndpoint"].(string)
 				// The API server can answer before the scheduler is ready.
 				healthy := func(body string) bool {
-					return strings.Contains(body, `"scheduler":{"status":"healthy"`)
+					var health struct {
+						Scheduler struct {
+							Status string `json:"status"`
+						} `json:"scheduler"`
+					}
+					return json.Unmarshal([]byte(body), &health) == nil && health.Scheduler.Status == "healthy"
 				}
 				assert.True(t, helpers.AssertHTTPResultShapeWithRetry(t, endpoint+"/api/v2/monitor/health", nil, maxWait, healthy, healthy))
 			},

@@ -62,6 +62,18 @@ func toJS(value any) string {
 	return string(text)
 }
 
+// parseOrigins reads the comma-separated addresses of the websites that can get the token.
+func parseOrigins(list string) []string {
+	origins := []string{}
+	for _, origin := range strings.Split(list, ",") {
+		// A browser sends an origin without a slash at the end.
+		if origin = strings.TrimSuffix(strings.TrimSpace(origin), "/"); origin != "" {
+			origins = append(origins, origin)
+		}
+	}
+	return origins
+}
+
 // GET /
 func handleMain(res http.ResponseWriter, req *http.Request) {
 	res.Header().Set("Content-Type", "text/html; charset=utf-8")
@@ -101,11 +113,7 @@ func handleCallbackProvider(res http.ResponseWriter, req *http.Request) {
 		status = "success"
 		result = map[string]string{"token": user.AccessToken, "provider": user.Provider}
 	}
-	origins := strings.Split(os.Getenv("CMS_ORIGIN"), ",")
-	for i, origin := range origins {
-		// A browser sends an origin without a slash at the end.
-		origins[i] = strings.TrimSuffix(strings.TrimSpace(origin), "/")
-	}
+	origins := parseOrigins(os.Getenv("CMS_ORIGIN"))
 	res.Header().Set("Content-Type", "text/html; charset=utf-8")
 	res.WriteHeader(http.StatusOK)
 	res.Write([]byte(fmt.Sprintf(script, toJS(status), toJS(provider), toJS(result), toJS(origins))))
@@ -113,13 +121,13 @@ func handleCallbackProvider(res http.ResponseWriter, req *http.Request) {
 
 // GET /refresh
 func handleRefresh(res http.ResponseWriter, req *http.Request) {
-	fmt.Printf("refresh with '%s'\n", req)
+	fmt.Printf("refresh with '%s'\n", req.URL.Path)
 	res.Write([]byte(""))
 }
 
 // GET /success
 func handleSuccess(res http.ResponseWriter, req *http.Request) {
-	fmt.Printf("success with '%s'\n", req)
+	fmt.Printf("success with '%s'\n", req.URL.Path)
 	res.Write([]byte(""))
 }
 

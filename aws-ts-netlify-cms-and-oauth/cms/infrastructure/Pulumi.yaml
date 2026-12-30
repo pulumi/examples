@@ -1,3 +1,15 @@
 name: cms
 runtime: nodejs
 description: An AWS TypeScript Pulumi program which build infrastructure for CMS app
+template:
+  config:
+    aws:region:
+      description: The AWS region to deploy into
+      default: us-east-1
+    pulumi-website-cms:pathToWebsiteContents:
+      description: The folder with the built website
+      default: ../build
+    pulumi-website-cms:targetDomain:
+      description: The domain of the CMS (e.g. cms.example.com)
+    pulumi-website-cms:certificateArn:
+      description: "(Optional) The ARN of an ACM certificate in us-east-1 (default: the program creates one)"
