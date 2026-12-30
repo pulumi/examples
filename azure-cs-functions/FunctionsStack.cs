@@ -133,7 +133,7 @@ class FunctionsStack : Stack
             ContentDisposition = "inline",
         }).Apply(blobSAS => blobSAS.ServiceSasToken);
 
-        return Output.Format($"https://{account.Name}.blob.core.windows.net/{container.Name}/{blob.Name}?{serviceSasToken}");
+        return Output.CreateSecret(Output.Format($"https://{account.Name}.blob.core.windows.net/{container.Name}/{blob.Name}?{serviceSasToken}"));
     }
 
     private static Output<string> GetConnectionString(Input<string> resourceGroupName, Input<string> accountName)
