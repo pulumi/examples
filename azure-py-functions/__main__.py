@@ -46,8 +46,13 @@ storageAccountKeys = pulumi.Output.all(resource_group.name, account.name).apply(
 # Primary storage account key
 primaryStorageKey = storageAccountKeys.apply(lambda accountKeys: accountKeys.keys[0].value)
 # Build a storage connection string out of it:
-storageConnectionString = Output.concat(
-    "DefaultEndpointsProtocol=https;AccountName=", account.name, ";AccountKey=", primaryStorageKey
+storageConnectionString = Output.secret(
+    Output.concat(
+        "DefaultEndpointsProtocol=https;AccountName=",
+        account.name,
+        ";AccountKey=",
+        primaryStorageKey,
+    )
 )
 
 

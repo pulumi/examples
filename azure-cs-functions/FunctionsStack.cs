@@ -145,13 +145,13 @@ class FunctionsStack : Stack
             AccountName = accountName
         });
 
-        return storageAccountKeys.Apply(keys =>
+        return Output.CreateSecret(storageAccountKeys.Apply(keys =>
         {
             var primaryStorageKey = keys.Keys[0].Value;
 
             // Build the connection string to the storage account.
             return Output.Format($"DefaultEndpointsProtocol=https;AccountName={accountName};AccountKey={primaryStorageKey}");
-        });
+        }));
     }
 
 }

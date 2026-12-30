@@ -10,7 +10,7 @@ export function getConnectionString(resourceGroupName: pulumi.Input<string>, acc
     const primaryStorageKey = storageAccountKeys.keys[0].value;
 
     // Build the connection string to the storage account.
-    return pulumi.interpolate`DefaultEndpointsProtocol=https;AccountName=${accountName};AccountKey=${primaryStorageKey}`;
+    return pulumi.secret(pulumi.interpolate`DefaultEndpointsProtocol=https;AccountName=${accountName};AccountKey=${primaryStorageKey}`);
 }
 
 export function signedBlobReadUrl(blob: storage.Blob,
