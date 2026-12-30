@@ -133,7 +133,7 @@ return await Deployment.RunAsync(() =>
     {
         VpcId = langserveVpc.Id,
         CidrBlock = subnet1Cidr,
-        AvailabilityZone = region.Apply(getRegionResult => $"{getRegionResult.Name}a"),
+        AvailabilityZone = region.Apply(getRegionResult => $"{getRegionResult.Region}a"),
         MapPublicIpOnLaunch = true,
         Tags = 
         {
@@ -145,7 +145,7 @@ return await Deployment.RunAsync(() =>
     {
         VpcId = langserveVpc.Id,
         CidrBlock = subnet2Cidr,
-        AvailabilityZone = region.Apply(getRegionResult => $"{getRegionResult.Name}b"),
+        AvailabilityZone = region.Apply(getRegionResult => $"{getRegionResult.Region}b"),
         MapPublicIpOnLaunch = true,
         Tags = 
         {
@@ -368,70 +368,71 @@ return await Deployment.RunAsync(() =>
             },
             ["Version"] = "2012-10-17",
         }),
-        InlinePolicies = new[]
+    });
+
+    var langserveExecutionRoleSecretsPolicy = new Aws.Iam.RolePolicy("langserve-execution-role-secrets-policy", new()
+    {
+        Name = $"{pulumiProject}-{pulumiStack}-service-secrets-policy",
+        Role = langserveExecutionRole.Name,
+        Policy = Output.Tuple(langserveSsmParameter.Arn, langserveKey.Arn).Apply(values =>
         {
-            new Aws.Iam.Inputs.RoleInlinePolicyArgs
+            var langserveSsmParameterArn = values.Item1;
+            var langserveKeyArn = values.Item2;
+            return JsonSerializer.Serialize(new Dictionary<string, object?>
             {
-                Name = $"{pulumiProject}-{pulumiStack}-service-secrets-policy",
-                Policy = Output.Tuple(langserveSsmParameter.Arn, langserveKey.Arn).Apply(values =>
+                ["Version"] = "2012-10-17",
+                ["Statement"] = new[]
                 {
-                    var langserveSsmParameterArn = values.Item1;
-                    var langserveKeyArn = values.Item2;
-                    return JsonSerializer.Serialize(new Dictionary<string, object?>
+                    new Dictionary<string, object?>
                     {
-                        ["Version"] = "2012-10-17",
-                        ["Statement"] = new[]
+                        ["Action"] = new[]
                         {
-                            new Dictionary<string, object?>
+                            "ssm:GetParameters",
+                        },
+                        ["Condition"] = new Dictionary<string, object?>
+                        {
+                            ["StringEquals"] = new Dictionary<string, object?>
                             {
-                                ["Action"] = new[]
-                                {
-                                    "ssm:GetParameters",
-                                },
-                                ["Condition"] = new Dictionary<string, object?>
-                                {
-                                    ["StringEquals"] = new Dictionary<string, object?>
-                                    {
-                                        ["ssm:ResourceTag/pulumi-application"] = pulumiProject,
-                                        ["ssm:ResourceTag/pulumi-environment"] = pulumiStack,
-                                    },
-                                },
-                                ["Effect"] = "Allow",
-                                ["Resource"] = new[]
-                                {
-                                    langserveSsmParameterArn,
-                                },
-                            },
-                            new Dictionary<string, object?>
-                            {
-                                ["Action"] = new[]
-                                {
-                                    "kms:Decrypt",
-                                },
-                                ["Condition"] = new Dictionary<string, object?>
-                                {
-                                    ["StringEquals"] = new Dictionary<string, object?>
-                                    {
-                                        ["aws:ResourceTag/pulumi-application"] = pulumiProject,
-                                        ["aws:ResourceTag/pulumi-environment"] = pulumiStack,
-                                    },
-                                },
-                                ["Effect"] = "Allow",
-                                ["Resource"] = new[]
-                                {
-                                    langserveKeyArn,
-                                },
-                                ["Sid"] = "DecryptTaggedKMSKey",
+                                ["ssm:ResourceTag/pulumi-application"] = pulumiProject,
+                                ["ssm:ResourceTag/pulumi-environment"] = pulumiStack,
                             },
                         },
-                    });
-                }),
-            },
-        },
-        ManagedPolicyArns = new[]
-        {
-            "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy",
-        },
+                        ["Effect"] = "Allow",
+                        ["Resource"] = new[]
+                        {
+                            langserveSsmParameterArn,
+                        },
+                    },
+                    new Dictionary<string, object?>
+                    {
+                        ["Action"] = new[]
+                        {
+                            "kms:Decrypt",
+                        },
+                        ["Condition"] = new Dictionary<string, object?>
+                        {
+                            ["StringEquals"] = new Dictionary<string, object?>
+                            {
+                                ["aws:ResourceTag/pulumi-application"] = pulumiProject,
+                                ["aws:ResourceTag/pulumi-environment"] = pulumiStack,
+                            },
+                        },
+                        ["Effect"] = "Allow",
+                        ["Resource"] = new[]
+                        {
+                            langserveKeyArn,
+                        },
+                        ["Sid"] = "DecryptTaggedKMSKey",
+                    },
+                },
+            });
+        }),
+    });
+
+    var langserveExecutionRolePolicyAttachment = new Aws.Iam.RolePolicyAttachment("langserve-execution-role-policy-attachment", new()
+    {
+        Role = langserveExecutionRole.Name,
+        PolicyArn = "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy",
     });
 
     var langserveTaskRole = new Aws.Iam.Role("langserve-task-role", new()
@@ -452,61 +453,62 @@ return await Deployment.RunAsync(() =>
             },
             ["Version"] = "2012-10-17",
         }),
-        InlinePolicies = new[]
+    });
+
+    var langserveTaskRoleExecuteCommandPolicy = new Aws.Iam.RolePolicy("langserve-task-role-execute-command-policy", new()
+    {
+        Name = "ExecuteCommand",
+        Role = langserveTaskRole.Name,
+        Policy = JsonSerializer.Serialize(new Dictionary<string, object?>
         {
-            new Aws.Iam.Inputs.RoleInlinePolicyArgs
+            ["Version"] = "2012-10-17",
+            ["Statement"] = new[]
             {
-                Name = "ExecuteCommand",
-                Policy = JsonSerializer.Serialize(new Dictionary<string, object?>
+                new Dictionary<string, object?>
                 {
-                    ["Version"] = "2012-10-17",
-                    ["Statement"] = new[]
+                    ["Action"] = new[]
                     {
-                        new Dictionary<string, object?>
-                        {
-                            ["Action"] = new[]
-                            {
-                                "ssmmessages:CreateControlChannel",
-                                "ssmmessages:OpenControlChannel",
-                                "ssmmessages:CreateDataChannel",
-                                "ssmmessages:OpenDataChannel",
-                            },
-                            ["Effect"] = "Allow",
-                            ["Resource"] = "*",
-                        },
-                        new Dictionary<string, object?>
-                        {
-                            ["Action"] = new[]
-                            {
-                                "logs:CreateLogStream",
-                                "logs:DescribeLogGroups",
-                                "logs:DescribeLogStreams",
-                                "logs:PutLogEvents",
-                            },
-                            ["Effect"] = "Allow",
-                            ["Resource"] = "*",
-                        },
+                        "ssmmessages:CreateControlChannel",
+                        "ssmmessages:OpenControlChannel",
+                        "ssmmessages:CreateDataChannel",
+                        "ssmmessages:OpenDataChannel",
                     },
-                }),
+                    ["Effect"] = "Allow",
+                    ["Resource"] = "*",
+                },
+                new Dictionary<string, object?>
+                {
+                    ["Action"] = new[]
+                    {
+                        "logs:CreateLogStream",
+                        "logs:DescribeLogGroups",
+                        "logs:DescribeLogStreams",
+                        "logs:PutLogEvents",
+                    },
+                    ["Effect"] = "Allow",
+                    ["Resource"] = "*",
+                },
             },
-            new Aws.Iam.Inputs.RoleInlinePolicyArgs
+        }),
+    });
+
+    var langserveTaskRoleDenyIamPolicy = new Aws.Iam.RolePolicy("langserve-task-role-deny-iam-policy", new()
+    {
+        Name = "DenyIAM",
+        Role = langserveTaskRole.Name,
+        Policy = JsonSerializer.Serialize(new Dictionary<string, object?>
+        {
+            ["Version"] = "2012-10-17",
+            ["Statement"] = new[]
             {
-                Name = "DenyIAM",
-                Policy = JsonSerializer.Serialize(new Dictionary<string, object?>
+                new Dictionary<string, object?>
                 {
-                    ["Version"] = "2012-10-17",
-                    ["Statement"] = new[]
-                    {
-                        new Dictionary<string, object?>
-                        {
-                            ["Action"] = "iam:*",
-                            ["Effect"] = "Deny",
-                            ["Resource"] = "*",
-                        },
-                    },
-                }),
+                    ["Action"] = "iam:*",
+                    ["Effect"] = "Deny",
+                    ["Resource"] = "*",
+                },
             },
-        },
+        }),
     });
 
     var langserveTaskDefinition = new Aws.Ecs.TaskDefinition("langserve-task-definition", new()
@@ -521,11 +523,12 @@ return await Deployment.RunAsync(() =>
         {
             "FARGATE",
         },
-        ContainerDefinitions = Output.Tuple(langserveEcrImage.RepoDigest, langserveSsmParameter.Name, langserveLogGroup.Name).Apply(values =>
+        ContainerDefinitions = Output.Tuple(langserveEcrImage.RepoDigest, langserveSsmParameter.Name, langserveLogGroup.Name, region).Apply(values =>
         {
             var repoDigest = values.Item1;
             var langserveSsmParameterName = values.Item2;
             var langserveLogGroupName = values.Item3;
+            var getRegionResult = values.Item4;
             return JsonSerializer.Serialize(new[]
             {
                 new Dictionary<string, object?>
@@ -558,7 +561,7 @@ return await Deployment.RunAsync(() =>
                         ["options"] = new Dictionary<string, object?>
                         {
                             ["awslogs-group"] = langserveLogGroupName,
-                            ["awslogs-region"] = region.Apply(getRegionResult => getRegionResult.Name),
+                            ["awslogs-region"] = getRegionResult.Region,
                             ["awslogs-stream-prefix"] = "pulumi-langserve",
                         },
                     },
@@ -641,6 +644,16 @@ return await Deployment.RunAsync(() =>
         Tags = 
         {
             { "Name", $"{pulumiProject}-{pulumiStack}" },
+        },
+    }, new CustomResourceOptions
+    {
+        // The task needs these permissions as soon as it starts.
+        DependsOn =
+        {
+            langserveExecutionRoleSecretsPolicy,
+            langserveExecutionRolePolicyAttachment,
+            langserveTaskRoleExecuteCommandPolicy,
+            langserveTaskRoleDenyIamPolicy,
         },
     });
 

@@ -46,7 +46,7 @@ my_tags = {
     "pulumi:stack": env_stack,
 }
 
-# Step 1.1: Create the Task Execution IAM Role https://docs.aws.amazon.com/AmazonECS/latest/userguide/ecs-cli-tutorial-fargate.html
+# Step 1.1: Create the Task Execution IAM Role https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_execution_IAM_role.html
 # IAM Role: https://www.pulumi.com/registry/packages/aws/api-docs/iam/role/
 task_execution_role = aws.iam.Role(
     "pulumi-fargate-task-execution-role",
@@ -65,7 +65,7 @@ task_execution_role = aws.iam.Role(
     ),
 )
 
-# Step 1.2 Attach the task execution role policy: https://docs.aws.amazon.com/AmazonECS/latest/userguide/ecs-cli-tutorial-fargate.html
+# Step 1.2 Attach the task execution role policy: https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_execution_IAM_role.html
 # https://www.pulumi.com/registry/packages/aws/api-docs/iam/rolepolicyattachment/
 task_execution_role_policy_attach = aws.iam.RolePolicyAttachment(
     "pulumi-fargate-task-excution-policy-attach",
@@ -73,7 +73,7 @@ task_execution_role_policy_attach = aws.iam.RolePolicyAttachment(
     policy_arn="arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy",
 )
 
-# Step 3: Create a Cluster and Configure the Security Group https://docs.aws.amazon.com/AmazonECS/latest/userguide/ecs-cli-tutorial-fargate.html
+# Step 3: Create a Cluster and Configure the Security Group https://docs.aws.amazon.com/AmazonECS/latest/developerguide/getting-started-fargate.html
 #  https://www.pulumi.com/registry/packages/aws/api-docs/ec2/securitygroup/
 
 # tags for security group

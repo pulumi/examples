@@ -168,7 +168,7 @@ func main() {
 		}
 
 		// Create the container definition
-		containerDef := image.ImageName.ApplyT(func(name string) (string, error) {
+		containerDef := image.RepoDigest.ApplyT(func(repoDigest string) (string, error) {
 			fmtstr := `[{
 				"name": "my-app",
 				"image": %q,
@@ -178,7 +178,7 @@ func main() {
 					"protocol": "tcp"
 				}]
 			}]`
-			return fmt.Sprintf(fmtstr, name), nil
+			return fmt.Sprintf(fmtstr, repoDigest), nil
 		}).(pulumi.StringOutput)
 
 		// Spin up a load balanced service running the container image created earlier

@@ -29,13 +29,7 @@ Note: some values in this example will be different from run to run. These value
     pulumi stack init voting-app-testing
     ```
 
-1.  Set AWS as the provider:
-
-    ```bash
-    pulumi config set cloud:provider aws
-    ```
-
-1.  Configure Pulumi to use an AWS region that supports Fargate, which is currently only available in `us-east-1`, `us-east-2`, `us-west-2`, and `eu-west-1`:
+1.  Set the AWS region to deploy into:
 
     ```bash
     pulumi config set aws:region us-west-2
@@ -53,7 +47,7 @@ Note: some values in this example will be different from run to run. These value
     npm install
     ```
 
-1.  Ensure the Docker daemon is running on your machine, then preview and deploy the program with `pulumi up`. The program deploys 24 resources and takes about 10 minutes to complete.
+1.  Ensure the Docker daemon is running on your machine, then preview and deploy the program with `pulumi up`. The program deploys 34 resources and takes about 10 minutes to complete.
 
     ```bash
     pulumi up
@@ -106,7 +100,7 @@ The definition of `redisCache` uses the `image` property of `FargateService.task
 
 The definition of `frontend` is more interesting, as it uses `image` property of `FargateService.taskDefinitionArgs` to point to a folder with a Dockerfile, which in this case is a Python Flask app. Pulumi automatically invokes `docker build` for you and pushes the container to ECR.
 
-So that the `frontend` container can connect to `redisCache`, the environment variables `REDIS`, `REDIS_PORT` are defined. Using the `redisListenre.endpoint` property, it's easy to declare the connection between the two containers.
+So that the `frontend` container can connect to `redisCache`, the environment variables `REDIS`, `REDIS_PORT` are defined. Their values come from `redisLB`, the internal network load balancer in front of `redisCache`, so it's easy to declare the connection between the two containers.
 
 The Flask app uses these environment variables to connect to the Redis cache container. See the following in [`frontend/app/main.py`](frontend/app/main.py):
 

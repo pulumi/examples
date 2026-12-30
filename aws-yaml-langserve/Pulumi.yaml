@@ -137,34 +137,40 @@ resources:
               Principal:
                 Service: ecs-tasks.amazonaws.com
           Version: '2012-10-17'
-      inlinePolicies:
-        - name: ${pulumi-project}-${pulumi-stack}-service-secrets-policy
-          policy:
-            fn::toJSON:
-              Statement:
-                - Action:
-                    - ssm:GetParameters
-                  Condition:
-                    StringEquals:
-                      ssm:ResourceTag/pulumi-application: ${pulumi-project}
-                      ssm:ResourceTag/pulumi-environment: ${pulumi-stack}
-                  Effect: Allow
-                  Resource:
-                    - ${langserve-ssm-parameter.arn}
-                - Action:
-                    - kms:Decrypt
-                  Condition:
-                    StringEquals:
-                      aws:ResourceTag/pulumi-application: ${pulumi-project}
-                      aws:ResourceTag/pulumi-environment: ${pulumi-stack}
-                  Effect: Allow
-                  Resource:
-                    - ${langserve-key.arn}
-                  Sid: DecryptTaggedKMSKey
-              Version: '2012-10-17'
-      managedPolicyArns:
-        - arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy
     type: aws:iam:Role
+  langserve-execution-role-policy-attachment:
+    properties:
+      policyArn: arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy
+      role: ${langserve-execution-role.name}
+    type: aws:iam:RolePolicyAttachment
+  langserve-execution-role-secrets-policy:
+    properties:
+      name: ${pulumi-project}-${pulumi-stack}-service-secrets-policy
+      policy:
+        fn::toJSON:
+          Statement:
+            - Action:
+                - ssm:GetParameters
+              Condition:
+                StringEquals:
+                  ssm:ResourceTag/pulumi-application: ${pulumi-project}
+                  ssm:ResourceTag/pulumi-environment: ${pulumi-stack}
+              Effect: Allow
+              Resource:
+                - ${langserve-ssm-parameter.arn}
+            - Action:
+                - kms:Decrypt
+              Condition:
+                StringEquals:
+                  aws:ResourceTag/pulumi-application: ${pulumi-project}
+                  aws:ResourceTag/pulumi-environment: ${pulumi-stack}
+              Effect: Allow
+              Resource:
+                - ${langserve-key.arn}
+              Sid: DecryptTaggedKMSKey
+          Version: '2012-10-17'
+      role: ${langserve-execution-role.name}
+    type: aws:iam:RolePolicy
   langserve-igw:
     properties:
       tags:
@@ -286,6 +292,13 @@ resources:
         Name: ${pulumi-project}-${pulumi-stack}
       taskDefinition: ${langserve-task-definition.arn}
     type: aws:ecs:Service
+    options:
+      dependsOn:
+        # The task needs these permissions as soon as it starts.
+        - ${langserve-execution-role-policy-attachment}
+        - ${langserve-execution-role-secrets-policy}
+        - ${langserve-task-role-deny-iam-policy}
+        - ${langserve-task-role-execute-command-policy}
   langserve-service-discovery-namespace:
     properties:
       name: ${pulumi-stack}.${pulumi-project}.local
@@ -347,7 +360,7 @@ resources:
               logDriver: awslogs
               options:
                 awslogs-group: ${langserve-log-group.name}
-                awslogs-region: ${region.name}
+                awslogs-region: ${region.region}
                 awslogs-stream-prefix: pulumi-langserve
             name: ${pulumi-project}-${pulumi-stack}-service
             portMappings:
@@ -377,35 +390,42 @@ resources:
               Principal:
                 Service: ecs-tasks.amazonaws.com
           Version: '2012-10-17'
-      inlinePolicies:
-        - name: ExecuteCommand
-          policy:
-            fn::toJSON:
-              Statement:
-                - Action:
-                    - ssmmessages:CreateControlChannel
-                    - ssmmessages:OpenControlChannel
-                    - ssmmessages:CreateDataChannel
-                    - ssmmessages:OpenDataChannel
-                  Effect: Allow
-                  Resource: "*"
-                - Action:
-                    - logs:CreateLogStream
-                    - logs:DescribeLogGroups
-                    - logs:DescribeLogStreams
-                    - logs:PutLogEvents
-                  Effect: Allow
-                  Resource: "*"
-              Version: '2012-10-17'
-        - name: DenyIAM
-          policy:
-            fn::toJSON:
-              Statement:
-                - Action: iam:*
-                  Effect: Deny
-                  Resource: "*"
-              Version: '2012-10-17'
     type: aws:iam:Role
+  langserve-task-role-deny-iam-policy:
+    properties:
+      name: DenyIAM
+      policy:
+        fn::toJSON:
+          Statement:
+            - Action: iam:*
+              Effect: Deny
+              Resource: "*"
+          Version: '2012-10-17'
+      role: ${langserve-task-role.name}
+    type: aws:iam:RolePolicy
+  langserve-task-role-execute-command-policy:
+    properties:
+      name: ExecuteCommand
+      policy:
+        fn::toJSON:
+          Statement:
+            - Action:
+                - ssmmessages:CreateControlChannel
+                - ssmmessages:OpenControlChannel
+                - ssmmessages:CreateDataChannel
+                - ssmmessages:OpenDataChannel
+              Effect: Allow
+              Resource: "*"
+            - Action:
+                - logs:CreateLogStream
+                - logs:DescribeLogGroups
+                - logs:DescribeLogStreams
+                - logs:PutLogEvents
+              Effect: Allow
+              Resource: "*"
+          Version: '2012-10-17'
+      role: ${langserve-task-role.name}
+    type: aws:iam:RolePolicy
   langserve-vpc:
     properties:
       cidrBlock: ${vpc-cidr}
@@ -422,8 +442,8 @@ variables:
       function: aws:getRegion
   accountId: ${current.accountId}
   availability-zones:
-    - ${region.name}a
-    - ${region.name}b
+    - ${region.region}a
+    - ${region.region}b
   current:
     fn::invoke:
       arguments: {}

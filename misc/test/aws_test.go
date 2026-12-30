@@ -8,6 +8,7 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/hex"
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"path"
@@ -249,13 +250,25 @@ func TestAccAwsPyWebserver(t *testing.T) {
 }
 
 func TestAccAwsTsAirflow(t *testing.T) {
-	t.Skip("Skip as this example no longer works: 'Unable to satisfy 100% MinSuccessfulInstancesPercent requirement.'")
-	// https://github.com/pulumi/examples/issues/1346
 	test := getAWSBase(t).
 		With(integration.ProgramTestOptions{
 			Dir: path.Join(getCwd(t), "..", "..", "aws-ts-airflow"),
 			Config: map[string]string{
 				"airflow:dbPassword": "secretP4ssword",
+			},
+			ExtraRuntimeValidation: func(t *testing.T, stack integration.RuntimeValidationStackInfo) {
+				maxWait := 15 * time.Minute
+				endpoint := stack.Outputs["airflowEndpoint"].(string)
+				// The API server can answer before the scheduler is ready.
+				healthy := func(body string) bool {
+					var health struct {
+						Scheduler struct {
+							Status string `json:"status"`
+						} `json:"scheduler"`
+					}
+					return json.Unmarshal([]byte(body), &health) == nil && health.Scheduler.Status == "healthy"
+				}
+				assert.True(t, helpers.AssertHTTPResultShapeWithRetry(t, endpoint+"/api/v2/monitor/health", nil, maxWait, healthy, healthy))
 			},
 		})
 

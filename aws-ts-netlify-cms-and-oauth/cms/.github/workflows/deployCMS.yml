@@ -21,7 +21,7 @@ jobs:
         run: yarn build
 
       - name: Install Pulumi CLI
-        uses: pulumi/action-install-pulumi-cli@releases/v1
+        uses: pulumi/actions@0ce33695f880624d4f27bd6db25e680c7df4d551 # v7
 
       - name: Install pulumi infrastructure deps
         run: yarn install --cwd infrastructure 

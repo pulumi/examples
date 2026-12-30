@@ -28,7 +28,7 @@ Note: some values in this example will be different from run to run. These value
     pulumi stack init thumbnailer-testing
     ```
 
-1.  Configure Pulumi to use an AWS region where Fargate is supported, which is currently only available in `us-east-1`, `us-east-2`, `us-west-2`, and `eu-west-1`:
+1.  Set the AWS region to deploy into:
 
     ```bash
     pulumi config set aws:region us-west-2
@@ -40,7 +40,7 @@ Note: some values in this example will be different from run to run. These value
     npm install
     ```
 
-1.  Preview and deploy the app. The preview will take some time, as it builds a Docker container. A total of 32 resources are created.
+1.  Preview and deploy the app. The preview will take some time, as it builds a Docker container. A total of 36 resources are created.
 
     ```bash
     pulumi up
@@ -65,8 +65,8 @@ Note: some values in this example will be different from run to run. These value
     + ...
     ...
 
-    info: 32 changes performed:
-        + 32 resources created
+    info: 36 changes performed:
+        + 36 resources created
     Update duration: ***
 
     Permalink: https://app.pulumi.com/***

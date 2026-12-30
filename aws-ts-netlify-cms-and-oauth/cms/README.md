@@ -1,19 +1,19 @@
 [![Deploy this example with Pulumi](https://www.pulumi.com/images/deploy-with-pulumi/dark.svg)](https://app.pulumi.com/new?template=https://github.com/pulumi/examples/tree/master/aws-ts-netlify-cms-and-oauth/cms/infrastructure#gh-light-mode-only)
 [![Deploy this example with Pulumi](https://get.pulumi.com/new/button-light.svg)](https://app.pulumi.com/new?template=https://github.com/pulumi/examples/tree/master/aws-ts-netlify-cms-and-oauth/cms/infrastructure#gh-dark-mode-only)
 
-# Netlify CMS on AWS
+# Decap CMS on AWS
 
 ## Background knowledge
 
 CMS stands for content management system, which facilitate creation and modification of digital content.
 
-[Netlify CMS](https://www.netlifycms.org/docs/intro/) is an [open-source](https://github.com/netlify/netlify-cms) example implements this concept.  It works closely with static site generators and provides user interface for non-technical editors of webisite to edit the website content and submit the change to various types of storaging service including Github.
+[Decap CMS](https://decapcms.org/docs/intro/) (formerly Netlify CMS) is an [open-source](https://github.com/decaporg/decap-cms) example implements this concept.  It works closely with static site generators and provides user interface for non-technical editors of webisite to edit the website content and submit the change to various types of storaging service including Github.
 
-Backends allows Netlify CMS to communicate with a service that stores content. Backends that Netlify CMS provides includes Git Gateway (Connect with Netlify), Github, GitLab, and Bitbucket.
+Backends allows Decap CMS to communicate with a service that stores content. Backends that Decap CMS provides includes Git Gateway (Connect with Netlify), Github, GitLab, and Bitbucket.
 
 # About CMS project
-This project is an CMS React App that using Netlify CMS as CMS provider and Github as backend. Orginally it provides a user interface for non-technical employees from Pulumi to edit [Pulumi's website](https://github.com/pulumi/docs) (powered by [Hugo static site generator](https://gohugo.io)).
-It is a good example for how to deploy Netlify CMS as a stand-alone React web application that is reading and make changes to another organization repository and deployed on AWS instead of Netlify.
+This project is an CMS React App that using Decap CMS as CMS provider and Github as backend. Orginally it provides a user interface for non-technical employees from Pulumi to edit [Pulumi's website](https://github.com/pulumi/docs) (powered by [Hugo static site generator](https://gohugo.io)).
+It is a good example for how to deploy Decap CMS as a stand-alone React web application that is reading and make changes to another organization repository and deployed on AWS instead of Netlify.
 Special thanks to the template provided by [@talves](https://github.com/ADARTA/netlify-cms-react-example
 ) for converting the CMS to be a stand-alone React app that is not placed inside the target repository.
 
@@ -25,7 +25,7 @@ Special thanks to the template provided by [@talves](https://github.com/ADARTA/n
   - The infrastructure of deploying cms app on AWS using Pulumi.
   - index.ts contain the code for the Pulumi program
 - cms/public
-  - config.yml is the Netlify CMS's configuration file
+  - config.yml is the Decap CMS's configuration file
   - favicon.ico the icon for CMS app website
   - index.html the html for the web app to check
 - cms/Readme-Screenshots
@@ -45,7 +45,7 @@ The infrastructure requires three stack configuration properties: `pathToWebsite
 - targetDomain
   - a target domain name that you wish to put into.
   - we used a subdomain of a parent domain and the parent domain have to be alive on your AWS account's Route 53 console it would automatically create the subdomain for you
-  - this is also the site_domain you should put inside the cms/public/config.yml for Netlify CMS to read
+  - this is also the site_domain you should put inside the cms/public/config.yml for Decap CMS to read
 - certificateArn
   - This is optional.
   - If you have already had a certificate inside the AWS's Certificate Manager for this CMS app, then put it's arn as the value for this variable
@@ -54,7 +54,7 @@ The infrastructure requires three stack configuration properties: `pathToWebsite
 It is recommended that you use an IAM role with more permissions in the _target_ AWS using a token for an IAM user in the _source_ account. To do this, you could refer to the [aws-ts-assume-role example](https://github.com/pulumi/examples/tree/master/aws-ts-assume-role) for more information. The example is available in multiple languages in our [examples repostiory](https://github.com/pulumi/examples).
 
 ## Substitution for Netlify Identity service: OAuth server
-Since we are deploying the CMS app on AWS instead of Netlify we need to provide our own server to do the OAuth [authorization code grant flow](https://oauth.net/2/grant-types/authorization-code/). So we also deployed an OAuth Server. Here's the official Netlify documentation on using [external OAuth clients](https://www.netlifycms.org/docs/external-oauth-clients/). In short, the OAuth server fetches the access token from GitHub API to use the CMS. The code for the OAuth Server is inside the `./cms-oauth` folder in the root directory of this example.
+Since we are deploying the CMS app on AWS instead of Netlify we need to provide our own server to do the OAuth [authorization code grant flow](https://oauth.net/2/grant-types/authorization-code/). So we also deployed an OAuth Server. Here's the official Decap CMS documentation on using [external OAuth clients](https://decapcms.org/docs/external-oauth-clients/). In short, the OAuth server fetches the access token from GitHub API to use the CMS. The code for the OAuth Server is inside the `./cms-oauth` folder in the root directory of this example.
 
 After deploying the cms-oauth web app, we should also put the domain of the oauth-server we build in the cms/public/config.yml's base_url configuration
 
@@ -62,9 +62,9 @@ After deploying the cms-oauth web app, we should also put the domain of the oaut
 
 1.  Since the CMS is implemented as a React app, the entry point is in **public/index.html** which includes multiple scripts and the div with id `root` for rendering the CMS component inside it.
 
-1. App.js then create NetlifyCMS component instance from **src/components/NetlifyCMS** folder.
+1. App.js then create DecapCMS component instance from **src/components/DecapCMS** folder.
 
-1. **src/components/NetlifyCMS/index.js** specify the behavior for NetlifyCMS and we could register CMS custom templates, custom widget there.
+1. **src/components/DecapCMS/index.js** specify the behavior for DecapCMS and we could register CMS custom templates, custom widget there.
 
 1. `CMS.init()` will initialize CMS using **public/config.yml** which is the core of this app, which contains collection, backend settings, and other settings.
 
@@ -102,13 +102,13 @@ This would build the App and create a build folder under root directory.
 cd infrastructure
 pulumi stack init website-cms
 pulumi config set aws:region us-east-1
-pulumi config set website-cms:pathToWebsiteContents ../build
-pulumi config set website-cms:targetDomain https://some-cms-domain.com
+pulumi config set pulumi-website-cms:pathToWebsiteContents ../build
+pulumi config set pulumi-website-cms:targetDomain some-cms-domain.com
 # the targetDomain have to match what you put for site_domain inside the config file ./cms/public/config.yml
 ```
 - path to website contents would specify the folder generated by `yarn build` and upload that folder to S3
 
-- target domain is the domain for the app
+- target domain is the domain for the app, without `https://`
 
 4. Run pulumi up
 ```bash
@@ -117,7 +117,7 @@ pulumi up
 
 ## CMS UI introduction
 
-> Before you can login into the CMS app, you must complete the steps in the OAuth server to either run it locally or deploy it to the cloud.
+> Before you can login into the CMS app, you must complete the steps in the OAuth server to either run it locally or deploy it to the cloud. To sign in from `yarn start`, the setting `cmsOrigin` of the OAuth server must contain `http://localhost:3000`. If you run the OAuth server locally, set the environment variable `CMS_ORIGIN` to this address.
 
 1.  Open up a server with working example with
 

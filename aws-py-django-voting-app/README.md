@@ -58,7 +58,7 @@ The example shows how easy it is to deploy containers into production and to con
     Updating (aws-py-django-voting-app):
         Type                                  Name                              Status      Info
     +   pulumi:pulumi:Stack                   voting-app-aws-py-django-voting-app  created
-    +   ├─ docker:image:Image                 django-dockerimage                created     1 warning
+    +   ├─ docker:index:Image                 django-dockerimage                created
     +   ├─ aws:ec2:Vpc                        app-vpc                           created
     +   ├─ aws:ecs:Cluster                    app-cluster                       created
     +   ├─ aws:iam:Role                       app-exec-role                     created

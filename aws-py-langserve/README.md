@@ -5,14 +5,16 @@
 
 This example demonstrates how to deploy a simple LangServe app using Pulumi in Python.
 
+> [!NOTE]
+> LangChain stopped the development of [LangServe](https://github.com/langchain-ai/langserve). It deprecated the library on November 18, 2024, and archived the repository on May 5, 2026.
+
 ## Prerequisites
 
-1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/)
-2. [Configure AWS credentials](https://www.pulumi.com/docs/intro/cloud-providers/aws/setup/)
-3. [Install Python](https://www.pulumi.com/docs/intro/languages/python/)
+1. [Install Pulumi](https://www.pulumi.com/docs/install/)
+2. [Configure AWS credentials](https://www.pulumi.com/registry/packages/aws/installation-configuration/)
+3. [Install Python](https://www.pulumi.com/docs/iac/languages-sdks/python/)
 4. [Install Docker](https://docs.docker.com/get-docker/)
 5. [Install the AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
-6. [Install the LangChain CLI](https://python.langchain.com/docs/langserve#installation)
 
 ## Deploying the example
 
@@ -57,10 +59,12 @@ This example demonstrates how to deploy a simple LangServe app using Pulumi in P
         url: "http://<dns>.elb.amazonaws.com"
 
     Resources:
-        + 27 created
+        + 31 created
     ```
 
     You can now access the LangServe playground by adding `/openai/playground` to the URL you got from the output.
+
+    The app has no login. Each person who knows the URL can send questions, and OpenAI charges your account.
 
     > [!NOTE]
     > It may take a few minutes for the load balancer to be ready to accept requests. If you see a 503 error, wait a few minutes and try again.

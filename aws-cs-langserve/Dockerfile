@@ -1,6 +1,6 @@
-FROM python:3.13-slim@sha256:83509a63d2c432e365bdc7a015948a77952a23d7784a632ba741baf3ba1862cb
+FROM python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
 
-RUN pip install poetry==1.6.1
+RUN pip install poetry==2.5.3
 
 RUN poetry config virtualenvs.create false
 

@@ -2,6 +2,8 @@ name: aws-py-langserve
 runtime:
   name: python
   options:
+    # Without this, Pulumi picks Poetry, because of the poetry.lock that the container image needs.
+    toolchain: pip
     virtualenv: venv
 description: A minimal Langserve AWS Python Pulumi program
 template:

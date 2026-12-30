@@ -65,8 +65,8 @@ func main() {
 			return err
 		}
 		availabilityZones := []string{
-			fmt.Sprintf("%va", region.Name),
-			fmt.Sprintf("%vb", region.Name),
+			fmt.Sprintf("%va", region.Region),
+			fmt.Sprintf("%vb", region.Region),
 		}
 		current, err := aws.GetCallerIdentity(ctx, nil, nil)
 		if err != nil {
@@ -394,60 +394,66 @@ func main() {
 		json2 := string(tmpJSON2)
 		langserveExecutionRole, err := iam.NewRole(ctx, "langserve-execution-role", &iam.RoleArgs{
 			AssumeRolePolicy: pulumi.String(json2),
-			InlinePolicies: iam.RoleInlinePolicyArray{
-				&iam.RoleInlinePolicyArgs{
-					Name: pulumi.String(fmt.Sprintf("%v-%v-service-secrets-policy", pulumiProject, pulumiStack)),
-					Policy: pulumi.All(langserveSsmParameter.Arn, langserveKey.Arn).ApplyT(func(_args []interface{}) (string, error) {
-						langserveSsmParameterArn := _args[0].(string)
-						langserveKeyArn := _args[1].(string)
-						var _zero string
-						tmpJSON3, err := json.Marshal(map[string]interface{}{
-							"Version": "2012-10-17",
-							"Statement": []interface{}{
-								map[string]interface{}{
-									"Action": []string{
-										"ssm:GetParameters",
-									},
-									"Condition": map[string]interface{}{
-										"StringEquals": map[string]interface{}{
-											"ssm:ResourceTag/pulumi-application": pulumiProject,
-											"ssm:ResourceTag/pulumi-environment": pulumiStack,
-										},
-									},
-									"Effect": "Allow",
-									"Resource": []string{
-										langserveSsmParameterArn,
-									},
-								},
-								map[string]interface{}{
-									"Action": []string{
-										"kms:Decrypt",
-									},
-									"Condition": map[string]interface{}{
-										"StringEquals": map[string]interface{}{
-											"aws:ResourceTag/pulumi-application": pulumiProject,
-											"aws:ResourceTag/pulumi-environment": pulumiStack,
-										},
-									},
-									"Effect": "Allow",
-									"Resource": []string{
-										langserveKeyArn,
-									},
-									"Sid": "DecryptTaggedKMSKey",
+		})
+		if err != nil {
+			return err
+		}
+		langserveExecutionRoleSecretsPolicy, err := iam.NewRolePolicy(ctx, "langserve-execution-role-secrets-policy", &iam.RolePolicyArgs{
+			Name: pulumi.String(fmt.Sprintf("%v-%v-service-secrets-policy", pulumiProject, pulumiStack)),
+			Role: langserveExecutionRole.Name,
+			Policy: pulumi.All(langserveSsmParameter.Arn, langserveKey.Arn).ApplyT(func(_args []interface{}) (string, error) {
+				langserveSsmParameterArn := _args[0].(string)
+				langserveKeyArn := _args[1].(string)
+				var _zero string
+				tmpJSON3, err := json.Marshal(map[string]interface{}{
+					"Version": "2012-10-17",
+					"Statement": []interface{}{
+						map[string]interface{}{
+							"Action": []string{
+								"ssm:GetParameters",
+							},
+							"Condition": map[string]interface{}{
+								"StringEquals": map[string]interface{}{
+									"ssm:ResourceTag/pulumi-application": pulumiProject,
+									"ssm:ResourceTag/pulumi-environment": pulumiStack,
 								},
 							},
-						})
-						if err != nil {
-							return _zero, err
-						}
-						json3 := string(tmpJSON3)
-						return json3, nil
-					}).(pulumi.StringOutput),
-				},
-			},
-			ManagedPolicyArns: pulumi.StringArray{
-				pulumi.String("arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"),
-			},
+							"Effect": "Allow",
+							"Resource": []string{
+								langserveSsmParameterArn,
+							},
+						},
+						map[string]interface{}{
+							"Action": []string{
+								"kms:Decrypt",
+							},
+							"Condition": map[string]interface{}{
+								"StringEquals": map[string]interface{}{
+									"aws:ResourceTag/pulumi-application": pulumiProject,
+									"aws:ResourceTag/pulumi-environment": pulumiStack,
+								},
+							},
+							"Effect": "Allow",
+							"Resource": []string{
+								langserveKeyArn,
+							},
+							"Sid": "DecryptTaggedKMSKey",
+						},
+					},
+				})
+				if err != nil {
+					return _zero, err
+				}
+				json3 := string(tmpJSON3)
+				return json3, nil
+			}).(pulumi.StringOutput),
+		})
+		if err != nil {
+			return err
+		}
+		langserveExecutionRolePolicyAttachment, err := iam.NewRolePolicyAttachment(ctx, "langserve-execution-role-policy-attachment", &iam.RolePolicyAttachmentArgs{
+			Role:      langserveExecutionRole.Name,
+			PolicyArn: pulumi.String("arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"),
 		})
 		if err != nil {
 			return err
@@ -513,16 +519,22 @@ func main() {
 		json6 := string(tmpJSON6)
 		langserveTaskRole, err := iam.NewRole(ctx, "langserve-task-role", &iam.RoleArgs{
 			AssumeRolePolicy: pulumi.String(json4),
-			InlinePolicies: iam.RoleInlinePolicyArray{
-				&iam.RoleInlinePolicyArgs{
-					Name:   pulumi.String("ExecuteCommand"),
-					Policy: pulumi.String(json5),
-				},
-				&iam.RoleInlinePolicyArgs{
-					Name:   pulumi.String("DenyIAM"),
-					Policy: pulumi.String(json6),
-				},
-			},
+		})
+		if err != nil {
+			return err
+		}
+		langserveTaskRoleExecuteCommandPolicy, err := iam.NewRolePolicy(ctx, "langserve-task-role-execute-command-policy", &iam.RolePolicyArgs{
+			Name:   pulumi.String("ExecuteCommand"),
+			Role:   langserveTaskRole.Name,
+			Policy: pulumi.String(json5),
+		})
+		if err != nil {
+			return err
+		}
+		langserveTaskRoleDenyIamPolicy, err := iam.NewRolePolicy(ctx, "langserve-task-role-deny-iam-policy", &iam.RolePolicyArgs{
+			Name:   pulumi.String("DenyIAM"),
+			Role:   langserveTaskRole.Name,
+			Policy: pulumi.String(json6),
 		})
 		if err != nil {
 			return err
@@ -566,7 +578,7 @@ func main() {
 							"logDriver": "awslogs",
 							"options": map[string]interface{}{
 								"awslogs-group":         langserveLogGroupName,
-								"awslogs-region":        region.Name,
+								"awslogs-region":        region.Region,
 								"awslogs-stream-prefix": "pulumi-langserve",
 							},
 						},
@@ -645,7 +657,13 @@ func main() {
 			Tags: pulumi.StringMap{
 				"Name": pulumi.String(fmt.Sprintf("%v-%v", pulumiProject, pulumiStack)),
 			},
-		})
+		}, pulumi.DependsOn([]pulumi.Resource{
+			// The task needs these permissions as soon as it starts.
+			langserveExecutionRoleSecretsPolicy,
+			langserveExecutionRolePolicyAttachment,
+			langserveTaskRoleExecuteCommandPolicy,
+			langserveTaskRoleDenyIamPolicy,
+		}))
 		if err != nil {
 			return err
 		}
