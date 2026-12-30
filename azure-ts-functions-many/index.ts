@@ -45,6 +45,7 @@ const dotnetBlobSignedURL = signedBlobReadUrl(dotnetBlob, container, storageAcco
 const dotnetApp = new web.WebApp("httpdotnet", {
     resourceGroupName: resourceGroup.name,
     serverFarmId: plan.id,
+    httpsOnly: true,
     kind: "FunctionApp",
     siteConfig: {
         appSettings: [
@@ -70,6 +71,7 @@ const nodeBlobSignedURL = signedBlobReadUrl(nodeBlob, container, storageAccount,
 const nodeApp = new web.WebApp("httpnode", {
     resourceGroupName: resourceGroup.name,
     serverFarmId: plan.id,
+    httpsOnly: true,
     kind: "FunctionApp",
     siteConfig: {
         appSettings: [
@@ -95,6 +97,7 @@ const powershellBlobSignedURL = signedBlobReadUrl(powershellBlob, container, sto
 const powershellApp = new web.WebApp("httppowershell", {
     resourceGroupName: resourceGroup.name,
     serverFarmId: plan.id,
+    httpsOnly: true,
     kind: "FunctionApp",
     siteConfig: {
         appSettings: [
@@ -121,6 +124,7 @@ const javaBlobSignedURL = signedBlobReadUrl(javaBlob, container, storageAccount,
 const javaApp = new web.WebApp("httpjava", {
     resourceGroupName: resourceGroup.name,
     serverFarmId: plan.id,
+    httpsOnly: true,
     kind: "FunctionApp",
     siteConfig: {
         appSettings: [
@@ -159,6 +163,7 @@ const pythonBlobSignedURL = signedBlobReadUrl(pythonBlob, container, storageAcco
 const pythonApp = new web.WebApp("httppython", {
     resourceGroupName: resourceGroup.name,
     serverFarmId: linuxPlan.id,
+    httpsOnly: true,
     kind: "functionapp,linux",
     reserved: true,
     siteConfig: {
@@ -195,6 +200,7 @@ const premiumBlobSignedURL = signedBlobReadUrl(premiumBlob, container, storageAc
 const premiumApp = new web.WebApp("httppremium", {
     resourceGroupName: resourceGroup.name,
     serverFarmId: premiumPlan.id,
+    httpsOnly: true,
     kind: "FunctionApp",
     siteConfig: {
         appSettings: [
@@ -214,7 +220,7 @@ function getConnectionString(resourceGroup: resources.ResourceGroup, account: st
         accountName: account.name,
     });
     const primaryStorageKey = storageAccountKeys.keys[0].value;
-    return pulumi.interpolate`DefaultEndpointsProtocol=https;AccountName=${account.name};AccountKey=${primaryStorageKey}`;
+    return pulumi.secret(pulumi.interpolate`DefaultEndpointsProtocol=https;AccountName=${account.name};AccountKey=${primaryStorageKey}`);
 }
 
 function signedBlobReadUrl(blob: storage.Blob,
@@ -235,7 +241,7 @@ function signedBlobReadUrl(blob: storage.Blob,
         contentDisposition: "inline",
     });
     const token = blobSAS.serviceSasToken;
-    return pulumi.interpolate`https://${account.name}.blob.core.windows.net/${container.name}/${blob.name}?${token}`;
+    return pulumi.secret(pulumi.interpolate`https://${account.name}.blob.core.windows.net/${container.name}/${blob.name}?${token}`);
 }
 
 
