@@ -11,7 +11,7 @@ user_pool = aws.cognito.UserPool("user-pool")
 user_pool_client = aws.cognito.UserPoolClient(
     "user-pool-client",
     user_pool_id=user_pool.id,
-    explicit_auth_flows=["ADMIN_NO_SRP_AUTH"],
+    explicit_auth_flows=["ALLOW_ADMIN_USER_PASSWORD_AUTH", "ALLOW_REFRESH_TOKEN_AUTH"],
 )
 
 # Define an endpoint that invokes a lambda to handle requests
@@ -144,3 +144,5 @@ pulumi.export("user-pool-id", user_pool.id)
 pulumi.export("user-pool-client-id", user_pool_client.id)
 pulumi.export("swagger-url", swagger_api.url)
 pulumi.export("api-key-value", api_key.value)
+pulumi.export("hello-handler-name", lambdas.hello_handler.name)
+pulumi.export("auth-lambda-name", lambdas.auth_lambda.name)

@@ -13,18 +13,18 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 import * as apigateway from "@pulumi/aws-apigateway";
-import * as awsx from "@pulumi/awsx";
-import * as jwksClient from "jwks-rsa";
+import * as aws from "@pulumi/aws";
 import * as jwt from "jsonwebtoken";
 import * as pulumi from "@pulumi/pulumi";
-import * as util from "util";
+import { APIGatewayAuthorizerResult, APIGatewayTokenAuthorizerEvent } from "aws-lambda";
+import jwksClient from "jwks-rsa";
 
 const config = new pulumi.Config();
 const jwksUri = config.require("jwksUri");
 const audience = config.require("audience");
 const issuer = config.require("issuer");
 
-const authorizerLambda = async (event: apigateway.AuthorizerEvent) => {
+const authorizerLambda = async (event: APIGatewayTokenAuthorizerEvent) => {
     try {
         return await authenticate(event);
     } catch (err) {
@@ -35,23 +35,34 @@ const authorizerLambda = async (event: apigateway.AuthorizerEvent) => {
 };
 
 // Create our API and reference the Lambda authorizer
-const api = new awsx.apigateway.API("myapi", {
+const api = new apigateway.RestAPI("myapi", {
     routes: [{
         path: "/hello",
         method: "GET",
-        eventHandler: async () => {
-            return {
-                statusCode: 200,
-                body: "<h1>Hello world!</h1>",
-            };
-        },
-        authorizers: apigateway.getTokenLambdaAuthorizer({
+        eventHandler: new aws.lambda.CallbackFunction("hello-handler", {
+            runtime: aws.lambda.Runtime.NodeJS24dX,
+            policies: [aws.iam.ManagedPolicy.AWSLambdaBasicExecutionRole],
+            callback: async () => {
+                return {
+                    statusCode: 200,
+                    body: "<h1>Hello world!</h1>",
+                };
+            },
+        }),
+        authorizers: [{
             authorizerName: "jwt-rsa-custom-authorizer",
-            header: "Authorization",
-            handler: authorizerLambda,
+            authType: "oauth2",
+            type: "token",
+            parameterName: "Authorization",
+            parameterLocation: "header",
+            handler: new aws.lambda.CallbackFunction("jwt-rsa-custom-authorizer", {
+                runtime: aws.lambda.Runtime.NodeJS24dX,
+                policies: [aws.iam.ManagedPolicy.AWSLambdaBasicExecutionRole],
+                callback: authorizerLambda,
+            }),
             identityValidationExpression: "^Bearer [-0-9a-zA-Z\._]*$",
             authorizerResultTtlInSeconds: 3600,
-        }),
+        }],
     }],
 });
 
@@ -65,7 +76,7 @@ export const url = api.url;
  */
 
 // Extract and return the Bearer Token from the Lambda event parameters
-function getToken(event: awsx.apigateway.AuthorizerEvent): string {
+function getToken(event: APIGatewayTokenAuthorizerEvent): string {
     if (!event.type || event.type !== "TOKEN") {
         throw new Error('Expected "event.type" parameter to have value "TOKEN"');
     }
@@ -83,7 +94,7 @@ function getToken(event: awsx.apigateway.AuthorizerEvent): string {
 }
 
 // Check the Token is valid with Auth0
-async function authenticate(event: awsx.apigateway.AuthorizerEvent): Promise<awsx.apigateway.AuthorizerResponse> {
+async function authenticate(event: APIGatewayTokenAuthorizerEvent): Promise<APIGatewayAuthorizerResult> {
     console.log(event);
     const token = getToken(event);
 
@@ -99,8 +110,8 @@ async function authenticate(event: awsx.apigateway.AuthorizerEvent): Promise<aws
         jwksUri: jwksUri,
     });
 
-    const key = await util.promisify(client.getSigningKey)(decoded.header.kid);
-    const signingKey = key.publicKey || key.rsaPublicKey;
+    const key = await client.getSigningKey(decoded.header.kid);
+    const signingKey = key.getPublicKey();
     if (!signingKey) {
         throw new Error("could not get signing key");
     }
@@ -109,7 +120,17 @@ async function authenticate(event: awsx.apigateway.AuthorizerEvent): Promise<aws
     if (!verifiedJWT || typeof verifiedJWT === "string" || !isVerifiedJWT(verifiedJWT)) {
         throw new Error("could not verify JWT");
     }
-    return awsx.apigateway.authorizerResponse(verifiedJWT.sub, "Allow", event.methodArn);
+    return {
+        principalId: verifiedJWT.sub,
+        policyDocument: {
+            Version: "2012-10-17",
+            Statement: [{
+                Action: "execute-api:Invoke",
+                Effect: "Allow",
+                Resource: event.methodArn,
+            }],
+        },
+    };
 }
 
 interface VerifiedJWT {

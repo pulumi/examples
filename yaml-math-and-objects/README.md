@@ -12,6 +12,7 @@ This project is meant to provide some YAML program examples for these use-cases.
 ## Prerequisites
 
 1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/)
+2. [Install `bc`](https://www.gnu.org/software/bc/), which the program uses to calculate `minLower`
 
 ## Deploying the example
 
@@ -53,27 +54,27 @@ pulumi stack rm
 
 * [Pulumi YAML Docs Page](https://www.pulumi.com/docs/iac/languages-sdks/yaml/)
 * [Pulumi YAML Language Reference](https://www.pulumi.com/docs/iac/languages-sdks/yaml/yaml-language-reference/)
-* [pulumi-std Function List](https://github.com/pulumi/pulumi-std/blob/master/FUNCTION_LIST.md)
+* [pulumi-std Function List](https://www.pulumi.com/registry/packages/std/api-docs/)
   * These are functions that are available to YAML programs.
 
 ## Tips and tricks for using the pulumi-std functions
 
-Start with the functions list page in the `pulumi-std` repo, [pulumi-std Function List](https://github.com/pulumi/pulumi-std/blob/master/FUNCTION_LIST.md).
+Start with the functions list page in the Pulumi Registry, [pulumi-std Function List](https://www.pulumi.com/registry/packages/std/api-docs/).
 Here you will find the list of functions that are available.
 
 To understand how to use a given function, click on the link from the function list page.
-This will take you to the Go code for the function.
+This will take you to the documentation page for the function.
 From here you can learn two important things:
 
 * What the function does.
 * What the function's input parameters are.
 
-To understand what the function does, look for the `Annotate` function code block. This will provide an explanation of what the function does.
+To understand what the function does, read the explanation at the top of the page.
 
-To understand the function's inputs, look for the `...Args` structure code block. This will list the inputs' names and types (e.g. string, array, etc).
+To understand the function's inputs, select YAML as the language and look for the list of supported arguments. This will list the inputs' names and types (e.g. string, array, etc).
 
-For example, look at [std-merge](https://github.com/pulumi/pulumi-std/blob/master/std/merge.go).
-You'll see it expects a single parameter named `input` that is an array of map of strings.
+For example, look at [std-merge](https://www.pulumi.com/registry/packages/std/api-docs/merge/).
+You'll see it expects a single parameter named `input` that is an array of maps.
 So something like: `[goo:"foo", moo:"boo"]` and if you look at the Pulumi YAML program in this folder you'll see how that is represented in YAML.
 
-Now, look at [std-split](https://github.com/pulumi/pulumi-std/blob/master/std/split.go) and you'll see it wants two parameters: `separator` and `text`.
+Now, look at [std-split](https://www.pulumi.com/registry/packages/std/api-docs/split/) and you'll see it wants two parameters: `separator` and `text`.

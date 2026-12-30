@@ -8,7 +8,7 @@
         "module": "nodenext",
         "moduleResolution": "nodenext",
         "moduleDetection": "force",
-        "types": ["node","twitter"],
+        "types": ["node"],
         // Type Checking
         "strict": true,
         "noFallthroughCasesInSwitch": true,

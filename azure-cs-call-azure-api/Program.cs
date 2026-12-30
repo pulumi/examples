@@ -44,8 +44,8 @@ class MyStack : Stack
         var config = await GetClientConfig.InvokeAsync();
         var token = await GetClientToken.InvokeAsync();
         
-        // Unfortunately, Microsoft hasn't shipped an .NET5-compatible SDK at the time of writing this.
-        // So, we have to hand-craft an HTTP request to retrieve a role definition.
+        // This HTTP request shows how to call an Azure API without an SDK.
+        // For role definitions, you can also use the package Azure.ResourceManager.Authorization.
         var httpClient = new HttpClient();
         httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token.Token);
         var response = await httpClient.GetAsync($"https://management.azure.com/subscriptions/{config.SubscriptionId}/providers/Microsoft.Authorization/roleDefinitions?api-version=2018-01-01-preview&$filter=roleName%20eq%20'{roleName}'");

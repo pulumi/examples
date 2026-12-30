@@ -32,7 +32,7 @@ namespace UnitTesting
         {
             var outputs = ImmutableDictionary.CreateBuilder<string, object>();
 
-            if (args.Token == "aws:index/getAmi:getAmi")
+            if (args.Token == "aws:ec2/getAmi:getAmi")
             {
                 outputs.Add("architecture", "x86_64");
                 outputs.Add("id", "ami-0eb1f3cdeeb8eed2a");

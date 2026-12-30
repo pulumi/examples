@@ -5,7 +5,6 @@ using Pulumi;
 using Pulumi.AzureAD;
 using Pulumi.AzureNative.ContainerService;
 using Pulumi.AzureNative.ContainerService.Inputs;
-using Pulumi.Random;
 using Pulumi.Tls;
 
 record AksClusterArgs
@@ -22,21 +21,13 @@ class AksCluster : ComponentResource
         var adApp = new Application("aks", new ApplicationArgs{ DisplayName = "aks" }, new() { Parent = this });
         var adSp = new ServicePrincipal("aksSp", new()
         {
-            ApplicationId = adApp.ApplicationId,
-        }, new() { Parent = this });
-
-        // Generate random password
-        var password = new RandomPassword("password", new()
-        {
-            Length = 20,
-            Special = true
+            ClientId = adApp.ClientId,
         }, new() { Parent = this });
 
         // Create the Service Principal Password
         var adSpPassword = new ServicePrincipalPassword("aksSpPassword", new()
         {
             ServicePrincipalId = adSp.Id,
-            Value = password.Result,
             EndDate = "2099-01-01T00:00:00Z"
         }, new() { Parent = this });
 
@@ -50,10 +41,6 @@ class AksCluster : ComponentResource
         var cluster = new ManagedCluster("managedCluster", new()
         {
             ResourceGroupName = ResourceGroup.Name,
-            AddonProfiles =
-            {
-                { "KubeDashboard", new ManagedClusterAddonProfileArgs { Enabled = true } }
-            },
             AgentPoolProfiles =
             {
                 new ManagedClusterAgentPoolProfileArgs
@@ -65,13 +52,13 @@ class AksCluster : ComponentResource
                     OsDiskSizeGB = 30,
                     OsType = "Linux",
                     Type = "VirtualMachineScaleSets",
-                    VmSize = args?.VmSize ?? "Standard_DS2_v2",
+                    VmSize = args?.VmSize ?? "Standard_D2als_v7",
                 }
             },
             DnsPrefix = "demoapppulumiaks",
             EnableRBAC = true,
             Identity = new ManagedClusterIdentityArgs { Type = ResourceIdentityType.SystemAssigned },
-            KubernetesVersion = args?.KubernetesVersion ?? "1.34.0",
+            KubernetesVersion = args?.KubernetesVersion!,
             LinuxProfile = new ContainerServiceLinuxProfileArgs
             {
                 AdminUsername = "testuser",
@@ -89,7 +76,7 @@ class AksCluster : ComponentResource
             NodeResourceGroup = "MC_demoapppulumiaks",
             ServicePrincipalProfile = new ManagedClusterServicePrincipalProfileArgs
             {
-                ClientId = adApp.ApplicationId,
+                ClientId = adApp.ClientId,
                 Secret = adSpPassword.Value
             }
         }, new() { Parent = this });

@@ -22,7 +22,7 @@ public class WebsiteStack : Stack
             {
                 Name = SkuName.Standard_LRS
             },
-            Kind = Kind.BlobStorage
+            Kind = Kind.StorageV2
         });
 
         // Enable static website support

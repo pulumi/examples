@@ -39,7 +39,12 @@ export function makeNginxClusterRole(
             rules: [
                 {
                     apiGroups: [""],
-                    resources: ["configmaps", "endpoints", "nodes", "pods", "secrets"],
+                    resources: ["configmaps", "endpoints", "nodes", "pods", "secrets", "namespaces"],
+                    verbs: ["list", "watch"],
+                },
+                {
+                    apiGroups: ["coordination.k8s.io"],
+                    resources: ["leases"],
                     verbs: ["list", "watch"],
                 },
                 {
@@ -53,10 +58,13 @@ export function makeNginxClusterRole(
                     verbs: ["get", "list", "watch"],
                 },
                 {
-                    // TODO(metral): change to k8s.networking.v1beta.Ingress
-                    // when EKS supports >= 1.14.
-                    apiGroups: ["extensions"],
-                    resources: ["ingresses"],
+                    apiGroups: ["networking.k8s.io"],
+                    resources: ["ingresses", "ingressclasses"],
+                    verbs: ["get", "list", "watch"],
+                },
+                {
+                    apiGroups: ["discovery.k8s.io"],
+                    resources: ["endpointslices"],
                     verbs: ["get", "list", "watch"],
                 },
                 {
@@ -65,9 +73,7 @@ export function makeNginxClusterRole(
                     verbs: ["create", "patch"],
                 },
                 {
-                    // TODO(metral): change to k8s.networking.v1beta.Ingress
-                    // when EKS supports >= 1.14.
-                    apiGroups: ["extensions"],
+                    apiGroups: ["networking.k8s.io"],
                     resources: ["ingresses/status"],
                     verbs: ["update"],
                 },
@@ -135,26 +141,19 @@ export function makeNginxRole(
                     verbs: ["get"],
                 },
                 {
-                    apiGroups: [""],
-                    resources: ["configmaps"],
-                    // Defaults to "<election-id>-<ingress-class>"
-                    // In this setup its specifically: "<ingress-controller-leader>-<my-nginx-class>".
-                    // This has to be adapted if you change either parameter
-                    // (--election-id, and/or --ingress-class) when launching
-                    // the nginx-ing-cntlr. See for more info:
-                    // https://github.com/kubernetes/ingress/tree/master/docs/deploy/rbac.md#namespace-permissions
+                    apiGroups: ["coordination.k8s.io"],
+                    resources: ["leases"],
+                    // This has to be adapted if you change the parameter
+                    // --election-id when launching the nginx-ing-cntlr.
+                    // See for more info:
+                    // https://github.com/kubernetes/ingress-nginx/blob/main/docs/deploy/rbac.md#namespace-permissions
                     resourceNames: ["ingress-controller-leader-" + args.ingressClass],
                     verbs: ["get", "update"],
                 },
                 {
-                    apiGroups: [""],
-                    resources: ["configmaps"],
+                    apiGroups: ["coordination.k8s.io"],
+                    resources: ["leases"],
                     verbs: ["create"],
-                },
-                {
-                    apiGroups: [""],
-                    resources: ["endpoints"],
-                    verbs: ["get", "create", "update"],
                 },
             ],
         },

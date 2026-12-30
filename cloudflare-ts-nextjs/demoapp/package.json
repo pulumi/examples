@@ -16,13 +16,13 @@
     "vinext": "1.4.7"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "2.0.0-rc.8",
+    "@cloudflare/vite-plugin": "2.2.3",
     "@types/node": "24.19.4",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
     "@vitejs/plugin-rsc": "0.5.41",
-    "cf": "1.0.0-rc.7",
+    "cf": "1.4.0",
     "typescript": "5.9.3",
     "vite": "8.3.7"
   }

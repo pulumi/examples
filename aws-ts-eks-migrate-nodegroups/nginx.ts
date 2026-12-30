@@ -29,7 +29,7 @@ export function create(
                     {
                         matchExpressions: [
                             {
-                                key: "beta.kubernetes.io/instance-type",
+                                key: "node.kubernetes.io/instance-type",
                                 operator: "In",
                                 values: args.nodeSelectorTermValues,
                             },

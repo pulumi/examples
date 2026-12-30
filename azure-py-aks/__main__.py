@@ -5,7 +5,6 @@ import base64
 import pulumi
 from pulumi_azure_native import resources, containerservice
 import pulumi_azuread as azuread
-import pulumi_random as random
 import pulumi_tls as tls
 
 config = pulumi.Config()
@@ -15,7 +14,7 @@ resource_group = resources.ResourceGroup("azure-native-py-aks")
 
 # Create an AD service principal
 ad_app = azuread.Application("aks", display_name="aks")
-ad_sp = azuread.ServicePrincipal("aksSp", application_id=ad_app.application_id)
+ad_sp = azuread.ServicePrincipal("aksSp", client_id=ad_app.client_id)
 
 # Create the Service Principal Password
 ad_sp_password = azuread.ServicePrincipalPassword(
@@ -43,11 +42,10 @@ managed_cluster = containerservice.ManagedCluster(
             "os_disk_size_gb": 30,
             "os_type": "Linux",
             "type": "VirtualMachineScaleSets",
-            "vm_size": "Standard_DS2_v2",
+            "vm_size": "Standard_D2als_v7",
         }
     ],
     enable_rbac=True,
-    kubernetes_version="1.26.3",
     linux_profile={
         "admin_username": "testuser",
         "ssh": {
@@ -61,7 +59,7 @@ managed_cluster = containerservice.ManagedCluster(
     dns_prefix=resource_group.name,
     node_resource_group=f"MC_azure-native-go_{managed_cluster_name}_westus",
     service_principal_profile={
-        "client_id": ad_app.application_id,
+        "client_id": ad_app.client_id,
         "secret": ad_sp_password.value,
     },
 )

@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project Sdk="Microsoft.NET.Sdk.Web">
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <DebugType>portable</DebugType>
     <OutputType>Exe</OutputType>
     <EnableDefaultContentItems>false</EnableDefaultContentItems>
@@ -9,10 +9,8 @@
     <AWSProjectType>Lambda</AWSProjectType>
   </PropertyGroup>
    <ItemGroup>
-      <PackageReference Include="Microsoft.AspNetCore" Version="2.3.0" />
-      <PackageReference Include="Microsoft.AspNetCore.StaticFiles" Version="2.3.0" />
       <PackageReference Include="Giraffe" Version="7.0.2" />
-      <PackageReference Include="Amazon.Lambda.AspNetCoreServer" Version="4.1" />
+      <PackageReference Include="Amazon.Lambda.AspNetCoreServer" Version="10.3.2" />
     </ItemGroup>
   <ItemGroup>
     <Compile Include="AppHandlers.fs" />

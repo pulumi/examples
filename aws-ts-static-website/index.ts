@@ -141,7 +141,7 @@ if (!config.certificateArn) {
      * created (or updated or deleted).
      *
      * See https://www.terraform.io/docs/providers/aws/r/acm_certificate_validation.html for slightly more detail
-     * and https://github.com/terraform-providers/terraform-provider-aws/blob/master/aws/resource_aws_acm_certificate_validation.go
+     * and https://github.com/hashicorp/terraform-provider-aws/blob/main/internal/service/acm/certificate_validation.go
      * for the actual implementation.
      */
     const certificateValidation = new aws.acm.CertificateValidation("certificateValidation", {

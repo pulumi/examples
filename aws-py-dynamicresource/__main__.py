@@ -101,12 +101,17 @@ mysql_provider = mysql.Provider(
     endpoint=mysql_rds_server.endpoint,
     username=admin_name,
     password=admin_password,
+    # Encrypts the connection, but does not verify the certificate of the server. MySQL 9.7 on
+    # RDS does not accept a connection without TLS
+    tls="skip-verify",
 )
 
 # Initializing a basic database on the RDS instance
 mysql_database = mysql.Database(
     "mysql-database",
     name="votes-database",
+    default_character_set="utf8mb4",
+    default_collation="utf8mb4_0900_ai_ci",
     opts=pulumi.ResourceOptions(provider=mysql_provider),
 )
 
@@ -119,14 +124,15 @@ mysql_user = mysql.User(
     opts=pulumi.ResourceOptions(provider=mysql_provider),
 )
 
-# The user only needs the "SELECT" and "UPDATE" permissions to function
+# The user only needs the "SELECT" and "UPDATE" permissions to function. They are
+# deleted together with the user
 mysql_access_grant = mysql.Grant(
     "mysql-access-grant",
     user=mysql_user.user,
     host=mysql_user.host,
     database=mysql_database.name,
     privileges=["SELECT", "UPDATE"],
-    opts=pulumi.ResourceOptions(provider=mysql_provider),
+    opts=pulumi.ResourceOptions(provider=mysql_provider, deleted_with=mysql_user),
 )
 
 # The database schema and initial data to be deployed to the database
@@ -136,8 +142,8 @@ creation_script = """
         vote_count int(10) NOT NULL,
         PRIMARY KEY (choice_id)
     ) ENGINE=InnoDB;
-    INSERT INTO votesTable(choice_id, vote_count) VALUES (0,0);
     INSERT INTO votesTable(choice_id, vote_count) VALUES (1,0);
+    INSERT INTO votesTable(choice_id, vote_count) VALUES (2,0);
     """
 
 # The SQL commands the database performs when deleting the schema

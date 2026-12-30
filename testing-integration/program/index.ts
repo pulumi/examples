@@ -1,13 +1,18 @@
 // Copyright 2016-2025, Pulumi Corporation.  All rights reserved.
 
 import * as aws from "@pulumi/aws";
+import * as fs from "fs";
+import * as path from "path";
 import * as pulumi from "@pulumi/pulumi";
 import mime from "mime";
 
 // Create a bucket and expose a website index document
-const siteBucket = new aws.s3.Bucket("s3-website-bucket", {
-    website: {
-        indexDocument: "index.html",
+const siteBucket = new aws.s3.Bucket("s3-website-bucket");
+
+const siteBucketWebsiteConfig = new aws.s3.BucketWebsiteConfiguration("s3-website-bucket-config", {
+    bucket: siteBucket.bucket,
+    indexDocument: {
+        suffix: "index.html",
     },
 });
 
@@ -23,8 +28,8 @@ const bucketPublicAccessBlock = new aws.s3.BucketPublicAccessBlock("bucketPublic
 const siteDir = "www"; // directory for content files
 
 // For each file in the directory, create an S3 object stored in `siteBucket`
-for (const item of require("fs").readdirSync(siteDir)) {
-    const filePath = require("path").join(siteDir, item);
+for (const item of fs.readdirSync(siteDir)) {
+    const filePath = path.join(siteDir, item);
     const object = new aws.s3.BucketObject(item, {
         bucket: siteBucket,                               // reference the s3.Bucket object
         source: new pulumi.asset.FileAsset(filePath),     // use FileAsset to point to a file
@@ -53,7 +58,7 @@ function publicReadPolicyForBucket(bucketName: string): aws.iam.PolicyDocument {
 const bucketPolicy = new aws.s3.BucketPolicy("bucketPolicy", {
     bucket: siteBucket.bucket, // refer to the bucket created earlier
     policy: siteBucket.bucket.apply(publicReadPolicyForBucket), // use output property `siteBucket.bucket`
-});
+}, { dependsOn: bucketPublicAccessBlock });
 
 // Stack exports
-export const websiteUrl = siteBucket.websiteEndpoint;
+export const websiteUrl = siteBucketWebsiteConfig.websiteEndpoint;

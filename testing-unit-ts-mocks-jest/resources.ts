@@ -3,8 +3,6 @@
 import * as aws from "@pulumi/aws";
 import * as pulumi from "@pulumi/pulumi";
 
-const fetch = require("node-fetch");
-
 // Convert the current time into a speech-friendly string.
 function getSpeechText() {
     const now = new Date();
@@ -21,6 +19,7 @@ function getSpeechText() {
 }
 
 export const timeFunction = new aws.lambda.CallbackFunction("time-function", {
+    runtime: aws.lambda.Runtime.NodeJS24dX,
 
     // Update the Lambda callback body to convert the current time into an MP3 file.
     callback: async () => {

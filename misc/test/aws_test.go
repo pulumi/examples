@@ -5,8 +5,12 @@ package test
 
 import (
 	"context"
+	"crypto/hmac"
+	"crypto/sha256"
 	"encoding/base64"
+	"encoding/hex"
 	"fmt"
+	"net/http"
 	"path"
 	"strings"
 	"testing"
@@ -436,6 +440,7 @@ func TestAccAwsTsHelloFargate(t *testing.T) {
 }
 
 func TestAccAwsTsPulumiWebhooks(t *testing.T) {
+	sharedSecret := "test-shared-secret"
 	test := getAWSBase(t).
 		With(integration.ProgramTestOptions{
 			Dir: path.Join(getCwd(t), "..", "..", "aws-ts-pulumi-webhooks"),
@@ -443,6 +448,24 @@ func TestAccAwsTsPulumiWebhooks(t *testing.T) {
 				"cloud:provider":                      "aws",
 				"aws-ts-pulumi-webhooks:slackChannel": "general",
 				"aws-ts-pulumi-webhooks:slackWebhook": "https://hooks.slack.com/services/T00000000/B00000000/XXXXXXXXXXXXXXXXXXXXXXXX",
+				"aws-ts-pulumi-webhooks:sharedSecret": sharedSecret,
+			},
+			ExtraRuntimeValidation: func(t *testing.T, stack integration.RuntimeValidationStackInfo) {
+				url := stack.Outputs["url"]
+				body := `{"user":{"name":"test"}}`
+				mac := hmac.New(sha256.New, []byte(sharedSecret))
+				mac.Write([]byte(body))
+				signature := hex.EncodeToString(mac.Sum(nil))
+				wrongSignature := strings.Repeat("0", len(signature))
+
+				badRequest := func(status int) bool { return status == http.StatusBadRequest }
+				assertHTTPPostStatus(t, url, nil, body, badRequest)
+				assertHTTPPostStatus(t, url, map[string]string{"Pulumi-Webhook-Signature": "short"}, body, badRequest)
+				assertHTTPPostStatus(t, url, map[string]string{"Pulumi-Webhook-Signature": wrongSignature}, body, badRequest)
+
+				// The app accepts this request. Then Slack rejects the webhook URL of this test, and API Gateway answers 502.
+				assertHTTPPostStatus(t, url, map[string]string{"Pulumi-Webhook-Signature": signature}, body,
+					func(status int) bool { return status == http.StatusBadGateway })
 			},
 		})
 
@@ -529,11 +552,10 @@ func TestAccAwsTsTwitterAthena(t *testing.T) {
 		With(integration.ProgramTestOptions{
 			Dir: path.Join(getCwd(t), "..", "..", "aws-ts-twitter-athena"),
 			Config: map[string]string{
-				"aws-ts-twitter-athena:twitterConsumerKey":       "12345",
-				"aws-ts-twitter-athena:twitterConsumerSecret":    "xyz",
-				"aws-ts-twitter-athena:twitterAccessTokenKey":    "12345",
-				"aws-ts-twitter-athena:twitterAccessTokenSecret": "xyz",
-				"aws-ts-twitter-athena:twitterQuery":             "smurfs",
+				"aws-ts-twitter-athena:twitterQuery": "smurfs",
+			},
+			Secrets: map[string]string{
+				"aws-ts-twitter-athena:twitterBearerToken": "xyz",
 			},
 		})
 
@@ -607,4 +629,37 @@ func TestAccAwsTsAwsxVpcStateMigration(t *testing.T) {
 			helpers.ProgramTest(t, &test)
 		})
 	}
+}
+
+// assertHTTPPostStatus sends a JSON body, and fails the test if no response has an accepted status in one minute.
+func assertHTTPPostStatus(t *testing.T, output interface{}, headers map[string]string, body string, accept func(int) bool) bool {
+	url, ok := output.(string)
+	if !assert.True(t, ok, fmt.Sprintf("expected `%s` output", output)) {
+		return false
+	}
+
+	client := &http.Client{Timeout: 30 * time.Second}
+	last := "no response"
+	for deadline := time.Now().Add(time.Minute); time.Now().Before(deadline); time.Sleep(5 * time.Second) {
+		req, err := http.NewRequest("POST", url, strings.NewReader(body))
+		if !assert.NoError(t, err) {
+			return false
+		}
+		req.Header.Set("Content-Type", "application/json")
+		for k, v := range headers {
+			req.Header.Set(k, v)
+		}
+
+		resp, err := client.Do(req)
+		if err != nil {
+			last = err.Error()
+			continue
+		}
+		resp.Body.Close()
+		if accept(resp.StatusCode) {
+			return true
+		}
+		last = resp.Status
+	}
+	return assert.Fail(t, "unexpected response", "POST %s: %s", url, last)
 }

@@ -96,10 +96,20 @@ export class CosmosApp extends pulumi.ComponentResource {
             const app = buildLocation({ location });
 
             // An endpoint per region for Traffic Manager, link to the corresponding instance
-            return new azure.network.TrafficManagerAzureEndpoint(`tm${name}${location}`.substring(0, 16), {
+            const endpointName = `tm${name}${location}`.substring(0, 16);
+            const endpointOpts = { parent: profile, deleteBeforeReplace: true, ...opts };
+            if (app.id) {
+                return new azure.network.TrafficManagerAzureEndpoint(endpointName, {
+                    profileId: profile.id,
+                    targetResourceId: app.id,
+                }, endpointOpts);
+            }
+            return new azure.network.TrafficManagerExternalEndpoint(endpointName, {
                 profileId: profile.id,
-                targetResourceId: app.id!,
-            }, { parent: profile, deleteBeforeReplace: true, ...opts });
+                target: app.url!,
+                // The routing method needs the region, and Azure does not know it for an external endpoint
+                endpointLocation: location,
+            }, endpointOpts);
         }));
 
         this.endpoint = endpoints.apply(_ => pulumi.interpolate`http://${profile.fqdn}`);

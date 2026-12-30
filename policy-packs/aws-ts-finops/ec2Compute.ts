@@ -13,20 +13,24 @@ import {
 
 export function requireInstanceTenancy(
     name: string,
-    tenancy: "DEDICATED" | "HOST" | "DEFAULT",
+    tenancy: "dedicated" | "host" | "default",
     imageIds?: string | Iterable<string>,
     hostIds?: string | Iterable<string>,
 ): ResourceValidationPolicy {
     const images = utils.toStringSet(imageIds);
     const hosts = utils.toStringSet(hostIds);
+    // Without a list of images or hosts, the policy is for all instances.
+    const all = images === undefined && hosts === undefined;
 
     return {
         name: name,
-        description: `Instances with AMIs ${utils.setToString(
-            images,
-        )} or host IDs ${utils.setToString(
-            hosts,
-        )} should use tenancy '${tenancy}'`,
+        description: all
+            ? `Instances should use tenancy '${tenancy}'`
+            : `Instances with AMIs ${utils.setToString(
+                  images,
+              )} or host IDs ${utils.setToString(
+                  hosts,
+              )} should use tenancy '${tenancy}'`,
         enforcementLevel: "mandatory",
         validateResource: [
             validateResourceOfType(
@@ -52,6 +56,13 @@ export function requireInstanceTenancy(
                                 `EC2 Instance with AMI '${instance.ami}' not using tenancy '${tenancy}'.`,
                             );
                         }
+                    } else if (
+                        all &&
+                        (instance.tenancy ?? "default") !== tenancy
+                    ) {
+                        reportViolation(
+                            `EC2 Instance not using tenancy '${tenancy}'.`,
+                        );
                     }
                 },
             ),
@@ -64,6 +75,13 @@ export function requireInstanceTenancy(
                                 `EC2 LaunchConfiguration with image ID '${lc.imageId}' not using tenancy '${tenancy}'.`,
                             );
                         }
+                    } else if (
+                        all &&
+                        (lc.placementTenancy ?? "default") !== tenancy
+                    ) {
+                        reportViolation(
+                            `EC2 LaunchConfiguration not using tenancy '${tenancy}'.`,
+                        );
                     }
                 },
             ),

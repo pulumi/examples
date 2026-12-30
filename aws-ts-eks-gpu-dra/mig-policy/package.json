@@ -1,7 +1,7 @@
 {
     "name": "mig-policy",
     "version": "1.0.0",
-    "description": "CrossGuard policy pack to enforce small MIG profiles",
+    "description": "Pulumi policy pack to enforce small MIG profiles",
     "main": "index.ts",
     "devDependencies": {
         "@types/node": "^18",

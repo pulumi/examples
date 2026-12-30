@@ -20,7 +20,7 @@ func main() {
 		strVar := "foo"
 		arrVar := []string{"fizz", "buzz"}
 
-		readmeBytes, err := ioutil.ReadFile("./Pulumi.README.md")
+		readmeBytes, err := os.ReadFile("./Pulumi.README.md")
 		if err != nil {
 			return fmt.Errorf("failed to read readme: %w", err)
 		}

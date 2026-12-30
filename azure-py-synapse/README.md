@@ -34,7 +34,7 @@ Starting point for enterprise analytics solutions based on Azure Synapse. This e
 1. Set the user ID to grant access to (e.g., your current user):
 
     ```bash
-    pulumi config set userObjectId $(az ad signed-in-user show --query=objectId | tr -d '"')
+    pulumi config set userObjectId $(az ad signed-in-user show --query=id | tr -d '"')
     ```
 
 1. Install dependencies:

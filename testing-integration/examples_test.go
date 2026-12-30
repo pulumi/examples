@@ -4,7 +4,7 @@ package examples
 
 import (
 	"fmt"
-	"io/ioutil"
+	"io"
 	"net/http"
 	"os"
 	"path"
@@ -85,7 +85,7 @@ func assertHTTPResultShapeWithRetry(t *testing.T, output interface{}, headers ma
 
 			// Read the body
 			defer resp.Body.Close()
-			body, err := ioutil.ReadAll(resp.Body)
+			body, err := io.ReadAll(resp.Body)
 			if !assert.NoError(t, err) {
 				return false
 			}

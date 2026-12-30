@@ -19,9 +19,9 @@ Example steps for a mac:
 
 ```
 brew tap azure/functions
-brew install azure-functions-core-tools@3
-# if upgrading on a machine that has 2.x installed
-brew link --overwrite azure-functions-core-tools@3
+brew install azure-functions-core-tools@4
+# if upgrading on a machine that has 2.x or 3.x installed
+brew link --overwrite azure-functions-core-tools@4
 ```
     
 # Create a function project
@@ -38,30 +38,32 @@ brew link --overwrite azure-functions-core-tools@3
 1. Create an Azure Functions project
    In the terminal window or from a command prompt, navigate to an empty folder for your project, and run the following command:
     ```
-    func init
+    func init --model V1
     ```
+    With `--model V1`, each function has a folder with a `function.json` file, as in this example. Without it, the tools create one `function_app.py` file for all functions.
+
     You will also be prompted to choose a runtime for the project. Select **python**.
 
 1. Select a worker runtime
    ```
    Select a number for worker runtime:
-    1. dotnet
-    2. dotnet (isolated process)
-    3. node
-    4. python
-    5. java
-    6. powershell
-    7. custom
+    1. dotnet (isolated worker model)
+    2. dotnet (in-process model)
+    3. Node
+    4. Python
+    5. Go
+    6. Powershell
+    7. Custom
     Choose option: 4
    ```
-   Choose option: **4. python**
+   Choose option: **4. Python**
 
    Output:
 
    ```
    python
-    Found Python version 3.7.3 (python3).
     Writing requirements.txt
+    Writing getting_started.md
     Writing .gitignore
     Writing host.json
     Writing local.settings.json
@@ -74,7 +76,7 @@ brew link --overwrite azure-functions-core-tools@3
      func new
     ```
 
-    You will also be prompted to choose a runtime for the project. Select **9. HTTP trigger**.
+    You will also be prompted to choose a runtime for the project. Select **10. HTTP trigger**.
 
     ```
     Select a number for template:
@@ -84,17 +86,26 @@ brew link --overwrite azure-functions-core-tools@3
     4. Durable Functions entity
     5. Durable Functions HTTP starter
     6. Durable Functions orchestrator
-    7. Azure Event Grid trigger
-    8. Azure Event Hub trigger
-    9. HTTP trigger
-    10. Azure Queue Storage trigger
-    11. RabbitMQ trigger
-    12. Azure Service Bus Queue trigger
-    13. Azure Service Bus Topic trigger
-    14. Timer trigger
+    7. Azure Blob Storage Trigger (using Event Grid)
+    8. Azure Event Grid trigger
+    9. Azure Event Hub trigger
+    10. HTTP trigger
+    11. Kafka output
+    12. Kafka trigger
+    13. MySql Input Binding
+    14. MySql Output Binding
+    15. MySql Trigger
+    16. Azure Queue Storage trigger
+    17. RabbitMQ trigger
+    18. Azure Service Bus Queue trigger
+    19. Azure Service Bus Topic trigger
+    20. SQL Input Binding
+    21. SQL Output Binding
+    22. SQL Trigger
+    23. Timer trigger
     
    ```
-    **Choose option: 9**
+    **Choose option: 10**
 
     Next you will have to name your function.  The default name is: `HttpTrigger`.  
     Here we entered **HelloWorld**  
@@ -115,7 +126,7 @@ brew link --overwrite azure-functions-core-tools@3
    `azure-function-workshop/app#> ls`
 
    ```
-    HelloWorld(This is a directory)  host.json  local.settings.json  requirements.txt
+    HelloWorld(This is a directory)  getting_started.md  host.json  local.settings.json  requirements.txt
    ```
 
    `cd HelloWorld`

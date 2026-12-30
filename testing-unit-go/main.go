@@ -37,20 +37,22 @@ func createInfrastructure(ctx *pulumi.Context) (*infrastructure, error) {
 		Filters: []ec2.GetAmiFilter{
 			{
 				Name:   "name",
-				Values: []string{"ubuntu/images/hvm-ssd/ubuntu-bionic-18.04-amd64-server-*"},
+				Values: []string{"ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-*"},
 			},
 		},
-		Owners:     []string{"137112412989"},
+		Owners:     []string{"099720109477"},
 		MostRecent: &mostRecent,
 	})
 	if err != nil {
 		return nil, err
 	}
 
-	const userData = `#!/bin/bash echo "Hello, World!" > index.html nohup python -m SimpleHTTPServer 80 >/dev/null 2>&1 &`
+	const userData = `#!/bin/bash
+echo "Hello, World!" > index.html
+nohup python3 -m http.server 80 >/dev/null 2>&1 &`
 
 	server, err := ec2.NewInstance(ctx, "web-server-www", &ec2.InstanceArgs{
-		InstanceType:        pulumi.String("t2-micro"),
+		InstanceType:        pulumi.String("t3.micro"),
 		VpcSecurityGroupIds: pulumi.StringArray{group.ID()}, // reference the group object above
 		Ami:                 pulumi.String(ami.Id),
 		// Comment out to fail a test:

@@ -23,7 +23,7 @@ class Deploy
       var storageAccount = new StorageAccount("wwwprodsa", new()
       {
          ResourceGroupName = resourceGroup.Name,
-         Kind = Kind.BlobStorage,
+         Kind = Kind.StorageV2,
          Sku = new SkuArgs { Name = SkuName.Standard_LRS }
       });
 

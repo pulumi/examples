@@ -15,7 +15,10 @@
     "nx": {
         "targets": {
             "generate": {
-                "cache": true
+                "cache": true,
+                "outputs": [
+                    "{projectRoot}/dist"
+                ]
             }
         }
     }

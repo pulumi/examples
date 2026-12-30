@@ -56,7 +56,7 @@ export interface RdsArgs {
 export class RdsInstance extends ComponentResource {
     db: aws.rds.Instance;
     subnetGroup: aws.rds.SubnetGroup;
-    enhancedMonitoringRole: aws.iam.Role;
+    enhancedMonitoringRole?: aws.iam.Role;
 
     private name: string;
     private baseTags: aws.Tags;
@@ -111,7 +111,7 @@ export class RdsInstance extends ComponentResource {
             backupWindow: args.backupWindow || "00:00-01:00",
             maintenanceWindow: args.maintenanceWindow || "Mon:02:00-Mon:04:00",
             monitoringInterval: args.monitoringInterval || 0,
-            monitoringRoleArn: this.enhancedMonitoringRole.arn || "",
+            monitoringRoleArn: this.enhancedMonitoringRole?.arn || "",
             optionGroupName: args.optionGroupName || "",
             parameterGroupName: args.parameterGroupName || "",
             password: args.password,

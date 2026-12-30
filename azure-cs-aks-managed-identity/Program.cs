@@ -36,7 +36,6 @@ return await Deployment.RunAsync(() =>
                 identity.Id,
             },
         },
-        KubernetesVersion = "1.34.0",
         DnsPrefix = "dns-prefix",
         EnableRBAC = true,
         AgentPoolProfiles = new[]
@@ -46,7 +45,7 @@ return await Deployment.RunAsync(() =>
                 Name = "agentpool",
                 Mode = "System",
                 Count = 1,
-                VmSize = "Standard_A2_v2",
+                VmSize = "Standard_D2als_v7",
                 OsType = "Linux",
                 OsDiskSizeGB = 30,
                 Type = "VirtualMachineScaleSets",

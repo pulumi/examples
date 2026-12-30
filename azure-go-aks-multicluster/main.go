@@ -23,7 +23,6 @@ func main() {
 	pulumi.Run(func(ctx *pulumi.Context) error {
 		// Set up configuration variables for this stack.
 		c := config.New(ctx, "")
-		password := c.Require("password")
 		location := c.Get("location")
 		if location == "" {
 			location = "eastus"
@@ -45,7 +44,7 @@ func main() {
 		}
 
 		adSp, err := azuread.NewServicePrincipal(ctx, "aksSp", &azuread.ServicePrincipalArgs{
-			ApplicationId: adApp.ApplicationId,
+			ClientId: adApp.ClientId,
 		})
 		if err != nil {
 			return err
@@ -53,7 +52,6 @@ func main() {
 
 		adSpPassword, err := azuread.NewServicePrincipalPassword(ctx, "aksSpPassword", &azuread.ServicePrincipalPasswordArgs{
 			ServicePrincipalId: adSp.ID(),
-			Value:              pulumi.String(password),
 			EndDate:            pulumi.String("2099-01-01T00:00:00Z"),
 		})
 		if err != nil {
@@ -66,13 +64,13 @@ func main() {
 				name:      "east",
 				location:  "eastus",
 				nodeCount: 2,
-				nodeSize:  "Standard_D2_v2",
+				nodeSize:  "Standard_D2als_v7",
 			},
 			&aksClusterConfig{
 				name:      "west",
 				location:  "westus",
 				nodeCount: 5,
-				nodeSize:  "Standard_D2_v2",
+				nodeSize:  "Standard_D2als_v7",
 			},
 		}
 
@@ -95,7 +93,7 @@ func main() {
 					},
 				},
 				ServicePrincipalProfile: &containerservice.ManagedClusterServicePrincipalProfileArgs{
-					ClientId: adApp.ApplicationId,
+					ClientId: adApp.ClientId,
 					Secret:   adSpPassword.Value,
 				},
 
@@ -109,8 +107,7 @@ func main() {
 						VmSize: pulumi.String(perClusterConfig.nodeSize),
 					},
 				},
-				DnsPrefix:         pulumi.String(fmt.Sprintf("%s-kube", ctx.Stack())),
-				KubernetesVersion: pulumi.String("1.34.0"),
+				DnsPrefix: pulumi.String(fmt.Sprintf("%s-kube", ctx.Stack())),
 			})
 			if err != nil {
 				return err

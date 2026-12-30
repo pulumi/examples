@@ -5,7 +5,7 @@
 
 This example deploys an Azure Function App with HTTP-triggered serverless functions written in Python.
 
-The application settings configure the app to run on Python 3 and to deploy a specified zip file to the Function App. The app will download the file, extract the code from it, discover the functions, and run them. We've prepared this [zip](https://github.com/tusharshahrs/demo/blob/main/content/lab/pulumi/azure-native/python/app/HelloWithPython.zip) file for you to get started faster; you can find its source code [here](https://github.com/tusharshahrs/demo/tree/main/content/lab/pulumi/azure-native/python/app). The code contains a single HTTP-triggered Azure Function. See [`app/README.md`](./app/README.md) for an optional walkthrough of building the function project yourself.
+The application settings configure the app to run on Python 3 and to deploy a specified zip file to the Function App. The app will download the file, extract the code from it, discover the functions, and run them. We've prepared this [zip](./app/HelloWithPython.zip) file for you to get started faster; you can find its source code [here](./app). The code contains a single HTTP-triggered Azure Function. See [`app/README.md`](./app/README.md) for an optional walkthrough of building the function project yourself.
 
 ## Prerequisites
 

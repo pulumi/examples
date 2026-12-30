@@ -9,7 +9,7 @@ const baseTags = {
 
 const ubuntuAmiId = aws.ec2.getAmi({
     mostRecent: true,
-    nameRegex: "ubuntu/images/hvm-ssd/ubuntu-bionic-18.04-amd64-server-*",
+    nameRegex: "ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-*",
     owners: ["099720109477"],
 }, { async: true }).then(ami => ami.id);
 
@@ -19,7 +19,8 @@ apt -y update
 apt -y install nginx
 
 # Note: This is AWS-specific. This will fail if the example is modified for another provider.
-curl http://169.254.169.254/latest/meta-data/instance-id > /var/www/html/index.html
+TOKEN=$(curl -X PUT -H "X-aws-ec2-metadata-token-ttl-seconds: 21600" http://169.254.169.254/latest/api/token)
+curl -H "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/instance-id > /var/www/html/index.html
 `;
 
 const nginxSecGroup = new aws.ec2.SecurityGroup("nginx", {
@@ -38,7 +39,7 @@ const nginxInstances = [];
 for (let i = 0; i < 3; i++) {
     const nginxInstance = new aws.ec2.Instance(`nginx-${i}`, {
         ami: ubuntuAmiId,
-        instanceType: "t2.medium",
+        instanceType: "t3.micro",
         tags: Object.assign({ Name: `nginx-${i}` }, baseTags),
 
         vpcSecurityGroupIds: [nginxSecGroup.id],

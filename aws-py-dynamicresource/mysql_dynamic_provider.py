@@ -51,7 +51,12 @@ class SchemaProvider(ResourceProvider):
             database=args["database_name"],
         )
         cursor = connection.cursor()
-        cursor.execute(args["creation_script"], multi=True)
+        cursor.execute(args["creation_script"])
+        # The script has several statements. An error in one of them is only raised
+        # when its result is read, and the inserted rows are only kept after a commit
+        while cursor.nextset():
+            pass
+        connection.commit()
         # The creation process is finished. We assign a unique ID to this resource,
         # and return all the outputs required by the resource (in this case
         # outputs are identical to the inputs)

@@ -13,7 +13,7 @@ class DbArgs:
         security_group_ids=None,
         allocated_storage=20,
         engine="mysql",
-        engine_version="5.7",
+        engine_version="8.4",
         instance_class="db.t3.micro",
         storage_type="gp2",
         skip_final_snapshot=True,

@@ -40,7 +40,7 @@ lambda_role_policy = aws.iam.RolePolicy(
 auth_lambda = aws.lambda_.Function(
     "auth-lambda",
     role=lambda_role.arn,
-    runtime=aws.lambda_.Runtime.PYTHON3D8,
+    runtime=aws.lambda_.Runtime.PYTHON3D13,
     code=pulumi.AssetArchive(
         {
             ".": pulumi.FileArchive("./authorizer"),
@@ -53,7 +53,7 @@ auth_lambda = aws.lambda_.Function(
 hello_handler = aws.lambda_.Function(
     "hello-handler",
     role=lambda_role.arn,
-    runtime=aws.lambda_.Runtime.PYTHON3D8,
+    runtime=aws.lambda_.Runtime.PYTHON3D13,
     code=pulumi.AssetArchive(
         {
             ".": pulumi.FileArchive("./handler"),

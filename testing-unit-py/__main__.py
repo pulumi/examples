@@ -15,7 +15,7 @@ group = ec2.SecurityGroup(
     ],
 )
 
-user_data = '#!/bin/bash echo "Hello, World!" > index.html nohup python -m SimpleHTTPServer 80 >/dev/null 2>&1 &'
+user_data = '#!/bin/bash\necho "Hello, World!" > index.html\nnohup python3 -m http.server 80 >/dev/null 2>&1 &'
 
 ami_id = ec2.get_ami(
     most_recent=True,
@@ -23,14 +23,14 @@ ami_id = ec2.get_ami(
     filters=[
         ec2.GetAmiFilterArgs(
             name="name",
-            values=["ubuntu/images/hvm-ssd/ubuntu-bionic-18.04-amd64-server-*"],
+            values=["ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-*"],
         )
     ],
 ).id
 
 server = ec2.Instance(
     "web-server-www",
-    instance_type="t2.micro",
+    instance_type="t3.micro",
     vpc_security_group_ids=[group.id],
     # Comment out to fail a test:
     tags={"Name": "webserver"},
