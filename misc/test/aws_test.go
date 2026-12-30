@@ -460,13 +460,13 @@ func TestAccAwsTsPulumiWebhooks(t *testing.T) {
 				wrongSignature := strings.Repeat("0", len(signature))
 
 				badRequest := func(status int) bool { return status == http.StatusBadRequest }
-				helpers.AssertHTTPPostStatus(t, url, nil, body, badRequest)
-				helpers.AssertHTTPPostStatus(t, url, map[string]string{"Pulumi-Webhook-Signature": "short"}, body, badRequest)
-				helpers.AssertHTTPPostStatus(t, url, map[string]string{"Pulumi-Webhook-Signature": wrongSignature}, body, badRequest)
+				assertHTTPPostStatus(t, url, nil, body, badRequest)
+				assertHTTPPostStatus(t, url, map[string]string{"Pulumi-Webhook-Signature": "short"}, body, badRequest)
+				assertHTTPPostStatus(t, url, map[string]string{"Pulumi-Webhook-Signature": wrongSignature}, body, badRequest)
 
-				// The app accepts this request, and then Slack rejects the webhook URL of this test.
-				helpers.AssertHTTPPostStatus(t, url, map[string]string{"Pulumi-Webhook-Signature": signature}, body,
-					func(status int) bool { return status == http.StatusOK || status == http.StatusBadGateway })
+				// The app accepts this request. Then Slack rejects the webhook URL of this test, and API Gateway answers 502.
+				assertHTTPPostStatus(t, url, map[string]string{"Pulumi-Webhook-Signature": signature}, body,
+					func(status int) bool { return status == http.StatusBadGateway })
 			},
 		})
 
@@ -631,4 +631,37 @@ func TestAccAwsTsAwsxVpcStateMigration(t *testing.T) {
 			helpers.ProgramTest(t, &test)
 		})
 	}
+}
+
+// assertHTTPPostStatus sends a JSON body, and fails the test if no response has an accepted status in one minute.
+func assertHTTPPostStatus(t *testing.T, output interface{}, headers map[string]string, body string, accept func(int) bool) bool {
+	url, ok := output.(string)
+	if !assert.True(t, ok, fmt.Sprintf("expected `%s` output", output)) {
+		return false
+	}
+
+	client := &http.Client{Timeout: 30 * time.Second}
+	last := "no response"
+	for deadline := time.Now().Add(time.Minute); time.Now().Before(deadline); time.Sleep(5 * time.Second) {
+		req, err := http.NewRequest("POST", url, strings.NewReader(body))
+		if !assert.NoError(t, err) {
+			return false
+		}
+		req.Header.Set("Content-Type", "application/json")
+		for k, v := range headers {
+			req.Header.Set(k, v)
+		}
+
+		resp, err := client.Do(req)
+		if err != nil {
+			last = err.Error()
+			continue
+		}
+		resp.Body.Close()
+		if accept(resp.StatusCode) {
+			return true
+		}
+		last = resp.Status
+	}
+	return assert.Fail(t, "unexpected response", "POST %s: %s", url, last)
 }

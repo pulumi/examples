@@ -93,36 +93,3 @@ func AssertHTTPHelloWorld(t *testing.T, output interface{}, headers map[string]s
 		return assert.Equal(t, "Hello, World!\n", s)
 	})
 }
-
-// AssertHTTPPostStatus sends a JSON body, and fails the test if no response has an accepted status in one minute.
-func AssertHTTPPostStatus(t *testing.T, output interface{}, headers map[string]string, body string, accept func(int) bool) bool {
-	url, ok := output.(string)
-	if !assert.True(t, ok, fmt.Sprintf("expected `%s` output", output)) {
-		return false
-	}
-
-	client := &http.Client{Timeout: 30 * time.Second}
-	last := "no response"
-	for deadline := time.Now().Add(time.Minute); time.Now().Before(deadline); time.Sleep(5 * time.Second) {
-		req, err := http.NewRequest("POST", url, strings.NewReader(body))
-		if !assert.NoError(t, err) {
-			return false
-		}
-		req.Header.Set("Content-Type", "application/json")
-		for k, v := range headers {
-			req.Header.Set(k, v)
-		}
-
-		resp, err := client.Do(req)
-		if err != nil {
-			last = err.Error()
-			continue
-		}
-		resp.Body.Close()
-		if accept(resp.StatusCode) {
-			return true
-		}
-		last = resp.Status
-	}
-	return assert.Fail(t, "unexpected response", "POST %s: %s", url, last)
-}
