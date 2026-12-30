@@ -125,5 +125,5 @@ function getSASToken(storageAccountName: pulumi.Input<string>,
         contentEncoding: "deflate",
     });
     const token = blobSAS.apply(x => x.serviceSasToken);
-    return pulumi.interpolate `https://${storageAccountName}.blob.core.windows.net/${storageContainerName}/${blobName}?${token}`;
+    return pulumi.secret(pulumi.interpolate `https://${storageAccountName}.blob.core.windows.net/${storageContainerName}/${blobName}?${token}`);
 }

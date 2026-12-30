@@ -101,7 +101,8 @@ resources:
       siteConfig:
         appSettings:
           - name: WEBSITE_RUN_FROM_PACKAGE
-            value: https://${sa.name}.blob.core.windows.net/${container.name}/${blob.name}?${blobAccessToken}
+            value:
+              fn::secret: https://${sa.name}.blob.core.windows.net/${container.name}/${blob.name}?${blobAccessToken}
           - name: APPLICATIONINSIGHTS_CONNECTION_STRING
             value: ${appInsights.connectionString}
           - name: ApplicationInsightsAgent_EXTENSION_VERSION
