@@ -9,7 +9,7 @@ This example deploys a complete serverless TypeScript application using raw `aws
 The deployed Lambda function is a simple C# application, highlighting the ability to manage existing application code
 in a Pulumi application, even if your Pulumi code is written in a different language like JavaScript or Python.
 
-The Lambda function is a C# application using .NET Core 3.1 (a similar approach works for any other language supported by
+The Lambda function is a C# application using .NET 10 (a similar approach works for any other language supported by
 AWS Lambda).
 
 ## Prerequisites

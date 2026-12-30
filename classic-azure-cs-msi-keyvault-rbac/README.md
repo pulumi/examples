@@ -19,7 +19,7 @@ The application consists of several parts:
 
 1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/)
 2. [Configure Azure credentials](https://www.pulumi.com/docs/intro/cloud-providers/azure/setup/)
-3. [Install .NET](https://www.pulumi.com/docs/intro/languages/dotnet/)
+3. [Install .NET 10](https://www.pulumi.com/docs/iac/languages-sdks/dotnet/)
 
 ## Deploying the example
 
@@ -73,6 +73,13 @@ The application consists of several parts:
 
     ```
     Hello 311378b3-16b7-4889-a8d7-2eb77478beba@50f73f6a-e8e3-46b6-969c-bf026712a650! Here is your...
+    ```
+
+    Pulumi can give the app access to the Key Vault only after it creates the app. If the endpoint does not return this text, make App Service [read the URL of the application binaries from the Key Vault again](https://learn.microsoft.com/en-us/azure/app-service/app-service-key-vault-references#rotation):
+
+    ```bash
+    az rest --method post --url "$(pulumi stack output AppId)/config/configreferences/appsettings/refresh?api-version=2022-03-01"
+    az webapp restart --ids "$(pulumi stack output AppId)"
     ```
 
 1. From there, feel free to experiment. Simply making edits and running `pulumi up` will incrementally update your stack.

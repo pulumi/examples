@@ -61,9 +61,13 @@ redshift_role = iam.Role(
                 ],
             }
         ),
-        managed_policy_arns=[
-            iam.ManagedPolicy.AMAZON_S3_READ_ONLY_ACCESS,
-        ],
+    ),
+)
+redshift_s3_access = iam.RolePolicyAttachment(
+    "redshift-s3-access",
+    iam.RolePolicyAttachmentArgs(
+        role=redshift_role.name,
+        policy_arn=iam.ManagedPolicy.AMAZON_S3_READ_ONLY_ACCESS,
     ),
 )
 
@@ -99,6 +103,7 @@ cluster = redshift.Cluster(
             redshift_role.arn,
         ],
     ),
+    pulumi.ResourceOptions(depends_on=[redshift_s3_access]),
 )
 
 # Define an AWS cron expression of "every 15 minutes".
@@ -131,10 +136,20 @@ glue_role = iam.Role(
                 ],
             }
         ),
-        managed_policy_arns=[
-            iam.ManagedPolicy.AMAZON_S3_FULL_ACCESS,
-            "arn:aws:iam::aws:policy/service-role/AWSGlueServiceRole",
-        ],
+    ),
+)
+glue_s3_access = iam.RolePolicyAttachment(
+    "glue-s3-access",
+    iam.RolePolicyAttachmentArgs(
+        role=glue_role.name,
+        policy_arn=iam.ManagedPolicy.AMAZON_S3_FULL_ACCESS,
+    ),
+)
+glue_service_access = iam.RolePolicyAttachment(
+    "glue-service-access",
+    iam.RolePolicyAttachmentArgs(
+        role=glue_role.name,
+        policy_arn="arn:aws:iam::aws:policy/service-role/AWSGlueServiceRole",
     ),
 )
 
@@ -156,6 +171,7 @@ glue_crawler = glue.Crawler(
             glue.CrawlerS3TargetArgs(path=events_bucket.bucket.apply(lambda name: f"s3://{name}")),
         ],
     ),
+    pulumi.ResourceOptions(depends_on=[glue_s3_access, glue_service_access]),
 )
 
 # Create a Glue connection to the Redshift cluster.
@@ -221,6 +237,7 @@ glue_job = glue.Job(
             python_version="3",
         ),
     ),
+    pulumi.ResourceOptions(depends_on=[glue_s3_access, glue_service_access]),
 )
 
 # Create a Glue trigger to run the job every 15 minutes.

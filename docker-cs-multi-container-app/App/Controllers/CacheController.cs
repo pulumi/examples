@@ -35,7 +35,7 @@ namespace App.Controllers
                 }));
                 return Ok("I have been viewed 1 times");      
             }
-            var hit = JsonSerializer.Deserialize<Hits>(redisValue);
+            var hit = JsonSerializer.Deserialize<Hits>((string)redisValue);
             var value = $"I have been viewed {hit.Number} times";
             hit.Number++;
             await db.StringSetAsync(RedisKey, JsonSerializer.Serialize(hit));

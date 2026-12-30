@@ -2,9 +2,9 @@
     "name": "aws-ts-containers",
     "main": "index.js",
     "dependencies": {
-        "@pulumi/aws": "7.23.0",
-        "@pulumi/awsx": "2.22.0",
-        "@pulumi/pulumi": "3.228.0"
+        "@pulumi/aws": "7.58.0",
+        "@pulumi/awsx": "3.17.0",
+        "@pulumi/pulumi": "3.284.0"
     },
     "devDependencies": {
         "@types/node": "^20",

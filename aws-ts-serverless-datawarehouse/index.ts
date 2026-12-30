@@ -1,12 +1,12 @@
 // Copyright 2016-2025, Pulumi Corporation.  All rights reserved.
 
 import * as aws from "@pulumi/aws";
-import * as moment from "moment-timezone";
+import moment = require("moment-timezone");
 import * as pulumi from "@pulumi/pulumi";
 import { BatchInputTableArgs, ServerlessDataWarehouse, StreamingInputTableArgs, TableArgs } from "./datawarehouse";
 import { EventGenerator } from "./testing/eventGenerator";
 import { EventRuleEvent } from "@pulumi/aws/cloudwatch";
-import { S3 } from "aws-sdk";
+import { runAthenaQuery } from "./utils";
 
 // app specific config
 const config = new pulumi.Config();
@@ -85,32 +85,24 @@ const aggregateTableColumns = [
 ];
 
 const aggregationFunction = async (event: EventRuleEvent) => {
-    const athena = require("athena-client");
+    const { S3 } = require("@aws-sdk/client-s3");
     const bucketUri = `s3://${athenaResultsBucket.get()}`;
-    const clientConfig = {
-        bucketUri,
-    };
-    const awsConfig = {
-        region,
-    };
-    const athenaClient = athena.createClient(clientConfig, awsConfig);
     const date = moment(event.time);
     const partitionKey = date.utc().format("YYYY/MM/DD/HH");
     const getAggregateQuery = (table: string) => `select count(*) from ${databaseName.get()}.${table} where inserted_at='${partitionKey}'`;
-    const clicksPromise = athenaClient.execute(getAggregateQuery(clicksTableName)).toPromise();
-    const impressionsPromise = athenaClient.execute(getAggregateQuery(impressionsTableName)).toPromise();
-
-    const clickRows = await clicksPromise;
-    const impressionRows = await impressionsPromise;
-    const clickCount = clickRows.records[0]["_col0"];
-    const impressionsCount = impressionRows.records[0]["_col0"];
+    const [clickRows, impressionRows] = await Promise.all([
+        runAthenaQuery(getAggregateQuery(clicksTableName), bucketUri, region),
+        runAthenaQuery(getAggregateQuery(impressionsTableName), bucketUri, region),
+    ]);
+    const clickCount = clickRows[0][0];
+    const impressionsCount = impressionRows[0][0];
     const data = `{ "event_type": "${clicksTableName}", "count": ${clickCount}, "time": "${partitionKey}" }\n{ "event_type": "${impressionsTableName}", "count": ${impressionsCount}, "time": "${partitionKey}"}`;
-    const s3Client = new S3();
+    const s3Client = new S3({});
     await s3Client.putObject({
         Bucket: dwBucket.get(),
         Key: `${aggregateTableName}/${partitionKey}/results.json`,
         Body: data,
-    }).promise();
+    });
 };
 
 const policyARNsToAttach: pulumi.Input<string>[] = [

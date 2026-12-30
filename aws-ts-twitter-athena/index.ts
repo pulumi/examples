@@ -19,54 +19,49 @@ const myBucketSseConfig = new aws.s3.BucketServerSideEncryptionConfiguration("my
 export const bucketName = bucket.bucket;
 
 const config = new pulumi.Config();
-const consumerKey = config.require("twitterConsumerKey");
-const consumerSecret = config.require("twitterConsumerSecret");
-const accessTokenKey = config.require("twitterAccessTokenKey");
-const accessTokenSecret = config.require("twitterAccessTokenSecret");
+const twitterBearerToken = config.requireSecret("twitterBearerToken");
 
 const twitterQuery = config.require("twitterQuery");
 const outputFolder = "tweets";
 
 const eventRule = new aws.cloudwatch.EventRule("twitter-search-timer", {
-    scheduleExpression: "rate(1 minute)",
+    // X charges for each post and each user that a search returns, so don't search more often than you need.
+    scheduleExpression: "rate(1 day)",
 });
 
-const handler = eventRule.onEvent("on-timer-event", async() => {
+async function storeTweets() {
     console.log("Timer fired.");
-    const twitterClient = require("twitter");
-    const client = new twitterClient({
-        consumer_key: consumerKey,
-        consumer_secret: consumerSecret,
-        access_token_key: accessTokenKey,
-        access_token_secret: accessTokenSecret,
+
+    const parameters = new URLSearchParams({
+        "query": twitterQuery,
+        "max_results": "10",
+        "tweet.fields": "author_id,created_at,entities,referenced_tweets",
+        "expansions": "author_id",
+        "user.fields": "username,verified,public_metrics",
     });
+    const response = await fetch(`https://api.x.com/2/tweets/search/recent?${parameters}`, {
+        headers: { "Authorization": `Bearer ${process.env.TWITTER_BEARER_TOKEN}` },
+    });
+    if (!response.ok) {
+        throw new Error(`The search failed with status ${response.status}: ${await response.text()}`);
+    }
+    const result: any = await response.json();
 
-    const tweets = await new Promise<string[]>((resolve, reject) => {
-        client.get("search/tweets", {q: twitterQuery, count: 100}, function(error: any, tweets: any, response: any) {
-            if (error) {
-                return reject(error);
-            }
+    // `data` and `includes` are missing if the search found nothing.
+    const users = new Map<string, any>(result.includes?.users?.map((u: any) => [u.id, u]));
+    const tweets: string[] = (result.data ?? []).map((t: any) => {
+        const user = users.get(t.author_id);
 
-            const statuses = tweets.statuses;
-            console.log(`Got ${statuses.length} statuses.`);
-
-            const results = statuses.map((s: any) => {
-                const user = s.user.screen_name;
-
-                return JSON.stringify({
-                    created_at: s.created_at,
-                    id: s.id_str,
-                    text: s.text,
-                    user: user,
-                    hashtags: s.entities.hashtags,
-                    followers: s.user.followers_count,
-                    isVerified: s.user.verified,
-                    isRetweet: s.retweeted_status !== null && s.retweeted_status !== undefined,
-                    url: `https://twitter.com/${user}/status/${s.id_str}`,
-                });
-            });
-
-            return resolve(results);
+        return JSON.stringify({
+            created_at: t.created_at,
+            id: t.id,
+            text: t.text,
+            user: user?.username,
+            hashtags: t.entities?.hashtags ?? [],
+            followers: user?.public_metrics.followers_count,
+            isVerified: user?.verified,
+            isRetweet: (t.referenced_tweets ?? []).some((r: any) => r.type === "retweeted"),
+            url: `https://x.com/${user?.username}/status/${t.id}`,
         });
     });
 
@@ -82,7 +77,21 @@ const handler = eventRule.onEvent("on-timer-event", async() => {
         Key: filename,
         Body: contents,
     });
+}
+
+const searchFunction = new aws.lambda.CallbackFunction("on-timer-event", {
+    runtime: aws.lambda.Runtime.NodeJS24dX,
+    environment: {
+        variables: {
+            TWITTER_BEARER_TOKEN: twitterBearerToken,
+        },
+    },
+    callback: storeTweets,
 });
+
+export const functionName = searchFunction.name;
+
+const handler = eventRule.onEvent("on-timer-event", searchFunction);
 
 // athena setup
 const athena = new aws.athena.Database("tweets_database_1",

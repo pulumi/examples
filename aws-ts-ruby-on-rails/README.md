@@ -4,14 +4,13 @@
 # Ruby on Rails server using Amazon EC2
 
 This is a conversion of the AWS CloudFormation Application Framework template for a basic Ruby on Rails server.
-It creates a single EC2 virtual machine instance and uses a local MySQL database for storage. Sourced from
-https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/sample-templates-appframeworks-us-west-2.html.
+It creates a single EC2 virtual machine instance and uses a local MySQL database for storage.
 
 ## Prerequisites
 
-1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/)
-2. [Configure AWS credentials](https://www.pulumi.com/docs/intro/cloud-providers/aws/setup/)
-3. [Install Node.js](https://www.pulumi.com/docs/intro/languages/javascript/)
+1. [Install Pulumi](https://www.pulumi.com/docs/install/)
+2. [Configure AWS credentials](https://www.pulumi.com/registry/packages/aws/installation-configuration/)
+3. [Install Node.js](https://www.pulumi.com/docs/iac/languages-sdks/javascript/)
 
 ## Deploying the example
 
@@ -61,7 +60,9 @@ https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/sample-templates-
     curl $(pulumi stack output websiteURL)
     ```
 
-7. From there, feel free to experiment. Simply making edits and running `pulumi up` will incrementally update your VM.
+7. From there, feel free to experiment. Simply making edits and running `pulumi up` will update your stack. If you change
+   the setup of the VM, or if there is a newer image of Amazon Linux 2023, Pulumi replaces the VM. The notes in its
+   database are then lost.
 
 ## Cleaning up
 

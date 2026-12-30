@@ -2,6 +2,7 @@
     "name": "infra",
     "main": "dist/index.js",
     "version": "1.0.0",
+    "type": "module",
     "dependencies": {
         "@pulumi/pulumi": "latest",
         "s3folder": "*",
@@ -17,7 +18,6 @@
     "nx": {
         "targets": {
             "deploy": {
-                "cache": true,
                 "dependsOn": [
                     "build",
                     "website:generate"

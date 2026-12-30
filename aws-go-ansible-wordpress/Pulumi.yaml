@@ -15,7 +15,7 @@ template:
       secret: true
     dbInstanceSize:
       description: The RDS database instance size
-      default: db.t3.small
+      default: db.t3.micro
     dbName:
       description: The WordPress database name
       default: wordpressdb

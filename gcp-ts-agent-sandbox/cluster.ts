@@ -62,12 +62,12 @@ const systemPool = new gcp.container.NodePool("system-pool", {
     management: { autoRepair: true },
 }, { dependsOn: [cluster] });
 
-// The single definition of the gVisor runtime class name. The node pool that
-// provides the runtime and every Sandbox that requests it both import this, so
-// the request and the runtime cannot drift apart.
+// The single definition of the gVisor runtime class name. GKE installs the
+// runtime class with this name for the node pool below, and every Sandbox that
+// requests the runtime imports this.
 export const GVISOR = "gvisor";
 
-// gVisor sandbox pool. Setting `sandboxConfig.sandboxType: "gvisor"` turns on
+// gVisor sandbox pool. Setting `sandboxConfig.type: "GVISOR"` turns on
 // GKE Sandbox: every pod scheduled here runs under the gVisor userspace kernel
 // instead of sharing the host kernel. GKE then automatically installs the
 // `gvisor` RuntimeClass, labels these nodes `sandbox.gke.io/runtime: gvisor`,
@@ -83,7 +83,7 @@ export const gvisorPool = new gcp.container.NodePool("gvisor-pool", {
         machineType: nodeMachineType,
         imageType: "COS_CONTAINERD",
         sandboxConfig: {
-            sandboxType: GVISOR,
+            type: "GVISOR",
         },
         oauthScopes: [
             "https://www.googleapis.com/auth/cloud-platform",

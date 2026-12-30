@@ -9,11 +9,10 @@
   },
   "dependencies": {
     "@pulumi/aws": "latest",
-    "@pulumi/awsx": "2.22.0",
+    "@pulumi/awsx": "3.17.0",
     "@pulumi/newrelic": "latest",
     "@pulumi/pulumi": "latest",
     "ip-address": "^10.0.0",
-    "jsbn": "^1.1.0",
     "mime": "^4.0.0"
   },
   "scripts": {

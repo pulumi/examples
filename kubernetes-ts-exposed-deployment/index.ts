@@ -17,7 +17,7 @@ const nginx = new k8s.apps.v1.Deployment(appName, {
         replicas: 1,
         template: {
             metadata: { labels: appLabels },
-            spec: { containers: [{ name: appName, image: "nginx:1.15-alpine" }] },
+            spec: { containers: [{ name: appName, image: "nginx:1.30-alpine" }] },
         },
     },
 });

@@ -15,7 +15,7 @@ Deploys a managed Kubernetes cluster and node pool on OVHcloud.
    ```bash
    # Your OVH project ID
    export OVH_SERVICE_NAME=xxx
-   # Your application information (can be created on https://api.ovh.com/createToken)
+   # Your application information (can be created on https://auth.eu.ovhcloud.com/api/createToken)
    export OVH_APPLICATION_SECRET=xxx
    export OVH_APPLICATION_KEY=xxx
    export OVH_CONSUMER_KEY=xxx

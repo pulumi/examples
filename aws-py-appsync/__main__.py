@@ -80,7 +80,7 @@ random_string = random.RandomString(
     "random-datasource-name",
     length=15,
     special=False,
-    number=False,
+    numeric=False,
 )
 
 ## Link a data source to the Dynamo DB Table

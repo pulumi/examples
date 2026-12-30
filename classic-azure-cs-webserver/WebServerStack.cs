@@ -11,6 +11,8 @@ class WebServerStack : Stack
 {
     public WebServerStack()
     {
+        var vmSize = new Config().Get("vmSize") ?? "Standard_B2ats_v2";
+
         var resourceGroup = new ResourceGroup("server-rg");
 
         var network = new VirtualNetwork("server-network",
@@ -49,12 +51,41 @@ class WebServerStack : Stack
                 }
             });
 
+        // A Standard public IP lets nothing in unless a security group allows it.
+        var securityGroup = new NetworkSecurityGroup("server-nsg",
+            new NetworkSecurityGroupArgs
+            {
+                ResourceGroupName = resourceGroup.Name,
+                SecurityRules =
+                {
+                    new NetworkSecurityGroupSecurityRuleArgs
+                    {
+                        Name = "http",
+                        Priority = 100,
+                        Direction = "Inbound",
+                        Access = "Allow",
+                        Protocol = "Tcp",
+                        SourceAddressPrefix = "*",
+                        SourcePortRange = "*",
+                        DestinationAddressPrefix = "*",
+                        DestinationPortRange = "80"
+                    }
+                }
+            });
+
+        var securityGroupAssociation = new NetworkInterfaceSecurityGroupAssociation("server-nic-nsg",
+            new NetworkInterfaceSecurityGroupAssociationArgs
+            {
+                NetworkInterfaceId = networkInterface.Id,
+                NetworkSecurityGroupId = securityGroup.Id
+            });
+
         var vm = new VirtualMachine("server-vm",
             new VirtualMachineArgs
             {
                 ResourceGroupName = resourceGroup.Name,
                 NetworkInterfaceIds = { networkInterface.Id },
-                VmSize = "Standard_A1_v2",
+                VmSize = vmSize,
                 DeleteDataDisksOnTermination = true,
                 DeleteOsDiskOnTermination = true,
                 OsProfile = new VirtualMachineOsProfileArgs
@@ -64,8 +95,9 @@ class WebServerStack : Stack
                     AdminPassword = "Password1234!",
                     CustomData =
                         @"#!/bin/bash
+mkdir -p /srv/www && cd /srv/www
 echo ""Hello, World!"" > index.html
-nohup python -m SimpleHTTPServer 80 >/dev/null 2>&1 &"
+nohup python3 -m http.server 80 >/dev/null 2>&1 &"
                 },
                 OsProfileLinuxConfig = new VirtualMachineOsProfileLinuxConfigArgs
                 {
@@ -79,11 +111,16 @@ nohup python -m SimpleHTTPServer 80 >/dev/null 2>&1 &"
                 StorageImageReference = new VirtualMachineStorageImageReferenceArgs
                 {
                     Publisher = "canonical",
-                    Offer = "UbuntuServer",
-                    Sku = "16.04-LTS",
+                    Offer = "ubuntu-24_04-lts",
+                    Sku = "server-gen1",
                     Version = "latest"
                 }
-            }, new CustomResourceOptions { DeleteBeforeReplace = true });
+            }, new CustomResourceOptions
+            {
+                DeleteBeforeReplace = true,
+                // Azure cannot change the network interface while it deletes the VM. So `pulumi destroy` deletes the VM first.
+                DependsOn = { securityGroupAssociation }
+            });
 
 
         // The public IP address is not allocated until the VM is running, so wait for that

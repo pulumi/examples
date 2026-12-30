@@ -9,7 +9,7 @@ into this cluster, all in one Pulumi program.
 
 The example showcases the [native Azure provider for Pulumi](https://www.pulumi.com/docs/intro/cloud-providers/azure/).
 
-In this example we will provision a Kubernetes cluster running a public Apache web server, verify we can access it, and clean up when done.
+In this example we will provision a Kubernetes cluster running a public NGINX web server, verify we can access it, and clean up when done.
 
 ## Prerequisites
 
@@ -37,22 +37,26 @@ In this example we will provision a Kubernetes cluster running a public Apache w
     go mod download
     ```
 
-1.  Deploy everything with the `pulumi up` command. This provisions all the Azure resources necessary, including an Active Directory service principal and AKS cluster, and then deploys the Apache Helm Chart, all in a single gesture (takes 5-10 min):
+1.  Deploy everything with the `pulumi up` command. This provisions all the Azure resources necessary, including an Active Directory service principal and AKS cluster, and then deploys the NGINX Helm Chart, all in a single gesture (takes 5-10 min):
 
     ```bash
     pulumi up
     ```
 
-1.  Now your cluster and Apache server are ready. Several output variables will be printed, including your cluster name (`clusterName`), Kubernetes config (`kubeconfig`) and server IP address (`apacheServiceIP`).
+1.  Now your cluster and NGINX server are ready. Several output variables will be printed, including your cluster name (`clusterName`), Kubernetes config (`kubeconfig`) and server IP address (`nginxServiceIP`).
 
-    Using these output variables, you may access your Apache server:
+    Using these output variables, you may access your NGINX server:
 
     ```bash
-    curl $(pulumi stack output apacheServiceIP)
+    curl $(pulumi stack output nginxServiceIP)
     ```
 
     ```
-    <html><body><h1>It works!</h1></body></html>
+    <!DOCTYPE html>
+    <html>
+    <head>
+    <title>Welcome to nginx!</title>
+    ...
     ```
 
     And you may also configure your `kubectl` client using the `kubeconfig` configuration:
@@ -63,9 +67,9 @@ In this example we will provision a Kubernetes cluster running a public Apache w
     ```
 
     ```
-    NAME           TYPE           CLUSTER-IP     EXTERNAL-IP      PORT(S)                      AGE
-    apache-chart   LoadBalancer   10.0.154.121   40.125.100.104   80:30472/TCP,443:30364/TCP   8m
-    kubernetes     ClusterIP      10.0.0.1       <none>           443/TCP                      8m
+    NAME          TYPE           CLUSTER-IP     EXTERNAL-IP      PORT(S)                      AGE
+    kubernetes    ClusterIP      10.0.0.1       <none>           443/TCP                      8m
+    nginx-chart   LoadBalancer   10.0.154.121   40.125.100.104   80:30472/TCP,443:30364/TCP   8m
     ```
 
 1.  At this point, you have a running cluster. Feel free to modify your program, and run `pulumi up` to redeploy changes. The Pulumi CLI automatically detects what has changed and makes the minimal edits necessary to accomplish these changes. This could be altering the existing chart, adding new Azure or Kubernetes resources, or anything, really.

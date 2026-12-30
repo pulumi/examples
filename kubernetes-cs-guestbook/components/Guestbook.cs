@@ -11,13 +11,20 @@ class Guestbook : Stack
 
         var redisLeader = new ServiceDeployment("redis-leader", new ServiceDeploymentArgs
         {
-            Image = "redis",
+            Image = "redis:8.2",
             Ports = {6379}
         });
 
         var redisReplica = new ServiceDeployment("redis-replica", new ServiceDeploymentArgs
         {
-            Image = "pulumi/guestbook-redis-replica",
+            Image = "redis:8.2",
+            Args = new InputList<string>
+            {
+                "redis-server",
+                "--replicaof",
+                redisLeader.Service.Metadata.Apply(metadata => metadata.Name),
+                "6379"
+            },
             Ports = {6379}
         });
 

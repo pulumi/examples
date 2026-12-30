@@ -7,5 +7,5 @@ template:
       description: The AWS region to deploy into
       default: us-west-2
     modelId:
-      description: The Amazon Bedrock foundation model ID to invoke
-      default: anthropic.claude-haiku-4-5-20251001-v1:0
+      description: The ID of the Amazon Bedrock inference profile or model to invoke; its prefix, such as us. or eu., must fit the region
+      default: us.anthropic.claude-haiku-5-5

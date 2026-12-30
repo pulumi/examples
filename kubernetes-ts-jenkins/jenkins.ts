@@ -1,5 +1,6 @@
 // Copyright 2016-2025, Pulumi Corporation.  All rights reserved.
 
+import * as fs from "fs";
 import * as input from "@pulumi/kubernetes/types/input";
 import * as k8s from "@pulumi/kubernetes";
 import * as pulumi from "@pulumi/pulumi";
@@ -8,8 +9,8 @@ import { externalIp } from ".";
 function createDeploymentArgs(args: JenkinsArgs): input.apps.v1.Deployment {
     const image = args.image || {
         registry: "docker.io",
-        repository: "bitnami/jenkins",
-        tag: "2.121.2",
+        repository: "jenkins/jenkins",
+        tag: "2.580.3-lts",
         pullPolicy: "IfNotPresent",
     };
 
@@ -21,6 +22,10 @@ function createDeploymentArgs(args: JenkinsArgs): input.apps.v1.Deployment {
         },
         spec: {
             replicas: 1,
+            // Two instances must not use the volume at the same time.
+            strategy: {
+                type: "Recreate",
+            },
             selector: {
                 matchLabels:  {
                     app: args.name,
@@ -33,12 +38,46 @@ function createDeploymentArgs(args: JenkinsArgs): input.apps.v1.Deployment {
                     },
                 },
                 spec: {
+                    // Jenkins runs as user 1000 and has to be able to write to the volume.
+                    securityContext: {
+                        fsGroup: 1000,
+                    },
                     volumes: [
                         {
                             name: "jenkins-data",
                             persistentVolumeClaim: {
                                 claimName: args.name,
                             },
+                        },
+                        {
+                            name: "jenkins-init",
+                            configMap: {
+                                name: args.name,
+                            },
+                        },
+                    ],
+                    // Jenkins answers HTTPS requests only if it has a key store. This container creates one at the first
+                    // start, with a new key and a self-signed certificate. The key store stays on the volume.
+                    initContainers: [
+                        {
+                            name: "https-key",
+                            image: `${image.registry}/${image.repository}:${image.tag}`,
+                            imagePullPolicy: image.pullPolicy,
+                            workingDir: "/var/jenkins_home",
+                            command: [
+                                "sh",
+                                "-c",
+                                "test -s https.p12 || " +
+                                "openssl req -x509 -newkey rsa:2048 -noenc -days 730 -subj /CN=jenkins " +
+                                "-addext extendedKeyUsage=serverAuth -keyout - | " +
+                                "openssl pkcs12 -export -passout pass: -out https.p12",
+                            ],
+                            volumeMounts: [
+                                {
+                                    name: "jenkins-data",
+                                    mountPath: "/var/jenkins_home",
+                                },
+                            ],
                         },
                     ],
                     containers: [
@@ -59,6 +98,12 @@ function createDeploymentArgs(args: JenkinsArgs): input.apps.v1.Deployment {
                                             key: "jenkins-password",
                                         },
                                     },
+                                },
+                                // The key store does not have a password.
+                                {
+                                    name: "JENKINS_OPTS",
+                                    value: "--httpsPort=8443 --httpsKeyStore=/var/jenkins_home/https.p12 " +
+                                        "--httpsKeyStorePassword=",
                                 },
                             ],
                             ports: [
@@ -92,7 +137,18 @@ function createDeploymentArgs(args: JenkinsArgs): input.apps.v1.Deployment {
                             volumeMounts: [
                                 {
                                     name: "jenkins-data",
-                                    mountPath: "/bitnami/jenkins",
+                                    mountPath: "/var/jenkins_home",
+                                },
+                                // The image copies the files in this folder to the volume, unless they are there already.
+                                {
+                                    name: "jenkins-init",
+                                    mountPath: "/usr/share/jenkins/ref/config.xml",
+                                    subPath: "config.xml",
+                                },
+                                {
+                                    name: "jenkins-init",
+                                    mountPath: "/usr/share/jenkins/ref/init.groovy.d/admin.groovy",
+                                    subPath: "admin.groovy",
                                 },
                             ],
                             resources: {
@@ -127,6 +183,17 @@ export class Instance extends pulumi.ComponentResource {
             type: "Opaque",
             data: {
                 "jenkins-password": Buffer.from(args.credentials.password).toString("base64"),
+            },
+        }, { parent: this });
+
+        // The ConfigMap contains the files that turn on security and create the user.
+        const configMap = new k8s.core.v1.ConfigMap(`${args.name}-init`, {
+            metadata: {
+                name: args.name,
+            },
+            data: {
+                "config.xml": fs.readFileSync("config.xml", "utf8"),
+                "admin.groovy": fs.readFileSync("admin.groovy", "utf8"),
             },
         }, { parent: this });
 

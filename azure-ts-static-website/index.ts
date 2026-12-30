@@ -8,9 +8,10 @@ import * as storage from "@pulumi/azure-native/storage";
 const resourceGroup = new resources.ResourceGroup("resourceGroup");
 
 const profile = new cdn.Profile("profile", {
+    location: "global",
     resourceGroupName: resourceGroup.name,
     sku: {
-        name: cdn.SkuName.Standard_Microsoft,
+        name: cdn.SkuName.Standard_AzureFrontDoor,
     },
 });
 
@@ -47,19 +48,50 @@ export const staticEndpoint = storageAccount.primaryEndpoints.web;
 
 // Optionally, add a CDN.
 const endpointOrigin = storageAccount.primaryEndpoints.apply(ep => ep.web.replace("https://", "").replace("/", ""));
-const endpoint = new cdn.Endpoint("endpoint", {
-    endpointName: storageAccount.name.apply(sa => `cdn-endpnt-${sa}`),
-    isHttpAllowed: false,
-    isHttpsAllowed: true,
-    originHostHeader: endpointOrigin,
-    origins: [{
-        hostName: endpointOrigin,
-        httpsPort: 443,
-        name: "origin-storage-account",
-    }],
+const endpoint = new cdn.AFDEndpoint("endpoint", {
+    enabledState: cdn.EnabledState.Enabled,
+    location: "global",
     profileName: profile.name,
-    queryStringCachingBehavior: cdn.QueryStringCachingBehavior.NotSet,
     resourceGroupName: resourceGroup.name,
+});
+
+const originGroup = new cdn.AFDOriginGroup("originGroup", {
+    loadBalancingSettings: {
+        sampleSize: 4,
+        successfulSamplesRequired: 3,
+    },
+    profileName: profile.name,
+    resourceGroupName: resourceGroup.name,
+});
+
+const origin = new cdn.AFDOrigin("origin", {
+    hostName: endpointOrigin,
+    originGroupName: originGroup.name,
+    originHostHeader: endpointOrigin,
+    priority: 1,
+    profileName: profile.name,
+    resourceGroupName: resourceGroup.name,
+    weight: 1000,
+});
+
+const route = new cdn.Route("route", {
+    // Without this setting, Front Door does not cache.
+    cacheConfiguration: {
+        queryStringCachingBehavior: cdn.AfdQueryStringCachingBehavior.IgnoreQueryString,
+    },
+    endpointName: endpoint.name,
+    forwardingProtocol: cdn.ForwardingProtocol.HttpsOnly,
+    linkToDefaultDomain: cdn.LinkToDefaultDomain.Enabled,
+    originGroup: {
+        id: originGroup.id,
+    },
+    patternsToMatch: ["/*"],
+    profileName: profile.name,
+    resourceGroupName: resourceGroup.name,
+    supportedProtocols: [cdn.AFDEndpointProtocols.Https],
+}, {
+    // The origin group must not be empty when the route is created.
+    dependsOn: [origin],
 });
 
 // CDN endpoint to the website.

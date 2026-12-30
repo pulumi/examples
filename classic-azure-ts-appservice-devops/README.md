@@ -3,7 +3,7 @@
 
 # Todo app using Azure App Service with SQL Database integrated with Azure DevOps
 
-A Todo List application from Azure Samples GitHub: [.NET Core MVC sample for Azure App Service](https://github.com/azure-samples/dotnetcore-sqldb-tutorial), a web app built with ASP.NET Core, Entity Framework Core and a SQL database.
+A Todo List application from Azure Samples GitHub: [.NET Core MVC sample for Azure App Service](https://github.com/Azure-Samples/msdocs-app-service-sqldb-dotnetcore), a web app built with ASP.NET Core, Entity Framework Core and a SQL database.
 
 Provisions Azure SQL Database and Azure Application Insights to be used in combination with App Service. Defines an Azure DevOps pipeline to deploy in a CI/CD environment.
 
@@ -12,6 +12,7 @@ Provisions Azure SQL Database and Azure Application Insights to be used in combi
 1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/)
 2. [Configure Azure credentials](https://www.pulumi.com/docs/intro/cloud-providers/azure/setup/)
 3. [Install Node.js](https://www.pulumi.com/docs/intro/languages/javascript/)
+4. [Install .NET 10](https://www.pulumi.com/docs/iac/languages-sdks/dotnet/) (to build and publish the ASP.NET Core web app)
 
 ## Deploying the example
 
@@ -101,11 +102,11 @@ Provisions Azure SQL Database and Azure Application Insights to be used in combi
 
 ## Integrating with Azure DevOps
 
-`azure-pipeline.yml` in the root folder of this example shows a configuration for Azure DevOps using the [Pulumi task](https://marketplace.visualstudio.com/items?itemName=pulumi.build-and-release-task).
+`azure-pipelines.yml` in the root folder of this example shows a configuration for Azure DevOps using the [Pulumi task](https://marketplace.visualstudio.com/items?itemName=pulumi.build-and-release-task).
 
 The Pulumi task expects a Pulumi access token to be configured as a build variable. Copy your token from the [Access Tokens page](https://app.pulumi.com/account/tokens) and put it into the `pulumi.access.token` build variable.
 
-The `alternative-pipeline` folder contains custom scripts and a pipeline to run the Pulumi program in environments that do not have access to the marketplace.
+The `alternative-pipeline` folder contains custom scripts and a pipeline to run the Pulumi program in environments that do not have access to the marketplace. This pipeline also needs the build variables `arm.client.id`, `arm.client.secret`, `arm.subscription.id`, `arm.tenant.id`, `sql.username`, and `sql.password`. Select **Keep this value secret** for `pulumi.access.token`, `arm.client.secret`, and `sql.password`.
 
 Follow the [Azure DevOps](https://www.pulumi.com/docs/guides/continuous-delivery/azure-devops/) guide for more details.
 

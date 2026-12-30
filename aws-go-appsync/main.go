@@ -124,7 +124,7 @@ func main() {
 		randStr, err := random.NewRandomString(ctx, "random-datasource-name", &random.RandomStringArgs{
 			Length:  pulumi.Int(15),
 			Special: pulumi.BoolPtr(false),
-			Number:  pulumi.BoolPtr(false),
+			Numeric: pulumi.BoolPtr(false),
 		})
 		if err != nil {
 			return err

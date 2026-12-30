@@ -44,7 +44,7 @@ func main() {
 		}
 
 		adSpArgs := azuread.ServicePrincipalArgs{
-			ApplicationId: adApp.ApplicationId,
+			ClientId: adApp.ClientId,
 		}
 		adSp, err := azuread.NewServicePrincipal(ctx, "aksSp", &adSpArgs)
 		if err != nil {
@@ -66,13 +66,13 @@ func main() {
 				name:      "east",
 				location:  "eastus",
 				nodeCount: 2,
-				nodeSize:  "Standard_D2_v2",
+				nodeSize:  "Standard_D2als_v7",
 			},
 			&aksClusterConfig{
 				name:      "west",
 				location:  "westus",
 				nodeCount: 5,
-				nodeSize:  "Standard_D2_v2",
+				nodeSize:  "Standard_D2als_v7",
 			},
 		}
 
@@ -90,7 +90,7 @@ func main() {
 					},
 				},
 				ServicePrincipal: containerservice.KubernetesClusterServicePrincipalArgs{
-					ClientId:     adApp.ApplicationId,
+					ClientId:     adApp.ClientId,
 					ClientSecret: adSpPassword.Value,
 				},
 				// Per-cluster config arguments
@@ -99,6 +99,8 @@ func main() {
 					Name:      pulumi.String("aksagentpool"),
 					NodeCount: pulumi.Int(perClusterConfig.nodeCount),
 					VmSize:    pulumi.String(perClusterConfig.nodeSize),
+					// Necessary to change the VM size of an existing pool.
+					TemporaryNameForRotation: pulumi.String("akstemp"),
 				},
 				DnsPrefix: pulumi.String(fmt.Sprintf("%s-kube", ctx.Stack())),
 			}
