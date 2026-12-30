@@ -7,10 +7,12 @@ description: Basic example of nginx deployed in Azure VM Scale Sets written in P
 template:
   config:
     azure:environment:
-      description: The Azure environment to use (`public`, `usgovernment`, `german`, `china`)
+      description: The Azure environment to use (`public`, `usgovernment`, `china`)
       default: public
     azure:location:
       description: The Azure location to use
       default: WestUS
     azure:subscriptionId:
       description: The Azure Subscription to deploy into
+    vmSize:
+      description: 'The size of the virtual machines (default: Standard_B2ats_v2)'

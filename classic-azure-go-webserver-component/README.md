@@ -41,6 +41,10 @@ defining a `WebServer` class, we can hide many details (see [here](./webserver.g
     pulumi config set count 5                # optional -- will default to 2 if left out
     ```
 
+    Some subscriptions have no quota for the default size of the virtual machines, `Standard_B2ats_v2`. To use a different
+    size, run `pulumi config set vmSize <size>`. The size must support images of
+    [generation 1](https://learn.microsoft.com/en-us/azure/virtual-machines/generation-2).
+
 1. Install dependencies:
 
     ```bash

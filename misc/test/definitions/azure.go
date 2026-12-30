@@ -27,6 +27,9 @@ var AzureTests = TestDefinitions{
 		Tags: []Tag{AzureCloud, AzureClassicProvider, CS},
 		Dir:  "classic-azure-cs-webserver",
 		Options: integration.ProgramTestOptions{
+			Config: map[string]string{
+				"vmSize": "Standard_A1_v2", // The test subscription has no quota for the default size.
+			},
 			ExtraRuntimeValidation: func(t *testing.T, stack integration.RuntimeValidationStackInfo) {
 				helpers.AssertHTTPResult(t, stack.Outputs["IpAddress"].(string), nil, func(body string) bool {
 					return assert.Contains(t, body, "Hello, World")
@@ -55,6 +58,7 @@ var AzureTests = TestDefinitions{
 			Config: map[string]string{
 				"username": "webmaster",
 				"password": "Password1234!",
+				"vmSize":   "Standard_A1_v2", // The test subscription has no quota for the default size.
 			},
 		},
 	},
@@ -66,6 +70,9 @@ var AzureTests = TestDefinitions{
 		Tags: []Tag{AzureCloud, AzureClassicProvider, Python},
 		Dir:  "classic-azure-py-vm-scaleset",
 		Options: integration.ProgramTestOptions{
+			Config: map[string]string{
+				"vmSize": "Standard_DS1_v2", // The test subscription has no quota for the default size.
+			},
 			ExtraRuntimeValidation: func(t *testing.T, stack integration.RuntimeValidationStackInfo) {
 				helpers.AssertHTTPResult(t, stack.Outputs["public_address"].(string), nil, func(body string) bool {
 					return assert.Contains(t, body, "nginx")
@@ -81,6 +88,9 @@ var AzureTests = TestDefinitions{
 		Tags: []Tag{AzureCloud, AzureClassicProvider, TS},
 		Dir:  "classic-azure-ts-vm-scaleset",
 		Options: integration.ProgramTestOptions{
+			Config: map[string]string{
+				"vmSize": "Standard_DS1_v2", // The test subscription has no quota for the default size.
+			},
 			ExtraRuntimeValidation: func(t *testing.T, stack integration.RuntimeValidationStackInfo) {
 				helpers.AssertHTTPResult(t, stack.Outputs["publicAddress"].(string), nil, func(body string) bool {
 					return assert.Contains(t, body, "nginx")
