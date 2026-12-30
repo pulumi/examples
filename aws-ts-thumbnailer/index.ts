@@ -41,7 +41,8 @@ bucket.onObjectCreated("onNewVideo", new aws.lambda.CallbackFunction<aws.s3.Buck
 
         for (const record of bucketArgs.Records) {
             console.log(`*** New video: file ${record.s3.object.key} was uploaded at ${record.eventTime}.`);
-            const file = record.s3.object.key;
+            // S3 encodes the name: "my cat.mp4" is "my+cat.mp4" in the event.
+            const file = decodeURIComponent(record.s3.object.key.replace(/\+/g, " "));
 
             const thumbnailFile = file.substring(0, file.indexOf("_")) + ".jpg";
             const framePos = file.substring(file.indexOf("_")+1, file.indexOf(".")).replace("-", ":");
