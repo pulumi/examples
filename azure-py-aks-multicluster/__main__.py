@@ -5,7 +5,6 @@ from pulumi_azure_native import resources, containerservice
 import pulumi_azuread as ad
 
 config = pulumi.Config()
-password = config.get_secret("password")
 ssh_public_key = config.require("sshPublicKey")
 location = config.get("location") or "eastus"
 
@@ -16,12 +15,11 @@ ad_app = ad.Application(
     display_name="my-aks-multicluster",
 )
 
-ad_sp = ad.ServicePrincipal("aksSp", application_id=ad_app.application_id)
+ad_sp = ad.ServicePrincipal("aksSp", client_id=ad_app.client_id)
 
 ad_sp_password = ad.ServicePrincipalPassword(
     "aksSpPassword",
     service_principal_id=ad_sp.id,
-    value=password,
     end_date="2099-01-01T00:00:00Z",
 )
 
@@ -30,13 +28,13 @@ aks_cluster_configs = [
         "name": "east",
         "location": "eastus",
         "node_count": 2,
-        "node_size": containerservice.ContainerServiceVMSizeTypes.STANDARD_D2_V2,
+        "node_size": "Standard_D2als_v7",
     },
     {
         "name": "west",
         "location": "westus",
         "node_count": 2,
-        "node_size": containerservice.ContainerServiceVMSizeTypes.STANDARD_D2_V2,
+        "node_size": "Standard_D2als_v7",
     },
 ]
 
@@ -56,7 +54,7 @@ for cluster_config in aks_cluster_configs:
             ),
         ),
         service_principal_profile=containerservice.ManagedClusterServicePrincipalProfileArgs(
-            client_id=ad_app.application_id, secret=ad_sp_password.value
+            client_id=ad_app.client_id, secret=ad_sp_password.value
         ),
         location=cluster_config["location"],
         agent_pool_profiles=[
@@ -68,7 +66,6 @@ for cluster_config in aks_cluster_configs:
             )
         ],
         dns_prefix="{}-kube".format(pulumi.get_stack()),
-        kubernetes_version="1.26.3",
     )
     cluster_names.append(cluster.name)
 

@@ -15,7 +15,8 @@ const counterTable = new aws.dynamodb.Table("counterTable", {
 });
 
 const getHandler = new aws.lambda.CallbackFunction("GET", {
-    policies: [aws.iam.ManagedPolicy.AWSLambdaVPCAccessExecutionRole, aws.iam.ManagedPolicy.LambdaFullAccess],
+    runtime: aws.lambda.Runtime.NodeJS24dX,
+    policies: [aws.iam.ManagedPolicy.AWSLambdaBasicExecutionRole],
     callback: async (ev, ctx) => {
         const { DynamoDBClient } = require("@aws-sdk/client-dynamodb");
         const { DynamoDBDocument } = require("@aws-sdk/lib-dynamodb");
@@ -50,6 +51,19 @@ const getHandler = new aws.lambda.CallbackFunction("GET", {
     },
 });
 
+// Let the function read and write the counts in the table.
+const tableAccess = new aws.iam.RolePolicy("tableAccess", {
+    role: getHandler.roleInstance!,
+    policy: {
+        Version: "2012-10-17",
+        Statement: [{
+            Effect: "Allow",
+            Action: ["dynamodb:GetItem", "dynamodb:PutItem"],
+            Resource: counterTable.arn,
+        }],
+    },
+});
+
 // Create an API endpoint
 const endpoint = new apigateway.RestAPI("hello-world", {
     routes: [{
@@ -57,6 +71,7 @@ const endpoint = new apigateway.RestAPI("hello-world", {
         method: "GET",
         eventHandler: getHandler,
     }],
-});
+}, { dependsOn: tableAccess });
 
 exports.endpoint = endpoint.url;
+exports.functionName = getHandler.name;

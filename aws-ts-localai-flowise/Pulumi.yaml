@@ -5,7 +5,7 @@ description: A TypeScript program to deploy a Kubernetes cluster on AWS
 config:
   aws:region: eu-central-1
   desiredClusterSize: "3"
-  eksNodeInstanceType: m4.4xlarge
+  eksNodeInstanceType: t3.large
   maxClusterSize: "6"
   minClusterSize: "3"
   vpcNetworkCidr: 10.0.0.0/24
@@ -31,7 +31,7 @@ template:
       default: 3
     eksNodeInstanceType:
       description: The EC2 instance type for the EKS nodes
-      default: t3.medium
+      default: t3.large
     vpcNetworkCidr:
       description: The CIDR block for the VPC
       default: 10.0.0.0/16

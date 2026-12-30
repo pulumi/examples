@@ -17,12 +17,6 @@ The [Random package](https://www.pulumi.com/registry/packages/random/api-docs/) 
    pulumi stack init dev
    ```
 
-1. Install required plugins:
-
-   ```bash
-   pulumi plugin install resource random 4.3.1
-   ```
-
 1. Run `pulumi up` to preview and deploy changes. After the preview is shown you will be prompted if you want to continue or not.
 
    ```bash

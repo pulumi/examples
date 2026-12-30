@@ -20,8 +20,13 @@ from service_deployment import ServiceDeployment
 config = pulumi.Config()
 isMinikube = config.get_bool("isMinikube")
 
-ServiceDeployment("redis-leader", image="redis", ports=[6379])
-ServiceDeployment("redis-replica", image="pulumi/guestbook-redis-replica", ports=[6379])
+redis_leader = ServiceDeployment("redis-leader", image="redis:8.2", ports=[6379])
+ServiceDeployment(
+    "redis-replica",
+    image="redis:8.2",
+    args=["redis-server", "--replicaof", redis_leader.service.metadata.name, "6379"],
+    ports=[6379],
+)
 frontend = ServiceDeployment(
     "frontend",
     image="pulumi/guestbook-php-redis",

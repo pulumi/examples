@@ -6,12 +6,13 @@ import * as pulumi from "@pulumi/pulumi";
 const config = new pulumi.Config();
 
 const redisLeader = new k8sjs.ServiceDeployment("redis-leader", {
-    image: "redis",
+    image: "redis:8.2",
     ports: [6379],
 });
 
 const redisReplica = new k8sjs.ServiceDeployment("redis-replica", {
-    image: "pulumi/guestbook-redis-replica",
+    image: "redis:8.2",
+    args: ["redis-server", "--replicaof", redisLeader.service.metadata.name, "6379"],
     ports: [6379],
 });
 

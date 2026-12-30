@@ -43,11 +43,12 @@ const apiGatewayRole = new aws.iam.Role("api-gateway-role",
                 },
             ],
         },
-        managedPolicyArns: [
-            "arn:aws:iam::aws:policy/AmazonEventBridgeFullAccess",
-        ],
     },
 );
+const apiGatewayRolePolicy = new aws.iam.RolePolicyAttachment("api-gateway-role-policy", {
+    role: apiGatewayRole.name,
+    policyArn: "arn:aws:iam::aws:policy/AmazonEventBridgeFullAccess",
+});
 
 // Create an API Gateway integration to forward requests to EventBridge.
 const integration = new aws.apigatewayv2.Integration("integration", {
@@ -68,7 +69,7 @@ const integration = new aws.apigatewayv2.Integration("integration", {
         DetailType: "my-detail-type",
         Detail: "$request.body",
     },
-});
+}, { dependsOn: [apiGatewayRolePolicy] });
 
 // Finally, define the route.
 const route = new aws.apigatewayv2.Route("route", {
@@ -79,6 +80,7 @@ const route = new aws.apigatewayv2.Route("route", {
 
 // Create a Lambda function handler with permission to log to CloudWatch.
 const lambda = new aws.lambda.CallbackFunction("lambda", {
+    runtime: aws.lambda.Runtime.NodeJS24dX,
     policies: [aws.iam.ManagedPolicy.CloudWatchLogsFullAccess],
     callback: async (event: any) => {
 
@@ -105,3 +107,6 @@ const lambdaPermission = new aws.lambda.Permission("lambda-permission", {
 
 // Export the API Gateway URL to give us something to POST to.
 export const url = pulumi.interpolate`${api.apiEndpoint}/${stage.name}`;
+
+// Export the name of the Lambda function, to find its logs.
+export const functionName = lambda.name;

@@ -4,13 +4,13 @@
         "@types/jest": "29.5.14",
         "@types/node": "22.13.14",
         "ts-jest": "29.3.0",
+        "ts-node": "10.9.2",
         "typescript": "5.8.2"
     },
     "dependencies": {
-        "@pulumi/aws": "7.23.0",
-        "@pulumi/awsx": "2.22.0",
-        "@pulumi/pulumi": "3.228.0",
-        "node-fetch": "^3.0.0"
+        "@pulumi/aws": "7.58.0",
+        "@pulumi/awsx": "3.17.0",
+        "@pulumi/pulumi": "3.284.0"
     },
     "scripts": {
         "test": "jest"

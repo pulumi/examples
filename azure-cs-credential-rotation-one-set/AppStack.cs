@@ -84,11 +84,11 @@ internal class AppStack : Stack
             },
         });
 
-        var storageKey = ListStorageAccountKeys.Invoke(new ListStorageAccountKeysInvokeArgs
+        var storageKey = Output.CreateSecret(ListStorageAccountKeys.Invoke(new ListStorageAccountKeysInvokeArgs
         {
             AccountName = storageAccount.Name,
             ResourceGroupName = resourceGroup.Name
-        }).Apply(t => t.Keys[0].Value);
+        }).Apply(t => t.Keys[0].Value));
 
         var functionApp = new WebApp("functionApp", new WebAppArgs
         {

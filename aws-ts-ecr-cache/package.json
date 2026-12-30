@@ -1,6 +1,6 @@
 {
   "name": "aws-ts-ecr-cache",
-  "description": "a Pulumi program that creates ECR repositories with pull-through cache rules for Docker Hub and Google Container Registry.",
+  "description": "a Pulumi program that creates ECR repositories with pull-through cache rules for Docker Hub, the Kubernetes registry, GitHub, and GitLab.",
   "main": "index.ts",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"

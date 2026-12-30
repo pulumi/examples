@@ -62,7 +62,7 @@ function buildContainerApp({ cosmosAccount, database, container, opts }: GlobalC
                     },
                 },
             ],
-            ipAddressType: "public",
+            ipAddressType: "Public",
             dnsNameLabel: `acishop-${location}`,
         }, { deleteBeforeReplace: true, ...opts });
 

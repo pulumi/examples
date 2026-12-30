@@ -50,13 +50,13 @@ export function requireRdsInstanceType(
     };
 }
 
-export function requireRdsVolumesGp2(
+export function requireRdsVolumesGp3(
     name: string,
     enforcementLevel: EnforcementLevel,
 ): ResourceValidationPolicy {
     return {
         name: name,
-        description: "RDS StorageType Should be gp2",
+        description: "RDS StorageType Should be gp3",
         enforcementLevel: enforcementLevel,
         validateResource: [
             validateResourceOfType(
@@ -64,10 +64,10 @@ export function requireRdsVolumesGp2(
                 (instance, args, reportViolation) => {
                     if (
                         instance.storageType !== undefined &&
-                        instance.storageType !== "gp2"
+                        instance.storageType !== "gp3"
                     ) {
                         reportViolation(
-                            "RDS Instance should use gp2 storage type",
+                            "RDS Instance should use gp3 storage type",
                         );
                     }
                 },

@@ -16,6 +16,7 @@ This sample uses the following AWS products:
 1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/)
 2. [Configure AWS credentials](https://www.pulumi.com/docs/intro/cloud-providers/aws/setup/)
 3. [Install Python](https://www.pulumi.com/docs/intro/languages/python/)
+4. [Install version 2 of the AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
 
 ## Deploying the example
 
@@ -45,8 +46,6 @@ This sample uses the following AWS products:
     pulumi up
     ```
 
-1.  To view the runtime logs of the Lambda function, use the `pulumi logs` command. To get a log stream, use `pulumi logs --follow`.
-
 ### Test the endpoints
 
 Use a HTTP tool like `curl` or [`httpie`](https://github.com/httpie/httpie) (`pip3 install httpie`) to query the API Gateway endpoints using the Pulumi stack outputs.
@@ -66,6 +65,12 @@ http $(pulumi stack output apigatewayv2-http-endpoint)
 ```
 
 Output should include `"Cheers from AWS Lambda!!"`.
+
+To view the runtime logs of the Lambda function, use the `aws logs tail` command. To get a log stream, add `--follow`.
+
+```bash
+aws logs tail "/aws/lambda/$(pulumi stack output function-name)" --region $(pulumi config get aws:region)
+```
 
 ## Cleaning up
 

@@ -1,6 +1,7 @@
 // Copyright 2016-2025, Pulumi Corporation.  All rights reserved.
 
-import * as insights from "@pulumi/azure-native/insights";
+import * as applicationinsights from "@pulumi/azure-native/applicationinsights";
+import * as operationalinsights from "@pulumi/azure-native/operationalinsights";
 import * as pulumi from "@pulumi/pulumi";
 import * as resource from "@pulumi/azure-native/resources";
 import * as sql from "@pulumi/azure-native/sql";
@@ -43,18 +44,22 @@ const blob = new storage.Blob("blob", {
 
 const codeBlobUrl = getSASToken(storageAccount.name, storageContainer.name, blob.name, resourceGroup.name);
 
-const appInsights = new insights.Component("ai", {
+const workspace = new operationalinsights.Workspace("workspace", {
+    resourceGroupName: resourceGroup.name,
+});
+
+const appInsights = new applicationinsights.Component("ai", {
     resourceGroupName: resourceGroup.name,
     kind: "web",
-    ingestionMode: "ApplicationInsights",
-    applicationType: insights.ApplicationType.Web,
+    applicationType: applicationinsights.ApplicationType.Web,
+    workspaceResourceId: workspace.id,
 });
 
 const username = "pulumi";
 
 // Get the password to use for SQL from config.
 const config = new pulumi.Config();
-const pwd = config.require("sqlPassword");
+const pwd = config.requireSecret("sqlPassword");
 
 const sqlServer = new sql.Server("sqlserver", {
     resourceGroupName: resourceGroup.name,
@@ -77,12 +82,8 @@ const app = new web.WebApp("webapp", {
     siteConfig: {
         appSettings: [
             {
-                name: "APPINSIGHTS_INSTRUMENTATIONKEY",
-                value: appInsights.instrumentationKey,
-            },
-            {
                 name: "APPLICATIONINSIGHTS_CONNECTION_STRING",
-                value: pulumi.interpolate`InstrumentationKey=${appInsights.instrumentationKey}`,
+                value: appInsights.connectionString,
             },
             {
                 name: "ApplicationInsightsAgent_EXTENSION_VERSION",
@@ -96,8 +97,8 @@ const app = new web.WebApp("webapp", {
         connectionStrings: [{
             name: "db",
             connectionString:
-                pulumi.all([sqlServer.name, database.name]).apply(([server, db]) =>
-                    `Server=tcp:${server}.database.windows.net;initial catalog=${db};user ID=${username};password=${pwd};Min Pool Size=0;Max Pool Size=30;Persist Security Info=true;`),
+                pulumi.all([sqlServer.name, database.name, pwd]).apply(([server, db, password]) =>
+                    `Server=tcp:${server}.database.windows.net;initial catalog=${db};user ID=${username};password=${password};Min Pool Size=0;Max Pool Size=30;Persist Security Info=true;`),
             type: web.ConnectionStringType.SQLAzure,
         }],
     },
@@ -124,5 +125,5 @@ function getSASToken(storageAccountName: pulumi.Input<string>,
         contentEncoding: "deflate",
     });
     const token = blobSAS.apply(x => x.serviceSasToken);
-    return pulumi.interpolate `https://${storageAccountName}.blob.core.windows.net/${storageContainerName}/${blobName}?${token}`;
+    return pulumi.secret(pulumi.interpolate `https://${storageAccountName}.blob.core.windows.net/${storageContainerName}/${blobName}?${token}`);
 }

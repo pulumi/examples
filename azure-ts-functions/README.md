@@ -47,7 +47,7 @@ Starting point for building serverless applications hosted in Azure Functions.
     Updating (dev):
     ...
     Resources:
-        + 8 created
+        + 7 created
     Duration: 1m18s
     ```
 

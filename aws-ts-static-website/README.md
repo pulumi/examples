@@ -85,8 +85,6 @@ const contentFile = new aws.s3.BucketObject(
     relativeFilePath,
     {
         key: relativeFilePath,
-
-        acl: "public-read",
         bucket: contentBucket,
         contentType: mime.getType(filePath) || undefined,
         source: new pulumi.asset.FileAsset(filePath),
@@ -181,7 +179,7 @@ and `www.${targetDomain}` when includeWWW is set to true.
 
 ## Preview behavior and apply checklist
 
-This repo includes `Pulumi.preview.yaml` with safe preview defaults so you can run `pulumi preview` without real domains or secrets. During preview, some values are stubbed and DNS lookups may be skipped. Before running `pulumi up`, set real config values:
+During a preview, the program does not look up the domain in Route53, so `pulumi preview` also works with a domain that you do not own. Before running `pulumi up`, set real config values:
 
 ```
 pulumi config set aws-ts-static-website:targetDomain <your-domain>

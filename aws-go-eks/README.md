@@ -10,7 +10,7 @@ This example creates an AWS EKS Cluster and deploys a sample container applicati
 1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/)
 2. [Configure AWS credentials](https://www.pulumi.com/docs/intro/cloud-providers/aws/setup/)
 3. [Install Go](https://www.pulumi.com/docs/intro/languages/go/)
-4. [Install `aws-iam-authenticator`](https://docs.aws.amazon.com/eks/latest/userguide/install-aws-iam-authenticator.html)
+4. [Install the AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
 5. [Install `kubectl`](https://kubernetes.io/docs/tasks/tools/install-kubectl/)
 
 ## Deploying the example

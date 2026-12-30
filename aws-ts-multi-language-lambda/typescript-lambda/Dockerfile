@@ -1,11 +1,11 @@
-FROM node:alpine@sha256:6eae672406a2bc8ed93eab6f9f76a02eb247e06ba82b2f5032c0a4ae07e825ba AS base
+FROM node:24.24.0-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS base
 WORKDIR /app
 
 FROM base AS install
 
 RUN mkdir -p /tmp/install
 COPY package*.json /tmp/install
-RUN cd /tmp/install && npm ci
+RUN cd /tmp/install && npm install
 
 FROM base AS build
 

@@ -20,6 +20,7 @@ namespace app
 {
     public class Counter
     {
+        [DynamoDBHashKey]
         public string Id { get; set; }
         public Int32 Count { get; set; }
     }
@@ -45,8 +46,10 @@ namespace app
                 AWSConfigsDynamoDB.Context.TypeMappings[typeof(Counter)] = new Amazon.Util.TypeMapping(typeof(Counter), tableName);
             }
 
-            var config = new DynamoDBContextConfig { Conversion = DynamoDBEntryConversion.V2 };
-            this.DDBContext = new DynamoDBContext(new AmazonDynamoDBClient(), config);
+            this.DDBContext = new DynamoDBContextBuilder()
+                .WithDynamoDBClient(() => new AmazonDynamoDBClient())
+                .ConfigureContext(config => config.Conversion = DynamoDBEntryConversion.V2)
+                .Build();
         }
 
         /// <summary>

@@ -58,20 +58,21 @@ This example deploys an Azure Virtual Machine and provisions a Minecraft server.
 
     ```
         Type                                              Name                    Status
-    +   pulumi:pulumi:Stack                               azure-py-webserver-dev  created
-    +   ├─ azure-native:resources:ResourceGroup           server-rg               created
+    +   pulumi:pulumi:Stack                               azure-py-minecraft-dev  created
+    +   ├─ azure-native:resources:ResourceGroup           minecraft               created
     +   ├─ azure-native:network:VirtualNetwork            server-network          created
     +   ├─ azure-native:network:PublicIPAddress           server-ip               created
+    +   ├─ azure-native:network:NetworkSecurityGroup      server-nsg              created
     +   ├─ azure-native:network:NetworkInterface          server-nic              created
     +   ├─ azure-native:compute:VirtualMachine            server-vm               created
-    +   ├─ pulumi-python:dynamic:Resource                 config                  created
-    +   └─ pulumi-python:dynamic:Resource                 install                 created
+    +   ├─ command:remote:CopyToRemote                    config                  created
+    +   └─ command:remote:Command                         install                 created
 
     Outputs:
     Minecraft Server IP Address: "40.112.182.143"
 
     Resources:
-        + 8 created
+        + 9 created
 
     Duration: 7m6s
     ```
@@ -79,7 +80,7 @@ This example deploys an Azure Virtual Machine and provisions a Minecraft server.
 1. Get the IP address of the newly-created instance from the stack's outputs:
 
     ```bash
-    pulumi stack output public_ip
+    pulumi stack output "Minecraft Server IP Address"
     ```
 
 1. Check to see that your server is running by adding the server to the Minecraft client.

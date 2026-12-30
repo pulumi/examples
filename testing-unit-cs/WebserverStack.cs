@@ -32,17 +32,17 @@ public class WebserverStack : Stack
                     new GetAmiFilterInputArgs
                     {
                         Name = "name",
-                        Values = "ubuntu/images/hvm-ssd/ubuntu-bionic-18.04-amd64-server-*",
+                        Values = "ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-*",
                     }
                 }
             })
             .Apply(ami => ami.Id);
 
-        // var userData = "#!/bin/bash echo \"Hello, World!\" > index.html nohup python -m SimpleHTTPServer 80 &";
+        // var userData = "#!/bin/bash\necho \"Hello, World!\" > index.html\nnohup python3 -m http.server 80 &";
 
         var server = new Instance("web-server-www", new InstanceArgs
         {
-            InstanceType = "t2.micro",
+            InstanceType = "t3.micro",
             VpcSecurityGroupIds = { group.Id }, // reference the group object above
             Ami = amiId,
             // Comment out to fail a test:

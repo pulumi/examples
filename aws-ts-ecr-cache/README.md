@@ -3,7 +3,7 @@
 
 # AWS ECR pull-through cache with Pulumi
 
-This Pulumi project creates AWS Elastic Container Registry (ECR) repositories with pull-through cache rules for Docker Hub, GitHub Container Registry, and GitLab Container Registry. It also sets up AWS Secrets Manager secrets to store credentials for Docker Hub, GitHub, and GitLab.
+This Pulumi project creates AWS Elastic Container Registry (ECR) repositories with pull-through cache rules for Docker Hub, the Kubernetes registry, GitHub Container Registry, and GitLab Container Registry. It also sets up AWS Secrets Manager secrets to store credentials for Docker Hub, GitHub, and GitLab.
 
 ## Prerequisites
 
@@ -25,7 +25,7 @@ This Pulumi project creates AWS Elastic Container Registry (ECR) repositories wi
     pulumi config set aws:region <your-aws-region>
     ```
 
-1.  Configure credentials for each registry you want to cache. Each registry is optional; a cache rule is created only for the registries whose username is set.
+1.  Configure credentials for each registry you want to cache. Each of these registries is optional; a cache rule is created only for those whose username is set. The Kubernetes registry needs no credentials and always gets a cache rule.
 
     Docker Hub — to get your access token, log in to Docker Hub, navigate to [Account Settings](https://hub.docker.com/settings/security), and create a new access token:
 
@@ -67,6 +67,7 @@ This Pulumi project creates AWS Elastic Container Registry (ECR) repositories wi
 
 - **Pull-Through Cache Rules**:
   - `dockerHubCacheRule`: Pull-through cache rule for Docker Hub (if `dockerHubUsername` is set).
+  - `k8sCacheRule`: Pull-through cache rule for the Kubernetes registry, `registry.k8s.io`.
   - `githubCacheRule`: Pull-through cache rule for GitHub Container Registry (if `gitHubUsername` is set).
   - `gitLabCacheRule`: Pull-through cache rule for GitLab Container Registry (if `gitLabUsername` is set).
 

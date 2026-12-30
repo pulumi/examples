@@ -1,6 +1,13 @@
 name: azure-fs-appservice
 description: Creates Azure App Service with SQL Database and Application Insights
 runtime: dotnet
+config:
+  # Azure adds alert resources to the resource group of Application Insights.
+  # By default, the provider does not delete a resource group that contains them.
+  azure:features:
+    value:
+      resourceGroup:
+        preventDeletionIfContainsResources: false
 template:
   config:
     sqlPassword:

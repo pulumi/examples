@@ -1,17 +1,11 @@
 // Copyright 2016-2025, Pulumi Corporation.  All rights reserved.
 
 import * as pulumi from "@pulumi/pulumi";
-import * as random from "@pulumi/random";
 import * as tls from "@pulumi/tls";
 
 const config = new pulumi.Config();
 
-export const k8sVersion = config.get("k8sVersion") || "1.26.3";
-
-export const password = config.get("password") || new random.RandomPassword("pw", {
-    length: 20,
-    special: true,
-}).result;
+export const k8sVersion = config.get("k8sVersion");
 
 export const generatedKeyPair = new tls.PrivateKey("ssh-key", {
     algorithm: "RSA",
@@ -24,4 +18,4 @@ export const sshPublicKey = config.get("sshPublicKey") || generatedKeyPair.publi
 
 export const nodeCount = config.getNumber("nodeCount") || 2;
 
-export const nodeSize = config.get("nodeSize") || "Standard_D2_v2";
+export const nodeSize = config.get("nodeSize") || "Standard_D2als_v7";

@@ -39,7 +39,7 @@ lambda_function = aws.lambda_.Function(
             ".": pulumi.FileArchive("./app"),
         }
     ),
-    runtime="nodejs12.x",
+    runtime="nodejs24.x",
     role=lambda_role.arn,
     handler="index.handler",
 )
@@ -62,3 +62,6 @@ apigw = aws.apigatewayv2.Api(
 
 # Export the API endpoint for easy access
 pulumi.export("endpoint", apigw.api_endpoint)
+
+# Export the name of the Lambda function, to find its logs
+pulumi.export("function_name", lambda_function.name)

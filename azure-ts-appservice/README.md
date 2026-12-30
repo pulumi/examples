@@ -56,7 +56,7 @@ with App Service.
     Updating (dev):
     ...
     Resources:
-        + 10 created
+        + 11 created
     Duration: 1m14s
     ```
 

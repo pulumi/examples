@@ -10,7 +10,7 @@ This example deploys an EKS Kubernetes cluster inside an AWS VPC with proper Nod
 1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/)
 2. [Configure AWS credentials](https://www.pulumi.com/docs/intro/cloud-providers/aws/setup/)
 3. [Install Python](https://www.pulumi.com/docs/intro/languages/python/)
-4. *Optional for K8s auth:* [Install `iam-authenticator`](https://docs.aws.amazon.com/eks/latest/userguide/install-aws-iam-authenticator.html)
+4. *Optional for K8s auth:* [Install the AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
 
 ## Deploying the example
 
@@ -56,7 +56,6 @@ This example deploys an EKS Kubernetes cluster inside an AWS VPC with proper Nod
     +   ├─ aws:iam:RolePolicyAttachment   eks-workernode-policy-attachment    created
     +   ├─ aws:iam:RolePolicyAttachment   eks-cni-policy-attachment           created
     +   ├─ aws:iam:RolePolicyAttachment   ec2-container-ro-policy-attachment  created
-    +   ├─ aws:iam:RolePolicyAttachment   eks-service-policy-attachment       created
     +   ├─ aws:iam:RolePolicyAttachment   eks-cluster-policy-attachment       created
     +   ├─ aws:ec2:InternetGateway        vpc-ig                              created
     +   ├─ aws:ec2:Subnet                 vpc-sn-1                            created
@@ -72,7 +71,7 @@ This example deploys an EKS Kubernetes cluster inside an AWS VPC with proper Nod
         cluster-name: "eks-cluster-96b87e8"
 
     Resources:
-        + 18 created
+        + 17 created
 
     Duration: 14m15s
     ```

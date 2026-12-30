@@ -11,6 +11,8 @@ Companion to the tutorial [Provision containers on AWS](https://www.pulumi.com/d
 2. [Configure AWS credentials](https://www.pulumi.com/docs/intro/cloud-providers/aws/setup/)
 3. [Install Node.js](https://www.pulumi.com/docs/intro/languages/javascript/)
 4. [Install Docker](https://docs.docker.com/get-docker/) and make sure it is running
+5. [Install version 2 of the AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
+6. [Install `jq`](https://jqlang.org/download/)
 
 ## Deploying the example
 
@@ -49,11 +51,11 @@ Note: some values in this example will be different from run to run. These value
     ```
     Current stack outputs (1)
         OUTPUT                  VALUE
-        hostname                http://***.elb.us-west-2.amazonaws.com
+        frontendURL             http://***.elb.us-west-2.amazonaws.com
     ```
 
     ```bash
-    curl $(pulumi stack output hostname)
+    curl $(pulumi stack output frontendURL)
     ```
 
     ```
@@ -66,15 +68,15 @@ Note: some values in this example will be different from run to run. These value
     </body></html>
     ```
 
-1.  To view the runtime logs from the container, use the `pulumi logs` command. To get a log stream, use `pulumi logs --follow`.
+1.  To view the runtime logs from the container, use the `aws logs tail` command with the name of the log group. To get a log stream, add `--follow`.
 
     ```bash
-    pulumi logs --follow
+    LOG_GROUP=$(pulumi stack export | jq -r '.deployment.resources[] | select(.type == "aws:cloudwatch/logGroup:LogGroup") | .outputs.name')
+    aws logs tail "$LOG_GROUP" --region $(pulumi config get aws:region) --follow
     ```
 
     ```
-    Collecting logs for stack aws-ts-containers-dev since 2018-05-22T14:25:46.000-07:00.
-    2018-05-22T15:33:22.057-07:00[                  pulumi-nginx] 172.31.13.248 - - [22/May/2018:22:33:22 +0000] "GET / HTTP/1.1" 200 189 "-" "curl/7.54.0" "-"
+    ... 172.31.13.248 - - [22/May/2018:22:33:22 +0000] "GET / HTTP/1.1" 200 189 "-" "curl/7.54.0" "-"
     ```
 
 ## Cleaning up

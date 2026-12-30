@@ -100,12 +100,8 @@ class AppServiceStack : Stack
                         Value = codeBlobUrl,
                     },
                     new NameValuePairArgs{
-                        Name = "APPINSIGHTS_INSTRUMENTATIONKEY",
-                        Value = appInsights.InstrumentationKey
-                    },
-                    new NameValuePairArgs{
                         Name = "APPLICATIONINSIGHTS_CONNECTION_STRING",
-                        Value = appInsights.InstrumentationKey.Apply(key => $"InstrumentationKey={key}"),
+                        Value = appInsights.ConnectionString,
                     },
                     new NameValuePairArgs{
                         Name = "ApplicationInsightsAgent_EXTENSION_VERSION",
@@ -149,7 +145,7 @@ class AppServiceStack : Stack
             ContentEncoding = "deflate",
         }).Apply(blobSAS => blobSAS.ServiceSasToken);
 
-        return Output.Format($"https://{account.Name}.blob.core.windows.net/{container.Name}/{blob.Name}?{serviceSasToken}");
+        return Output.CreateSecret(Output.Format($"https://{account.Name}.blob.core.windows.net/{container.Name}/{blob.Name}?{serviceSasToken}"));
     }
 
     [Output] public Output<string> Endpoint { get; set; }

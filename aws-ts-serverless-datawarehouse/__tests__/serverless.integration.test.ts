@@ -1,8 +1,8 @@
 // Copyright 2016-2025, Pulumi Corporation.  All rights reserved.
 
-import * as athena from "athena-client";
 import { PulumiRunner } from "../testing/integration";
 import { resolve } from "path";
+import { runAthenaQuery } from "../utils";
 
 jest.setTimeout(360000);
 
@@ -48,22 +48,15 @@ test("WithStreamingInput integrtion test", async () => {
 
 const verifyRecordsInTable = async (db: string, table: string, bucket: string) => {
     const bucketUri = `s3://${bucket}`;
-    const clientConfig = {
-        bucketUri,
-    };
-    const awsConfig = {
-        region,
-    };
-    const athenaClient = athena.createClient(clientConfig, awsConfig);
 
     let didFindResults = false;
     const query = `select * from ${db}.${table} limit 10;`;
     console.log(query);
     let retry = 0;
     while (retry < 5) {
-        const result = await athenaClient.execute(query).toPromise();
-        console.log(JSON.stringify(result));
-        if (result.records.length > 0) {
+        const rows = await runAthenaQuery(query, bucketUri, region);
+        console.log(JSON.stringify(rows));
+        if (rows.length > 0) {
             didFindResults = true;
             break;
         } else {

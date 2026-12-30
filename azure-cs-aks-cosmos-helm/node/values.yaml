@@ -1,0 +1,6 @@
+serviceType: ClusterIP
+
+externaldb:
+  # The name of a secret that has the connection to MongoDB in the keys `host`, `port`, `username`,
+  # `password` (URI-encoded), `database` and `options`.
+  secretName: ""

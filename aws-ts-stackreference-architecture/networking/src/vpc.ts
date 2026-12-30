@@ -1,6 +1,7 @@
 // Copyright 2016-2026, Pulumi Corporation.  All rights reserved.
 import * as aws from "@pulumi/aws";
 import { ComponentResource, ComponentResourceOptions, Input, Output } from "@pulumi/pulumi";
+import { Address4 } from "ip-address";
 
 export interface VpcArgs {
     description: string;
@@ -18,8 +19,6 @@ export interface VpcArgs {
 
 export class Vpc extends ComponentResource {
     vpc: aws.ec2.Vpc;
-    privateZone: aws.route53.Zone;
-    dhcpOptionSet: aws.ec2.VpcDhcpOptions;
     internetGateway: aws.ec2.InternetGateway;
     publicSubnets: aws.ec2.Subnet[] = [];
     privateSubnets: aws.ec2.Subnet[] = [];
@@ -28,8 +27,8 @@ export class Vpc extends ComponentResource {
     natGateways: aws.ec2.NatGateway[] = [];
     natElasticIpAddresses: aws.ec2.Eip[] = [];
 
-    flowLogsGroup: aws.cloudwatch.LogGroup;
-    flowLogsRole: aws.iam.Role;
+    flowLogsGroup?: aws.cloudwatch.LogGroup;
+    flowLogsRole?: aws.iam.Role;
 
     private name: string;
     private baseTags: aws.Tags;
@@ -407,26 +406,20 @@ class SubnetDistributor {
      */
     /** @internal */
     private static subnetV4(ipRange: string, newBits: number, netNum: number): string {
-        const ipAddress = require("ip-address");
-        const BigInteger = require("jsbn").BigInteger;
-
-        const ipv4 = new ipAddress.Address4(ipRange);
-        if (!ipv4.isValid()) {
+        if (!Address4.isValid(ipRange)) {
             throw new Error(`Invalid IP address range: ${ipRange}`);
         }
 
+        const ipv4 = new Address4(ipRange);
         const newSubnetMask = ipv4.subnetMask + newBits;
         if (newSubnetMask > 32) {
             throw new Error(`Requested ${newBits} new bits, but ` +
                 `only ${32 - ipv4.subnetMask} are available.`);
         }
 
-        const addressBI = ipv4.bigInteger();
         const newAddressBase = Math.pow(2, 32 - newSubnetMask);
-        const netNumBI = new BigInteger(netNum.toString());
-
-        const newAddressBI = addressBI.add(new BigInteger(newAddressBase.toString()).multiply(netNumBI));
-        const newAddress = ipAddress.Address4.fromBigInteger(newAddressBI).address;
+        const newAddressBI = ipv4.bigInt() + BigInt(newAddressBase) * BigInt(netNum);
+        const newAddress = Address4.fromBigInt(newAddressBI).address;
 
         return `${newAddress}/${newSubnetMask}`;
     }

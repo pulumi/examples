@@ -19,8 +19,8 @@ import * as pulumi from "@pulumi/pulumi";
 // Arguments for the demo app.
 export interface DemoAppArgs {
     provider: k8s.Provider; // Provider resource for the target Kubernetes cluster.
-    imageTag: string; // Tag for the kuard image to deploy.
-    staticAppIP?: pulumi.Input<string>; // Optional static IP to use for the service. (Required for AKS).
+    imageTag: string; // Tag for the podinfo image to deploy.
+    staticAppIP?: pulumi.Input<string>; // Optional static IP to use for the service. (Only for AKS).
 }
 
 export class DemoApp extends pulumi.ComponentResource {
@@ -31,8 +31,8 @@ export class DemoApp extends pulumi.ComponentResource {
                 opts: pulumi.ComponentResourceOptions = {}) {
         super("examples:kubernetes-ts-multicloud:demo-app", name, args, opts);
 
-        // Create the kuard Deployment.
-        const appLabels = {app: "kuard"};
+        // Create the podinfo Deployment.
+        const appLabels = {app: "podinfo"};
         const deployment = new k8s.apps.v1.Deployment(`${name}-demo-app`, {
             spec: {
                 selector: {matchLabels: appLabels},
@@ -42,18 +42,18 @@ export class DemoApp extends pulumi.ComponentResource {
                     spec: {
                         containers: [
                             {
-                                name: "kuard",
-                                image: `gcr.io/kuar-demo/kuard-amd64:${args.imageTag}`,
-                                ports: [{containerPort: 8080, name: "http"}],
+                                name: "podinfo",
+                                image: `ghcr.io/stefanprodan/podinfo:${args.imageTag}`,
+                                ports: [{containerPort: 9898, name: "http"}],
                                 livenessProbe: {
-                                    httpGet: {path: "/healthy", port: "http"},
+                                    httpGet: {path: "/healthz", port: "http"},
                                     initialDelaySeconds: 5,
                                     timeoutSeconds: 1,
                                     periodSeconds: 10,
                                     failureThreshold: 3,
                                 },
                                 readinessProbe: {
-                                    httpGet: {path: "/ready", port: "http"},
+                                    httpGet: {path: "/readyz", port: "http"},
                                     initialDelaySeconds: 5,
                                     timeoutSeconds: 1,
                                     periodSeconds: 10,
@@ -66,21 +66,22 @@ export class DemoApp extends pulumi.ComponentResource {
             },
         }, {provider: args.provider, parent: this});
 
-        // Create a LoadBalancer Service to expose the kuard Deployment.
+        // Create a LoadBalancer Service to expose the podinfo Deployment.
         const service = new k8s.core.v1.Service(`${name}-demo-app`, {
+            // AKS reads the static IP from an annotation.
+            metadata: args.staticAppIP ? {
+                annotations: {"service.beta.kubernetes.io/azure-load-balancer-ipv4": args.staticAppIP},
+            } : undefined,
             spec: {
-                loadBalancerIP: args.staticAppIP, // Required for AKS - automatic LoadBalancer still in preview.
                 selector: appLabels,
-                ports: [{port: 80, targetPort: 8080}],
+                ports: [{port: 80, targetPort: 9898}],
                 type: "LoadBalancer",
             },
         }, {provider: args.provider, parent: this});
 
-        // The address appears in different places depending on the Kubernetes service provider.
-        let address = service.status.loadBalancer.ingress[0].hostname;
-        if (name === "gke" || name === "aks") {
-            address = service.status.loadBalancer.ingress[0].ip;
-        }
+        // Some Kubernetes service providers give a hostname, the others an IP address.
+        const ingress = service.status.loadBalancer.ingress[0];
+        const address = pulumi.all([ingress.hostname, ingress.ip]).apply(([hostname, ip]) => hostname || ip);
 
         this.appUrl = pulumi.interpolate`http://${address}:${service.spec.ports[0].port}`;
 

@@ -1,13 +1,13 @@
 [![Deploy this example with Pulumi](https://www.pulumi.com/images/deploy-with-pulumi/dark.svg)](https://app.pulumi.com/new?template=https://github.com/pulumi/examples/blob/master/azure-py-static-website/README.md#gh-light-mode-only)
 [![Deploy this example with Pulumi](https://get.pulumi.com/new/button-light.svg)](https://app.pulumi.com/new?template=https://github.com/pulumi/examples/blob/master/azure-py-static-website/README.md#gh-dark-mode-only)
 
-# Static website using Azure Blob Storage and CDN
+# Static website using Azure Blob Storage and Front Door
 
 Based on https://github.com/zemien/static-website-ARM-template
 
 This example configures [static website hosting in Azure Storage](https://docs.microsoft.com/en-us/azure/storage/blobs/storage-blob-static-website).
 
-In addition to the Storage itself, a CDN is configured to serve files from the Blob container origin. This may be useful if you need to serve files via HTTPS from a custom domain (not shown in the example).
+In addition to the Storage itself, Azure Front Door is configured as a CDN to serve files from the Blob container origin. This may be useful if you need to serve files via HTTPS from a custom domain (not shown in the example). Front Door charges a [base fee](https://azure.microsoft.com/en-us/pricing/details/frontdoor/) for each hour that it is deployed, even without traffic.
 
 ## Prerequisites
 
@@ -53,7 +53,7 @@ In addition to the Storage itself, a CDN is configured to serve files from the B
     Performing changes:
     ...
     Resources:
-        + 9 created
+        + 11 created
     Duration: 2m52s
     ```
 

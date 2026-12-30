@@ -1,7 +1,8 @@
 plugins {
     id 'java'
-    id 'org.springframework.boot' version '2.6.6'
-    id 'org.springframework.experimental.aot' version '0.11.4'
+    id 'org.springframework.boot' version '4.2.1'
+    id 'io.spring.dependency-management' version '1.1.7'
+    id 'org.graalvm.buildtools.native' version '1.1.21'
 }
 
 group 'com.pulumi.example'
@@ -9,50 +10,32 @@ version '0.0.1-SNAPSHOT'
 
 repositories {
     mavenCentral()
-    maven { url = uri("https://repo.spring.io/release") } // spring experimental
 }
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(11)
+        languageVersion = JavaLanguageVersion.of(25)
     }
 }
 
-def springNativeVersion = "0.11.2"
-
 dependencies {
-    implementation "org.springframework.experimental:spring-native:${springNativeVersion}"
-    implementation("org.springframework.cloud:spring-cloud-starter-function-webflux:3.2.2") {
+    implementation platform("org.springframework.cloud:spring-cloud-dependencies:2026.0.1")
+    implementation("org.springframework.cloud:spring-cloud-starter-function-webflux") {
         exclude (group: 'org.springframework.boot', module: 'spring-boot-starter-logging')
     }
     implementation("org.springframework.cloud:spring-cloud-function-web")
 
-    testImplementation 'org.springframework.boot:spring-boot-starter-test:2.6.5'
-    testImplementation 'org.junit.jupiter:junit-jupiter-api:5.8.1'
-    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.8.1'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
 // Used to run app locally:
 // gradle bootRun
 // curl localhost:8080
-bootRun {
-    systemProperty 'springAot', 'true'
-}
 
 // Used to build the native image locally into a container:
 // gradle bootBuildImage
-// docker run --rm -p 8080:8080 app:1.0-SNAPSHOT
-//
-bootBuildImage {
-    builder = "paketobuildpacks/builder:tiny"
-    environment = [
-            "BP_NATIVE_IMAGE" : "true"
-    ]
-}
-
-springAot {
-    removeSpelSupport = true
-}
+// docker run --rm -p 8080:8080 app:0.0.1-SNAPSHOT
 
 test {
     useJUnitPlatform()
@@ -64,6 +47,8 @@ task packageDistribution(type: Zip) {
     destinationDirectory = layout.buildDirectory.dir('dist')
 
     from 'src/main/function'
-    from 'build/native/nativeCompile/app'
+    from('build/native/nativeCompile/app') {
+        filePermissions { unix('755') } // Gradle 9 sets 644 for all files in an archive
+    }
 }
 

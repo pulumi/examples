@@ -3,7 +3,7 @@
 // Pulumi program to build a docker image with Docker Build Cloud (DBC)
 
 // This Pulumi template is meant to be copied via:
-// $ pulumi new https://github.com/pulumi/examples/tree/master/dockerbuild-ts-dbc
+// $ pulumi new https://github.com/pulumi/examples/tree/master/dockerbuildcloud-ts
 // Once copied to your machine, feel free to edit as needed.
 
 // How to run this program in your terminal:

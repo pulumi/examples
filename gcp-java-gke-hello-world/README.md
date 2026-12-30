@@ -90,12 +90,11 @@ This example deploys a Google Cloud Platform (GCP) [Google Kubernetes Engine (GK
 
     If you visit the FQDN listed in `servicePublicIP` you should land on the NGINX welcome page. Note that it may take a minute or so for the LoadBalancer to become active on GCP.
 
-1. Access the Kubernetes cluster using `kubectl`. To access your new Kubernetes cluster using `kubectl`, set up the `kubeconfig` file and download `kubectl`. Leverage the Pulumi stack output in the CLI, as Pulumi facilitates exporting these objects for us:
+1. Access the Kubernetes cluster using `kubectl`. To access your new Kubernetes cluster using `kubectl`, set up the `kubeconfig` file and [install `kubectl`](https://kubernetes.io/docs/tasks/tools/). Leverage the Pulumi stack output in the CLI, as Pulumi facilitates exporting these objects for us:
 
     ```bash
     pulumi stack output kubeconfig --show-secrets > kubeconfig
     export KUBECONFIG=$PWD/kubeconfig
-    export KUBERNETES_VERSION=1.11.6 && sudo curl -s -o /usr/local/bin/kubectl https://storage.googleapis.com/kubernetes-release/release/v${KUBERNETES_VERSION}/bin/linux/amd64/kubectl && sudo chmod +x /usr/local/bin/kubectl
 
     kubectl version
     kubectl cluster-info

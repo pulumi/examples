@@ -30,8 +30,8 @@ func main() {
 		isMinikube := conf.GetBool("isMinikube")
 
 		// Redis leader Deployment + Service
-		_, err := NewServiceDeployment(ctx, "redis-leader", &ServiceDeploymentArgs{
-			Image: pulumi.String("redis"),
+		redisLeader, err := NewServiceDeployment(ctx, "redis-leader", &ServiceDeploymentArgs{
+			Image: pulumi.String("redis:8.2"),
 			Ports: pulumi.IntArray{pulumi.Int(6379)},
 		})
 		if err != nil {
@@ -40,7 +40,13 @@ func main() {
 
 		// Redis replica Deployment + Service
 		_, err = NewServiceDeployment(ctx, "redis-replica", &ServiceDeploymentArgs{
-			Image: pulumi.String("pulumi/guestbook-redis-replica"),
+			Args: pulumi.StringArray{
+				pulumi.String("redis-server"),
+				pulumi.String("--replicaof"),
+				redisLeader.Service.Metadata.Name().Elem(),
+				pulumi.String("6379"),
+			},
+			Image: pulumi.String("redis:8.2"),
 			Ports: pulumi.IntArray{pulumi.Int(6379)},
 		})
 		if err != nil {
@@ -61,7 +67,7 @@ func main() {
 
 		if isMinikube {
 			ctx.Export("frontendIP", frontend.Service.Spec.ApplyT(
-				func(spec *corev1.ServiceSpec) *string { return spec.ClusterIP }))
+				func(spec corev1.ServiceSpec) *string { return spec.ClusterIP }))
 		} else {
 			ctx.Export("frontendIP", frontend.FrontendIP)
 		}

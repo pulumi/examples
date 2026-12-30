@@ -60,18 +60,23 @@ Note: some values in this example will be different from run to run. These value
 
     ```
     Previewing update (example):
-        Type                              Name                                      Plan
-    +   pulumi:pulumi:Stack               static-website-example                    create
-    +   ├─ pulumi:providers:aws           east                                      create
-    +   ├─ aws:s3:Bucket                  requestLogs                               create
-    +   ├─ aws:s3:Bucket                  contentBucket                             create
-    +   │  ├─ aws:s3:BucketObject         404.html                                  create
-    +   │  └─ aws:s3:BucketObject         index.html                                create
-    +   ├─ aws:acm:Certificate            certificate                               create
-    +   ├─ aws:route53:Record             ***-validation                            create
-    +   ├─ aws:acm:CertificateValidation  certificateValidation                     create
-    +   ├─ aws:cloudfront:Distribution    cdn                                       create
-    +   └─ aws:route53:Record             ***                                       create
+        Type                                  Name                           Plan
+    +   pulumi:pulumi:Stack                   aws-py-static-website-example  create
+    +   ├─ pulumi:providers:aws               east                           create
+    +   ├─ aws:s3:Bucket                      ***-content                    create
+    +   │  ├─ aws:s3:BucketObject             404.html                       create
+    +   │  └─ aws:s3:BucketObject             index.html                     create
+    +   ├─ aws:s3:BucketWebsiteConfiguration  content-bucket                 create
+    +   ├─ aws:s3:BucketPublicAccessBlock     content-bucket                 create
+    +   ├─ aws:s3:BucketPolicy                content-bucket                 create
+    +   ├─ aws:s3:Bucket                      ***-logs                       create
+    +   ├─ aws:s3:BucketOwnershipControls     requestLogs                    create
+    +   ├─ aws:acm:Certificate                certificate                    create
+    +   ├─ aws:route53:Record                 ***-validation                 create
+    +   ├─ aws:acm:CertificateValidation      certificateValidation          create
+    +   ├─ aws:cloudfront:CachePolicy         cachePolicy                    create
+    +   ├─ aws:cloudfront:Distribution        cdn                            create
+    +   └─ aws:route53:Record                 ***                            create
     ```
 
 1. To see the resources that were created, run `pulumi stack output`:
@@ -110,6 +115,8 @@ Once you're finished experimenting, destroy your stack and remove it to avoid in
 pulumi destroy
 pulumi stack rm
 ```
+
+> **Note:** CloudFront writes its logs to an S3 bucket. If `pulumi destroy` fails because this bucket is not empty, remove its contents in the AWS Console or with the AWS CLI, then try again.
 
 ## Troubleshooting
 
@@ -159,7 +166,7 @@ aws s3 sync ./www/ s3://example-bucket/
 
 ## Preview behavior and apply checklist
 
-This repo includes `Pulumi.preview.yaml` with safe preview defaults so you can run `pulumi preview` without a real domain. During preview, some values are stubbed and DNS lookups may be skipped. Before running `pulumi up`, set real config values:
+The program looks up the domain in Route53, also during a preview. Before running `pulumi preview` or `pulumi up`, set real config values:
 
 ```bash
 pulumi config set aws-py-static-website:targetDomain <your-domain>

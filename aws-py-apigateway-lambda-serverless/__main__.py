@@ -17,7 +17,7 @@ custom_stage_name = "example"
 lambda_func = aws.lambda_.Function(
     "mylambda",
     role=iam.lambda_role.arn,
-    runtime="python3.7",
+    runtime="python3.13",
     handler="hello.handler",
     code=pulumi.AssetArchive({".": pulumi.FileArchive("./hello_lambda")}),
 )
@@ -139,7 +139,7 @@ http_invoke_permission = aws.lambda_.Permission(
 # Export the https endpoint of the running Rest API
 pulumi.export(
     "apigateway-rest-endpoint",
-    stage.invoke_url.apply(lambda url: url + custom_stage_name + "/{proxy+}"),
+    stage.invoke_url.apply(lambda url: url + "/{proxy+}"),
 )
 # See "Outputs" for (Inputs and Outputs)[https://www.pulumi.com/docs/intro/concepts/inputs-outputs/] the usage of the pulumi.Output.all function to do string concatenation
 pulumi.export(
@@ -148,3 +148,5 @@ pulumi.export(
         lambda values: values[0] + "/" + values[1] + "/"
     ),
 )
+# Export the name of the Lambda function, to find its logs
+pulumi.export("function-name", lambda_func.name)

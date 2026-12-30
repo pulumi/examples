@@ -20,6 +20,7 @@ export class ServiceDeployment extends pulumi.ComponentResource {
         const container: k8stypes.core.v1.Container = {
             name,
             image: args.image,
+            args: args.args,
             resources: args.resources || { requests: { cpu: "100m", memory: "100Mi" } },
             env: [{ name: "GET_HOSTS_FROM", value: "dns" }],
             ports: args.ports && args.ports.map(p => ({ containerPort: p })),
@@ -59,6 +60,7 @@ export class ServiceDeployment extends pulumi.ComponentResource {
 
 export interface ServiceDeploymentArgs {
     image: string;
+    args?: pulumi.Input<string>[];
     resources?: k8stypes.core.v1.ResourceRequirements;
     replicas?: number;
     ports?: number[];

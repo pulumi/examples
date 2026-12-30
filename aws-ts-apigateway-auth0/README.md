@@ -5,7 +5,7 @@
 
 A simple REST API that is protected by a custom AWS Lambda Authorizer. The Authorizer uses [Auth0](https://auth0.com/) to authorize requests.
 
-This example is similar to Auth0's tutorial: [Secure AWS API Gateway Endpoints Using Custom Authorizers](https://auth0.com/docs/integrations/aws-api-gateway/custom-authorizers), but uses Pulumi to create the Serverless app and Custom Authorizer.
+This example is similar to Auth0's tutorial: [Secure AWS API Gateway Endpoints Using Custom Authorizers](https://auth0.com/docs/customize/integrations/aws/aws-api-gateway-custom-authorizers), but uses Pulumi to create the Serverless app and Custom Authorizer.
 
 ## Prerequisites
 
@@ -15,7 +15,7 @@ This example is similar to Auth0's tutorial: [Secure AWS API Gateway Endpoints U
 
 ## Setting up Auth0
 
-You can follow the steps below or alternatively you can follow [Auth0's Part 1: Create an Auth0 API](https://auth0.com/docs/integrations/aws-api-gateway/custom-authorizers/part-1).
+You can follow the steps below or alternatively you can follow the section [Create an Auth0 API](https://auth0.com/docs/customize/integrations/aws/aws-api-gateway-custom-authorizers#create-an-auth0-api) in Auth0's tutorial.
 
 1. [Sign up](https://auth0.com/signup) for an Auth0 account or login if you already have one.
 
@@ -70,29 +70,27 @@ Previewing update (dev):
 
 Updating (dev):
 
-     Type                                Name                                         Status      Info
- +   pulumi:pulumi:Stack                 lambda-authorizer-dev                        created     1 message
- +   ├─ aws:apigateway:x:API             myapi                                        created
- +   │  ├─ aws:iam:Role                  myapi70a45a97                                created
- +   │  ├─ aws:iam:RolePolicyAttachment  myapi70a45a97-32be53a2                       created
- +   │  ├─ aws:lambda:Function           myapi70a45a97                                created
- +   │  ├─ aws:apigateway:RestApi        myapi                                        created
- +   │  ├─ aws:apigateway:Deployment     myapi                                        created
- +   │  ├─ aws:lambda:Permission         myapi-31a4e902                               created
- +   │  └─ aws:apigateway:Stage          myapi                                        created
- +   ├─ aws:iam:Role                     jwt-rsa-custom-authorizer                    created
- +   ├─ aws:iam:Role                     jwt-rsa-custom-authorizer-authorizer-role    created
- +   ├─ aws:iam:RolePolicyAttachment     jwt-rsa-custom-authorizer-32be53a2           created
- +   ├─ aws:lambda:Function              jwt-rsa-custom-authorizer                    created
- +   └─ aws:iam:RolePolicy               jwt-rsa-custom-authorizer-invocation-policy  created
+     Type                             Name                                         Status      Info
+ +   pulumi:pulumi:Stack              lambda-authorizer-dev                        created
+ +   ├─ aws:iam:Role                  hello-handler                                created
+ +   ├─ aws:iam:Role                  jwt-rsa-custom-authorizer                    created
+ +   ├─ aws:iam:RolePolicyAttachment  hello-handler-58ed699a                       created
+ +   ├─ aws:iam:RolePolicyAttachment  jwt-rsa-custom-authorizer-58ed699a           created
+ +   ├─ aws:lambda:Function           hello-handler                                created
+ +   ├─ aws:lambda:Function           jwt-rsa-custom-authorizer                    created
+ +   └─ aws-apigateway:index:RestAPI  myapi                                        created
+ +      ├─ aws:iam:Role               jwt-rsa-custom-authorizer-authorizer-role    created
+ +      ├─ aws:iam:RolePolicy         jwt-rsa-custom-authorizer-invocation-policy  created
+ +      ├─ aws:apigateway:RestApi     myapi                                        created
+ +      ├─ aws:apigateway:Deployment  myapi                                        created     1 warning
+ +      ├─ aws:lambda:Permission      myapi-62a1b306                               created
+ +      └─ aws:apigateway:Stage       myapi                                        created
 
 Outputs:
     url: "https://***.execute-api.us-east-2.amazonaws.com/stage/"
 
 Resources:
     + 14 created
-
-Duration: 18s
 ```
 
 ## Testing our API

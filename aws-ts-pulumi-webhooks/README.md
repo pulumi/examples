@@ -3,7 +3,7 @@
 
 # Pulumi webhook handler
 
-This example creates a Pulumi `cloud.HttpEndpoint` that will receive webhook events delivered
+This example creates an API Gateway endpoint that will receive webhook events delivered
 by Pulumi Cloud. It then echos the event to Slack.
 
 ## Prerequisites
@@ -45,7 +45,7 @@ by Pulumi Cloud. It then echos the event to Slack.
     pulumi config set slackChannel <your-channel>
     ```
 
-1. (Optional) Set the shared secret for your app. Webhook deliveries can optionally be signed with a shared secret token. The shared secret is given to Pulumi, and will be used to verify the contents of the message. You can find yours by going to `Settings -> Basic Information -> Signing Secret` from your Slack app's API page.
+1. (Optional) Set the shared secret for your app. Webhook deliveries can optionally be signed with a shared secret token. The shared secret is given to Pulumi, and will be used to verify the contents of the message. Without this value, the app does not examine who sent a request. Choose a long random value, and enter the same value as the `Secret` when you create the Pulumi webhook below.
 
     ```bash
     pulumi config set sharedSecret --secret <your-secret>
@@ -93,5 +93,6 @@ If you aren't seeing webhook deliveries in Slack, there are several places to lo
 - Pulumi Cloud: If you go to the webhook's page within the Pulumi console, you can navigate to
   recent webhook deliveries. If Pulumi Cloud has any trouble contacting your webhook handler,
   you will see the error there.
-- The Pulumi stack's logs: If the webhooks are being delivered, but aren't showing up in Slack for some
-  reason, you can view the webhook handler's runtime logs by running the `pulumi logs` command.
+- The Lambda function's logs: If the webhooks are being delivered, but aren't showing up in Slack for some
+  reason, you can view the webhook handler's runtime logs in the [CloudWatch console](https://console.aws.amazon.com/cloudwatch/).
+  The names of its log groups start with `/aws/lambda/pulumi-webhook-handler`.
