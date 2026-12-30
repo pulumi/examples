@@ -133,7 +133,7 @@ class FunctionsStack : Stack
             ContentDisposition = "inline",
         }).Apply(blobSAS => blobSAS.ServiceSasToken);
 
-        return Output.Format($"https://{account.Name}.blob.core.windows.net/{container.Name}/{blob.Name}?{serviceSasToken}");
+        return Output.CreateSecret(Output.Format($"https://{account.Name}.blob.core.windows.net/{container.Name}/{blob.Name}?{serviceSasToken}"));
     }
 
     private static Output<string> GetConnectionString(Input<string> resourceGroupName, Input<string> accountName)
@@ -145,13 +145,13 @@ class FunctionsStack : Stack
             AccountName = accountName
         });
 
-        return storageAccountKeys.Apply(keys =>
+        return Output.CreateSecret(storageAccountKeys.Apply(keys =>
         {
             var primaryStorageKey = keys.Keys[0].Value;
 
             // Build the connection string to the storage account.
             return Output.Format($"DefaultEndpointsProtocol=https;AccountName={accountName};AccountKey={primaryStorageKey}");
-        });
+        }));
     }
 
 }

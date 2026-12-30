@@ -83,7 +83,7 @@ public class App {
         var username = "pulumi";
 
         // Get the password to use for SQL from config.
-        var pwd = ctx.config().require("sqlPassword");
+        var pwd = ctx.config().requireSecret("sqlPassword");
 
         var sqlServer = new Server("sqlserver",
                 ServerArgs.builder().resourceGroupName(resourceGroup.name())
@@ -127,7 +127,7 @@ public class App {
                                                 .connectionString(
                                                         Output.format(
                                                                 "Server=tcp:%s.database.windows.net;initial catalog=%s;user ID=%s;password=%s;Min Pool Size=0;Max Pool Size=30;Persist Security Info=true;",
-                                                                sqlServer.name(), database.name(), Output.of(username), Output.of(pwd)))
+                                                                sqlServer.name(), database.name(), Output.of(username), pwd))
                                                 .type(ConnectionStringType.SQLAzure)
                                                 .build())
                                 .build())
@@ -158,6 +158,6 @@ public class App {
         );
         var token = blobSAS.applyValue(ListStorageAccountServiceSASResult::serviceSasToken);
         return Output.format("https://%s.blob.core.windows.net/%s/%s?%s",
-                             storageAccount, storageContainer, blob, token);
+                             storageAccount, storageContainer, blob, token).asSecret();
     }
 }

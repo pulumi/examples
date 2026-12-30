@@ -10,7 +10,7 @@ from pulumi_azure_native.storage import BlobContainer, PublicAccess, StorageAcco
 username = "pulumi"
 
 config = Config()
-pwd = config.require("sqlPassword")
+pwd = config.require_secret("sqlPassword")
 
 resource_group = resource.ResourceGroup("appservicerg")
 
@@ -64,15 +64,17 @@ blob_sas = storage.list_storage_account_service_sas_output(
     content_encoding="deflate",
 )
 
-signed_blob_url = Output.concat(
-    "https://",
-    storage_account.name,
-    ".blob.core.windows.net/",
-    storage_container.name,
-    "/",
-    blob.name,
-    "?",
-    blob_sas.service_sas_token,
+signed_blob_url = Output.secret(
+    Output.concat(
+        "https://",
+        storage_account.name,
+        ".blob.core.windows.net/",
+        storage_container.name,
+        "/",
+        blob.name,
+        "?",
+        blob_sas.service_sas_token,
+    )
 )
 
 workspace = operationalinsights.Workspace(

@@ -11,9 +11,10 @@ admin_password = (
 )
 domain = (
     config.get("domain")
-    or random.RandomString("domain", length=10, number=False, special=False, upper=False).result
+    or random.RandomString("domain", length=10, numeric=False, special=False, upper=False).result
 )
-application_port = config.get_float("applicationPort") or 80
+application_port = config.get_int("applicationPort") or 80
+vm_size = config.get("vmSize") or "Standard_B2ats_v2"
 
 resource_group = core.ResourceGroup("vmss-rg")
 
@@ -62,6 +63,25 @@ subnet = network.Subnet(
     private_link_service_network_policies_enabled=False,
 )
 
+# A Standard load balancer lets nothing through to the machines unless a security group allows it.
+security_group = network.NetworkSecurityGroup(
+    "nsg",
+    resource_group_name=resource_group.name,
+    security_rules=[
+        network.NetworkSecurityGroupSecurityRuleArgs(
+            name="http",
+            priority=100,
+            direction="Inbound",
+            access="Allow",
+            protocol="Tcp",
+            source_address_prefix="*",
+            source_port_range="*",
+            destination_address_prefix="*",
+            destination_port_range=str(application_port),
+        )
+    ],
+)
+
 scale_set = compute.LinuxVirtualMachineScaleSet(
     "vmscaleset",
     resource_group_name=resource_group.name,
@@ -76,6 +96,7 @@ scale_set = compute.LinuxVirtualMachineScaleSet(
                 )
             ],
             name="networkprofile",
+            network_security_group_id=security_group.id,
             primary=True,
         )
     ],
@@ -93,7 +114,8 @@ scale_set = compute.LinuxVirtualMachineScaleSet(
         )
     ).decode("utf-8"),
     disable_password_authentication=False,
-    sku="Standard_DS1_v2",
+    sku=vm_size,
+    instances=1,
     data_disks=[
         compute.LinuxVirtualMachineScaleSetDataDiskArgs(
             storage_account_type="Standard_LRS",
@@ -104,9 +126,9 @@ scale_set = compute.LinuxVirtualMachineScaleSet(
         )
     ],
     source_image_reference=compute.LinuxVirtualMachineScaleSetSourceImageReferenceArgs(
-        offer="UbuntuServer",
+        offer="ubuntu-24_04-lts",
         publisher="Canonical",
-        sku="16.04-LTS",
+        sku="server-gen1",
         version="latest",
     ),
     os_disk=compute.LinuxVirtualMachineScaleSetOsDiskArgs(
@@ -114,7 +136,8 @@ scale_set = compute.LinuxVirtualMachineScaleSet(
         storage_account_type="Standard_LRS",
     ),
     upgrade_mode="Manual",
-    opts=ResourceOptions(depends_on=[bpepool]),
+    # The machines use this rule to reach the internet, where they get nginx.
+    opts=ResourceOptions(depends_on=[nat_ule]),
 )
 
 export("public_address", public_ip.fqdn)

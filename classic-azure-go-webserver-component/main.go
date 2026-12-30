@@ -22,6 +22,10 @@ func main() {
 		}
 		username := config.Require("username")
 		password := config.Require("password")
+		vmSize := config.Get("vmSize")
+		if vmSize == "" {
+			vmSize = "Standard_B2ats_v2"
+		}
 
 		// All resources will share a resource group.
 		rg, err := core.NewResourceGroup(ctx, "server-rg", nil)
@@ -55,8 +59,10 @@ func main() {
 				Username: pulumi.String(username),
 				Password: pulumi.String(password),
 				BootScript: pulumi.String(fmt.Sprintf(`#!/bin/bash
+mkdir -p /srv/www && cd /srv/www
 echo "Hello, from Server %v!" > index.html
-nohup python -m SimpleHTTPServer 80 >/dev/null 2>&1 &`, i)),
+nohup python3 -m http.server 80 >/dev/null 2>&1 &`, i)),
+				VMSize:            pulumi.String(vmSize),
 				ResourceGroupName: rg.Name,
 				SubnetID:          subnetID,
 			})

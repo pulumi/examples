@@ -7,7 +7,7 @@ template:
       description: The AWS region to deploy into
       default: us-west-2
     aws-native:region:
-      description: The AWS region for the AWS Native provider
+      description: The AWS region for the AWS Cloud Control provider
       default: us-west-2
 resources:
   site-bucket:
@@ -15,13 +15,18 @@ resources:
     properties:
       websiteConfiguration:
         indexDocument: index.html
+      # New buckets block public access by default, and S3 then rejects the public policy below.
+      publicAccessBlockConfiguration:
+        blockPublicAcls: true
+        blockPublicPolicy: false
+        ignorePublicAcls: true
+        restrictPublicBuckets: false
   index.html:
     type: aws:s3:BucketObject
     properties:
       bucket: ${site-bucket}
       source:
         fn::fileAsset: ./www/index.html
-      acl: public-read
       contentType: text/html
   favicon.png:
     type: aws:s3:BucketObject
@@ -29,7 +34,6 @@ resources:
       bucket: ${site-bucket}
       source:
         fn::fileAsset: ./www/favicon.png
-      acl: public-read
       contentType: image/png
   bucketPolicy:
     type: aws:s3:BucketPolicy
