@@ -33,7 +33,7 @@ func main() {
 
 		//
 		// Scenario 1: deploying an image from Docker Hub.
-		// The example uses an nginx base image
+		// The example deploys the nginx image without changes
 		// Image: https://hub.docker.com/_/nginx
 		//
 		imageInDockerHub := "nginx"
@@ -88,7 +88,7 @@ func main() {
 				return fmt.Sprintf("%s/%s:v1.0.0", result, customImage), nil
 			}).(pulumi.StringOutput),
 			Build: &docker.DockerBuildArgs{Context: pulumi.String(fmt.Sprintf("./%s", customImage))},
-			Registry: &docker.ImageRegistryArgs{
+			Registry: &docker.RegistryArgs{
 				Server:   registry.LoginServer,
 				Username: adminUsername,
 				Password: adminPassword,

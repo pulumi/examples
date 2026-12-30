@@ -23,10 +23,10 @@ plan = web.AppServicePlan(
 
 #
 # Scenario 1: deploying an image from Docker Hub.
-# The example uses a HelloWorld application written in Go.
-# Image: https://hub.docker.com/r/microsoft/azure-appservices-go-quickstart/
+# The example deploys the nginx image without changes.
+# Image: https://hub.docker.com/_/nginx
 #
-image_in_docker_hub = "microsoft/azure-appservices-go-quickstart"
+image_in_docker_hub = "nginx"
 
 hello_app = web.WebApp(
     "helloApp",
@@ -44,9 +44,7 @@ hello_app = web.WebApp(
 
 pulumi.export(
     "helloEndpoint",
-    hello_app.default_host_name.apply(
-        lambda default_host_name: f"https://{default_host_name}/hello"
-    ),
+    hello_app.default_host_name.apply(lambda default_host_name: f"https://{default_host_name}"),
 )
 
 #
