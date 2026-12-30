@@ -10,7 +10,7 @@ from pulumi_azure_native.storage import BlobContainer, PublicAccess, StorageAcco
 username = "pulumi"
 
 config = Config()
-pwd = config.require("sqlPassword")
+pwd = config.require_secret("sqlPassword")
 
 resource_group = resource.ResourceGroup("appservicerg")
 
