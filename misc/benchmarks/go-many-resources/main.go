@@ -1,9 +1,9 @@
 package main
 
 import (
+	"crypto/rand"
 	b64 "encoding/base64"
 	"fmt"
-	"math/rand"
 
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi/config"

@@ -25,7 +25,7 @@ commands to accomplish the desired effect. The result is repeatable automation t
 
 1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/)
 2. [Configure AWS credentials](https://www.pulumi.com/docs/intro/cloud-providers/aws/setup/)
-3. [Install Java](https://www.pulumi.com/docs/intro/languages/java/)
+3. [Install Java](https://www.pulumi.com/docs/intro/languages/java/), JDK 21 or later
 4. [Install Ansible](https://docs.ansible.com/ansible/latest/installation_guide/intro_installation.html)
 
 ## Deploying the example

@@ -3,8 +3,8 @@
         "outDir": "bin",
         "sourceMap": true,
         "target": "ES2022",
-        "module": "commonjs",
-        "moduleResolution": "node",
+        "module": "nodenext",
+        "moduleResolution": "nodenext",
         "types": ["node"],
         "strict": true,
         "skipLibCheck": true

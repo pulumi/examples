@@ -1,6 +1,6 @@
 {
 	"name": "Pulumi Examples Environment",
-	"image": "mcr.microsoft.com/devcontainers/typescript-node:1-22-bookworm",
+	"image": "mcr.microsoft.com/devcontainers/typescript-node:24-bookworm",
 	"features": {
 		"ghcr.io/devcontainers/features/dotnet:2": {
 			"version": "lts"

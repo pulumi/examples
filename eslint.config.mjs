@@ -1,5 +1,7 @@
 // Copyright 2016-2025, Pulumi Corporation.  All rights reserved.
 
+import { fixupPluginRules } from "@eslint/compat";
+import { defineConfig } from "eslint/config";
 import tseslint from "typescript-eslint";
 import stylistic from "@stylistic/eslint-plugin";
 import header from "eslint-plugin-header";
@@ -8,7 +10,7 @@ import header from "eslint-plugin-header";
 // See: https://github.com/Stuk/eslint-plugin-header/issues/57
 header.rules.header.meta.schema = false;
 
-export default tseslint.config(
+export default defineConfig(
     // Global ignores
     {
         ignores: [
@@ -16,6 +18,8 @@ export default tseslint.config(
             "**/bin/**",
             "**/dist/**",
             "**/venv/**",
+            // This app has its own ESLint settings, which use packages that the root folder does not have.
+            "aws-ts-nextjs/demoapp/**",
         ],
     },
     // Copyright header — scoped to .ts only (matches pre-migration TSLint scope).
@@ -24,7 +28,8 @@ export default tseslint.config(
     {
         files: ["**/*.ts"],
         plugins: {
-            "header": header,
+            // The plugin calls functions that ESLint 10 does not have; the wrapper supplies them.
+            "header": fixupPluginRules(header),
         },
         rules: {
             "header/header": ["error", "line", [

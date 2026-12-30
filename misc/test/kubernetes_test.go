@@ -4,17 +4,17 @@
 package test
 
 import (
+	"os"
 	"path"
 	"testing"
 
-	homedir "github.com/mitchellh/go-homedir"
 	"github.com/pulumi/examples/misc/test/helpers"
 	"github.com/pulumi/pulumi/pkg/v3/testing/integration"
 	"github.com/stretchr/testify/assert"
 )
 
 func TestAccKubernetesGuestbook(t *testing.T) {
-	_, err := homedir.Expand("~/.kube/config")
+	_, err := os.UserHomeDir()
 	if err != nil {
 		t.Skipf("Missing KubeConfig to run test: %s", err)
 	}

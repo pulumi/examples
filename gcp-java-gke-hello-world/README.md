@@ -9,7 +9,7 @@ This example deploys a Google Cloud Platform (GCP) [Google Kubernetes Engine (GK
 
 1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/)
 2. [Configure GCP credentials](https://www.pulumi.com/docs/intro/cloud-providers/gcp/setup/)
-3. [Install Java](https://www.pulumi.com/docs/intro/languages/java/)
+3. [Install Java](https://www.pulumi.com/docs/intro/languages/java/), JDK 21 or later
 4. [Install the Google Cloud SDK (`gcloud`)](https://cloud.google.com/sdk/docs/downloads-interactive)
 5. Configure GCP auth by logging in with `gcloud`:
 

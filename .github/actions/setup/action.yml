@@ -47,16 +47,16 @@ inputs:
   # failing every TS example before a single test runs -- regardless of the version
   # the example itself pins.
   node-version:
-    default: 22
+    default: 24
 
   python-version:
     default: "3.14"
 
   go-version:
-    default: 1.21
+    default: "1.27"
 
   dotnet-version:
-    default: 8
+    default: 10
 
   pulumi-version:
     default: dev
@@ -122,37 +122,12 @@ runs:
         go-version: ${{inputs.go-version}}
         cache-dependency-path: "**/go.sum"
 
-    - name: Install aws-iam-authenticator
-      run: |
-        curl https://amazon-eks.s3-us-west-2.amazonaws.com/1.13.7/2019-06-11/bin/linux/amd64/aws-iam-authenticator -o aws-iam-authenticator
-        chmod +x ./aws-iam-authenticator
-        sudo mv aws-iam-authenticator /usr/local/bin
-      shell: bash
-
     - name: Install Kubectl
       run: |
-        curl -LO https://storage.googleapis.com/kubernetes-release/release/$(curl -s https://storage.googleapis.com/kubernetes-release/release/stable.txt)/bin/linux/amd64/kubectl
+        curl -LO https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl
         chmod +x ./kubectl
         sudo mv kubectl /usr/local/bin
       shell: bash
-
-    - name: Install and configure Helm with retry
-      run: |
-        MAX_ATTEMPTS=3
-        ATTEMPT=0
-        until [ $ATTEMPT -ge $MAX_ATTEMPTS ]; do
-          curl -o- -L https://raw.githubusercontent.com/helm/helm/master/scripts/get-helm-3 | bash &&
-          helm repo add bitnami https://repo.broadcom.com/bitnami-files/ && break
-          ATTEMPT=$((ATTEMPT + 1))
-          echo "Attempt $ATTEMPT failed. Retrying in 300 seconds..."
-          sleep 300
-        done
-        if [ $ATTEMPT -ge $MAX_ATTEMPTS ]; then
-          echo "All attempts failed."
-          exit 1
-        fi
-      shell: bash
-
 
     - name: Install testing dependencies
       run: make ensure
