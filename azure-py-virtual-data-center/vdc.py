@@ -14,7 +14,8 @@ import pulumi_azure_native.network as network
 
 def bastion_host(stem, virtual_network_name, address_prefix, depends_on=None):
     ab_sn = network.Subnet(
-        "AzureBastionSubnet",
+        f"{stem}{s}ab{s}sn",
+        subnet_name="AzureBastionSubnet",  # name required
         resource_group_name=resource_group_name,
         virtual_network_name=virtual_network_name,
         address_prefix=address_prefix,
@@ -58,7 +59,10 @@ def expressroute_gateway(stem, subnet_id, depends_on=None):
     er_gw_pip = network.PublicIPAddress(
         f"{stem}{s}er{s}gw{s}pip{s}{suffix}",
         resource_group_name=resource_group_name,
-        public_ip_allocation_method=network.IPAllocationMethod.DYNAMIC,
+        sku=network.PublicIPAddressSkuArgs(
+            name=network.PublicIPAddressSkuName.STANDARD,
+        ),
+        public_ip_allocation_method=network.IPAllocationMethod.STATIC,
         tags=tags,
         opts=ResourceOptions(parent=self, depends_on=depends_on),
     )
@@ -311,7 +315,10 @@ def vpn_gateway(stem, subnet_id, depends_on=None):
     vpn_gw_pip = network.PublicIPAddress(
         f"{stem}{s}vpn{s}gw{s}pip{s}{suffix}",
         resource_group_name=resource_group_name,
-        public_ip_allocation_method=network.IPAllocationMethod.DYNAMIC,
+        sku=network.PublicIPAddressSkuArgs(
+            name=network.PublicIPAddressSkuName.STANDARD,
+        ),
+        public_ip_allocation_method=network.IPAllocationMethod.STATIC,
         tags=tags,
         opts=ResourceOptions(parent=self, depends_on=depends_on),
     )
@@ -319,8 +326,8 @@ def vpn_gateway(stem, subnet_id, depends_on=None):
         f"{stem}{s}vpn{s}gw{s}{suffix}",
         resource_group_name=resource_group_name,
         sku=network.VirtualNetworkGatewaySkuArgs(
-            name=network.VirtualNetworkGatewaySkuName.VPN_GW1,
-            tier=network.VirtualNetworkGatewaySkuTier.VPN_GW1,
+            name=network.VirtualNetworkGatewaySkuName.VPN_GW1_AZ,
+            tier=network.VirtualNetworkGatewaySkuTier.VPN_GW1_AZ,
         ),
         gateway_type=network.VirtualNetworkGatewayType.VPN,
         vpn_type=network.VpnType.ROUTE_BASED,

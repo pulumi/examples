@@ -5,8 +5,8 @@ import json
 import pulumi
 import pulumi_aws as aws
 
-# The location of the built dotnet8.0 application to deploy
-dotnet_application_publish_folder = "./app/bin/Release/net8.0/publish"
+# The location of the built .NET 10 application to deploy
+dotnet_application_publish_folder = "./app/bin/Release/net10.0/publish"
 dotnet_application_entry_point = "app::app.Functions::GetAsync"
 # The stage name to use for the API Gateway URL
 custom_stage_name = "api"
@@ -92,7 +92,7 @@ provisioned_concurrent_executions = config.get_float("provisionedConcurrency")
 lambda_func = aws.lambda_.Function(
     "mylambda",
     opts=pulumi.ResourceOptions(depends_on=[policy]),
-    runtime="dotnet8",
+    runtime="dotnet10",
     code=pulumi.AssetArchive(
         {
             ".": pulumi.FileArchive(dotnet_application_publish_folder),
@@ -183,4 +183,4 @@ invoke_permission = aws.lambda_.Permission(
 pulumi.export("function_name", lambda_func.name)
 
 # Export the https endpoint of the running Rest API
-pulumi.export("endpoint", stage.invoke_url.apply(lambda url: url + custom_stage_name))
+pulumi.export("endpoint", stage.invoke_url)

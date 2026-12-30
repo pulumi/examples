@@ -46,7 +46,7 @@ The application has three examples of using this component with the following co
 1. Configure the target Azure environment:
 
     ```bash
-    pulumi config set azure:location <location>
+    pulumi config set locations westus,westeurope
     pulumi config set azure:subscriptionId <YOUR_SUBSCRIPTION_ID>
     ```
 
@@ -68,8 +68,8 @@ The application has three examples of using this component with the following co
     +  examples:azure:CosmosApp vms create
     +  azure:network:VirtualNetwork vnet-westeurope create
     +  azure:network:PublicIp pip-westeurope create
-    +  azure:trafficmanager:Profile tmvms create
-    +  azure:trafficmanager:Endpoint tmvmswesteurope create
+    +  azure:network:TrafficManagerProfile tmvms create
+    +  azure:network:TrafficManagerAzureEndpoint tmvmswesteurope create
     +  azure:cosmosdb:Account cosmos-vms
     ...
     ```
@@ -103,6 +103,8 @@ The `policy` folder contains two sample policies that can be applied with the `p
 ```bash
 pulumi up --policy-pack policy
 ```
+
+With the locations above, the policy `allowed-locations` stops the update, because `westus` is not in Europe.
 
 ## Cleaning up
 

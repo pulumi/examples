@@ -125,17 +125,17 @@ const instanceProfile = new aws.iam.InstanceProfile("instance-profile", {
   role: instanceRole.name,
 });
 
-const amazonLinux2 = aws.ec2.getAmiOutput({
+const amazonLinux2023 = aws.ec2.getAmiOutput({
   mostRecent: true,
   owners: ["amazon"],
   filters: [
-    { name: "name", values: ["amzn2-ami-hvm-*-x86_64-gp2"] },
+    { name: "name", values: ["al2023-ami-2023.*-x86_64"] },
     { name: "owner-alias", values: ["amazon"] },
   ],
 });
 
 new aws.ec2.Instance("instance", {
-  ami: amazonLinux2.id,
+  ami: amazonLinux2023.id,
   instanceType: "t3.micro",
   vpcSecurityGroupIds: [sg.id],
   subnetId: vpc.privateSubnetIds[0],
@@ -143,8 +143,10 @@ new aws.ec2.Instance("instance", {
     Name: "pulumi-redis-cloud-tester",
   },
   iamInstanceProfile: instanceProfile.name,
+  // Amazon Linux 2023 has no redis-cli, but valkey-cli takes the same commands.
   userData: `#!/bin/bash
-  sudo amazon-linux-extras install redis6
+  dnf install -y valkey
+  ln -s /usr/bin/valkey-cli /usr/local/bin/redis-cli
   `,
 });
 

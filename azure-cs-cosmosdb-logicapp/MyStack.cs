@@ -3,7 +3,7 @@
 using System.Collections.Generic;
 using Pulumi;
 using Authorization = Pulumi.AzureNative.Authorization;
-using DocumentDB = Pulumi.AzureNative.DocumentDB;
+using CosmosDB = Pulumi.AzureNative.CosmosDB;
 using Logic = Pulumi.AzureNative.Logic;
 using Resources = Pulumi.AzureNative.Resources;
 using Storage = Pulumi.AzureNative.Storage;
@@ -28,49 +28,49 @@ class MyStack : Stack
         });
 
         // Cosmos DB Account
-        var cosmosdbAccount = new DocumentDB.DatabaseAccount("logicappdemo-cdb", new DocumentDB.DatabaseAccountArgs
+        var cosmosdbAccount = new CosmosDB.DatabaseAccount("logicappdemo-cdb", new CosmosDB.DatabaseAccountArgs
         {
             ResourceGroupName = resourceGroup.Name,
-            DatabaseAccountOfferType = DocumentDB.DatabaseAccountOfferType.Standard,
+            DatabaseAccountOfferType = CosmosDB.DatabaseAccountOfferType.Standard,
             Locations =
             {
-                new DocumentDB.Inputs.LocationArgs
+                new CosmosDB.Inputs.LocationArgs
                 {
                     LocationName = resourceGroup.Location,
                     FailoverPriority = 0,
                 },
             },
-            ConsistencyPolicy = new DocumentDB.Inputs.ConsistencyPolicyArgs
+            ConsistencyPolicy = new CosmosDB.Inputs.ConsistencyPolicyArgs
             {
-                DefaultConsistencyLevel = DocumentDB.DefaultConsistencyLevel.Session,
+                DefaultConsistencyLevel = CosmosDB.DefaultConsistencyLevel.Session,
             },
         });
 
         // Cosmos DB Database
-        var db = new DocumentDB.SqlResourceSqlDatabase("sqldb", new DocumentDB.SqlResourceSqlDatabaseArgs
+        var db = new CosmosDB.SqlResourceSqlDatabase("sqldb", new CosmosDB.SqlResourceSqlDatabaseArgs
         {
             ResourceGroupName = resourceGroup.Name,
             AccountName = cosmosdbAccount.Name,
-            Resource = new DocumentDB.Inputs.SqlDatabaseResourceArgs
+            Resource = new CosmosDB.Inputs.SqlDatabaseResourceArgs
             {
                 Id = "sqldb",
             },
         });
 
         // Cosmos DB SQL Container
-        var dbContainer = new DocumentDB.SqlResourceSqlContainer("container", new DocumentDB.SqlResourceSqlContainerArgs
+        var dbContainer = new CosmosDB.SqlResourceSqlContainer("container", new CosmosDB.SqlResourceSqlContainerArgs
         {
             ResourceGroupName = resourceGroup.Name,
             AccountName = cosmosdbAccount.Name,
             DatabaseName = db.Name,
-            Resource = new DocumentDB.Inputs.SqlContainerResourceArgs
+            Resource = new CosmosDB.Inputs.SqlContainerResourceArgs
             {
                 Id = "container",
-                PartitionKey = new DocumentDB.Inputs.ContainerPartitionKeyArgs { Paths = {"/myPartitionKey" }, Kind = "Hash"},
+                PartitionKey = new CosmosDB.Inputs.ContainerPartitionKeyArgs { Paths = {"/myPartitionKey" }, Kind = "Hash"},
             },
         });
 
-        var accountKeys = DocumentDB.ListDatabaseAccountKeys.Invoke(new DocumentDB.ListDatabaseAccountKeysInvokeArgs
+        var accountKeys = CosmosDB.ListDatabaseAccountKeys.Invoke(new CosmosDB.ListDatabaseAccountKeysInvokeArgs
         {
             AccountName = cosmosdbAccount.Name,
             ResourceGroupName = resourceGroup.Name
@@ -143,20 +143,22 @@ class MyStack : Stack
                             {
                                 { "data", "@triggerBody()" },
                                 { "id", "@utcNow()" },
+                                { "myPartitionKey", "@guid()" },
                             } },
                             { "host", new Dictionary<string, object>
                             {
-                                { "$connection",new Dictionary<string, object>
+                                { "connection",new Dictionary<string, object>
                                 {
                                     { "name", "@parameters('$connections')['documentdb']['connectionId']" },
                                 } },
                             } },
                             { "method", "post" },
-                            { "path", Output.Tuple(db.Name, dbContainer.Name).Apply(values =>
+                            { "path", Output.Tuple(cosmosdbAccount.Name, db.Name, dbContainer.Name).Apply(values =>
                             {
-                                var dbName = values.Item1;
-                                var dbContainerName = values.Item2;
-                                return $"/dbs/{dbName}/colls/{dbContainerName}/docs";
+                                var accountName = values.Item1;
+                                var dbName = values.Item2;
+                                var dbContainerName = values.Item3;
+                                return $"/v2/cosmosdb/{accountName}/dbs/{dbName}/colls/{dbContainerName}/docs";
                             }) },
                         } },
                     } },

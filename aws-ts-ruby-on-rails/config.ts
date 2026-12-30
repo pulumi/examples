@@ -37,8 +37,9 @@ if (!/[a-zA-Z0-9]*/.test(dbRootPassword)) {
     throw new Error("dbRootPassword is must between 1-41 characters, inclusively");
 }
 
-// instanceType is the WebServer EC2 instance type.
-export const instanceType: aws.ec2.InstanceType = <aws.ec2.InstanceType>config.get("instanceType") || "m3.medium";
+// instanceType is the WebServer EC2 instance type. The start scripts use approximately
+// 1.3 GiB of memory when they compile the Ruby gems, and a t3.micro has only 1 GiB.
+export const instanceType: aws.ec2.InstanceType = <aws.ec2.InstanceType>config.get("instanceType") || "t3.small";
 if (false) {
     // TODO: dynamically verify the values.
     throw new Error("instanceType must be a valid EC2 instance type");

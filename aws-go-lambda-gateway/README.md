@@ -26,8 +26,7 @@ This example creates a lambda that does a simple `ToUpper` on the path input of 
         - Get the `build-lambda-zip` tool:
 
             ```bash
-            set GO111MODULE=on
-            go.exe get -u github.com/aws/aws-lambda-go/cmd/build-lambda-zip
+            go.exe install github.com/aws/aws-lambda-go/cmd/build-lambda-zip@latest
             ```
 
         - Use the tool from your GOPATH:
@@ -36,8 +35,8 @@ This example creates a lambda that does a simple `ToUpper` on the path input of 
             set GOOS=linux
             set GOARCH=amd64
             set CGO_ENABLED=0
-            go build -o handler\handler handler\handler.go
-            %USERPROFILE%\Go\bin\build-lambda-zip.exe -o handler\handler.zip handler\handler
+            go build -o handler\bootstrap handler\handler.go
+            %USERPROFILE%\Go\bin\build-lambda-zip.exe -o handler\handler.zip handler\bootstrap
             ```
 
 1. Create a new stack, which is an isolated deployment target for this example:

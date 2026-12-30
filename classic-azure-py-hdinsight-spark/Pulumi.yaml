@@ -7,7 +7,7 @@ description: Spark on Azure HDInsight example in Python
 template:
   config:
     azure:environment:
-      description: The Azure environment to use (`public`, `usgovernment`, `german`, `china`)
+      description: The Azure environment to use (`public`, `usgovernment`, `china`)
       default: public
     azure:location:
       description: The Azure location to use

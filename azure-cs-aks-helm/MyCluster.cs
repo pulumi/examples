@@ -29,23 +29,18 @@ class MyCluster
 
         var adSp = new ServicePrincipal("service-principal", new ServicePrincipalArgs
         {
-            ApplicationId = adApp.ApplicationId
+            ClientId = adApp.ClientId
         });
 
         var adSpPassword = new ServicePrincipalPassword("sp-password", new ServicePrincipalPasswordArgs
         {
             ServicePrincipalId = adSp.Id,
-            Value = cfg.Password,
             EndDate = "2099-01-01T00:00:00Z"
         });
 
         var k8sCluster = new ManagedCluster("cluster", new ManagedClusterArgs
         {
             ResourceGroupName = resourceGroup.Name,
-            AddonProfiles =
-            {
-                ["KubeDashboard"] = new ManagedClusterAddonProfileArgs { Enabled = true }
-            },
             AgentPoolProfiles =
             {
                  new ManagedClusterAgentPoolProfileArgs
@@ -62,7 +57,7 @@ class MyCluster
             },
             DnsPrefix = resourceGroup.Name,
             EnableRBAC = true,
-            KubernetesVersion = cfg.K8SVersion,
+            KubernetesVersion = cfg.K8SVersion!,
             LinuxProfile = new ContainerServiceLinuxProfileArgs
             {
                 AdminUsername = cfg.AdminUserName,
@@ -77,7 +72,7 @@ class MyCluster
             NodeResourceGroup = "node-resource-group",
             ServicePrincipalProfile = new ManagedClusterServicePrincipalProfileArgs
             {
-                ClientId = adApp.ApplicationId,
+                ClientId = adApp.ClientId,
                 Secret = adSpPassword.Value
             }
         });

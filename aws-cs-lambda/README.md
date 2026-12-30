@@ -9,7 +9,7 @@ This example creates an AWS Lambda function that does a simple `.ToUpper` on the
 
 1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/)
 2. [Configure AWS credentials](https://www.pulumi.com/docs/intro/cloud-providers/aws/setup/)
-3. [Install .NET](https://www.pulumi.com/docs/intro/languages/dotnet/)
+3. [Install .NET](https://www.pulumi.com/docs/iac/languages-sdks/dotnet/): the .NET 10 SDK
 
 ## Deploying the example
 

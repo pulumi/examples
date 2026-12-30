@@ -25,7 +25,7 @@ This example Pulumi application runs two containers locally, one Redis container
     npm install
     ```
 
-1.  Preview and deploy the app via `pulumi up`. The preview will take a few minutes, as it builds a Docker container.
+1.  Preview and deploy the app via `pulumi up`. The update will take a few minutes, as it builds a Docker container.
 
     ```bash
     pulumi up
@@ -38,7 +38,7 @@ This example Pulumi application runs two containers locally, one Redis container
 
         Type                         Name                               Status
     +   pulumi:pulumi:Stack          docker-ts-multi-container-app-dev  created
-    +   ├─ docker:image:Image        appImage                           create
+    +   ├─ docker:index:Image        appImage                           create
     +   ├─ docker:index:Network      network                            create
     +   ├─ docker:index:RemoteImage  redisImage                         create
     +   ├─ docker:index:Container    redisContainer                     create

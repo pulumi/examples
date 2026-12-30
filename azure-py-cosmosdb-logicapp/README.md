@@ -50,10 +50,10 @@ With the native Azure provider we can directly use the Azure resource manager AP
      +   pulumi:pulumi:Stack                                         azure-cosmosdb-logicapp-dev  created
      +   ├─ azure-native:resources:ResourceGroup                     logicappdemo-rg              created
      +   ├─ azure-native:storage:StorageAccount                      logicappdemosa               created
-     +   ├─ azure-native:documentdb:DatabaseAccount                  logicappdemo-cdb             created
-     +   ├─ azure-native:documentdb:SqlResourceSqlDatabase           db                           created
+     +   ├─ azure-native:cosmosdb:DatabaseAccount                    logicappdemo-cdb             created
+     +   ├─ azure-native:cosmosdb:SqlResourceSqlDatabase             db                           created
      +   ├─ azure-native:web:Connection                              cosmosdbConnection           created
-     +   ├─ azure-native:documentdb:SqlResourceSqlContainer          container                    created
+     +   ├─ azure-native:cosmosdb:SqlResourceSqlContainer            container                    created
      +   └─ azure-native:logic:Workflow                              workflow                     created
 
     Resources:

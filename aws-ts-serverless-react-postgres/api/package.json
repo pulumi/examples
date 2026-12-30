@@ -4,7 +4,7 @@
   "private": true,
   "main": "dist/handler.js",
   "scripts": {
-    "build": "esbuild src/index.ts --bundle --platform=node --target=node20 --format=cjs --outfile=dist/handler.js --external:pg-native --external:@aws-sdk/*"
+    "build": "esbuild src/index.ts --bundle --platform=node --target=node24 --format=cjs --outfile=dist/handler.js --external:pg-native --external:@aws-sdk/*"
   },
   "dependencies": {
     "@aws-sdk/client-secrets-manager": "^3.693.0",

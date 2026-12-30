@@ -3,8 +3,9 @@
 
 # WordPress Helm chart
 
-Uses the Helm API of `pulumi-kubernetes` to deploy `v9.6.0` of the WordPress Helm chart to a
+Uses the Helm API of `pulumi-kubernetes` to deploy `v34.2.16` of the WordPress Helm chart to a
 Kubernetes cluster. Pulumi will expand the Helm chart and submit the expanded YAML to the cluster.
+The chart uses the `latest` images of WordPress and MariaDB, the only ones that Bitnami publishes for free.
 
 ## Prerequisites
 
@@ -37,23 +38,30 @@ Kubernetes cluster. Pulumi will expand the Helm chart and submit the expanded YA
 
     View Live: https://app.pulumi.com/.../updates/7
 
-         Type                                         Name                                        Status
-     +   pulumi:pulumi:Stack                          kubernetes-go-helm-wordpress-wordpress-dev  created
-     +   └─ kubernetes:helm.sh:Chart                  wpdev                                       created
-     +      ├─ kubernetes:core:Secret                 default/wpdev-mariadb                       created
-     +      ├─ kubernetes:core:Secret                 wpdev-wordpress                             created
-     +      ├─ kubernetes:core:PersistentVolumeClaim  wpdev-wordpress                             created
-     +      ├─ kubernetes:core:Service                wpdev-wordpress                             created
-     +      ├─ kubernetes:core:ConfigMap              default/wpdev-mariadb                       created
-     +      ├─ kubernetes:core:Service                default/wpdev-mariadb                       created
-     +      ├─ kubernetes:apps:StatefulSet            default/wpdev-mariadb                       created
-     +      └─ kubernetes:apps:Deployment             wpdev-wordpress                             created
+         Type                                                 Name                                        Status
+     +   pulumi:pulumi:Stack                                  kubernetes-go-helm-wordpress-wordpress-dev  created
+     +   └─ kubernetes:helm.sh/v3:Chart                       wpdev                                       created
+     +      ├─ kubernetes:networking.k8s.io/v1:NetworkPolicy  default/wpdev-mariadb                       created
+     +      ├─ kubernetes:networking.k8s.io/v1:NetworkPolicy  default/wpdev-wordpress                     created
+     +      ├─ kubernetes:core/v1:Secret                      default/wpdev-mariadb                       created
+     +      ├─ kubernetes:core/v1:ServiceAccount              default/wpdev-mariadb                       created
+     +      ├─ kubernetes:policy/v1:PodDisruptionBudget       default/wpdev-mariadb                       created
+     +      ├─ kubernetes:policy/v1:PodDisruptionBudget       default/wpdev-wordpress                     created
+     +      ├─ kubernetes:core/v1:ConfigMap                   default/wpdev-mariadb                       created
+     +      ├─ kubernetes:core/v1:Service                     default/wpdev-wordpress                     created
+     +      ├─ kubernetes:core/v1:PersistentVolumeClaim       default/wpdev-wordpress                     created
+     +      ├─ kubernetes:core/v1:ServiceAccount              default/wpdev-wordpress                     created
+     +      ├─ kubernetes:core/v1:Secret                      default/wpdev-wordpress                     created
+     +      ├─ kubernetes:core/v1:Service                     default/wpdev-mariadb                       created
+     +      ├─ kubernetes:core/v1:Service                     default/wpdev-mariadb-headless              created
+     +      ├─ kubernetes:apps/v1:StatefulSet                 default/wpdev-mariadb                       created
+     +      └─ kubernetes:apps/v1:Deployment                  default/wpdev-wordpress                     created
 
     Outputs:
         frontendIp: "35.193.210.254"
 
     Resources:
-        + 10 created
+        + 17 created
 
     Duration: 53s
     ```
@@ -66,7 +74,7 @@ Kubernetes cluster. Pulumi will expand the Helm chart and submit the expanded YA
     ```
 
     ```
-    <title>User&#039;s Blog! &#8211; Just another WordPress site</title>
+    <title>User&#039;s Blog!</title>
     ```
 
     You can also navigate to the site in a web browser.

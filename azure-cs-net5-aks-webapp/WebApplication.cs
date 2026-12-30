@@ -65,8 +65,8 @@ class WebApplication : ComponentResource
         var myImage = new Image(customImage, new()
         {
             ImageName = Output.Format($"{registry.LoginServer}/{customImage}:v1.0.0"),
-            Build = new DockerBuild { Context = args.AppFolder },
-            Registry = new ImageRegistry
+            Build = new Pulumi.Docker.Inputs.DockerBuildArgs { Context = args.AppFolder, Platform = "linux/amd64" },
+            Registry = new Pulumi.Docker.Inputs.RegistryArgs
             {
                 Server = registry.LoginServer,
                 Username = adminUsername,
@@ -75,7 +75,7 @@ class WebApplication : ComponentResource
         }, new() { Parent = this });
 
 
-        return (myImage.ImageName, registry);
+        return (myImage.RepoDigest, registry);
     }
 
     private Output<string> DeployToAppService(Output<string> imageName, Registry? registry)
@@ -145,6 +145,7 @@ class WebApplication : ComponentResource
             var roleAssignment = new RoleAssignment("access-from-cluster", new()
             {
                 PrincipalId = cluster.PrincipalId,
+                PrincipalType = "ServicePrincipal",
                 RoleDefinitionId = "/subscriptions/0282681f-7a9e-424b-80b2-96babd57a8a1/providers/Microsoft.Authorization/roleDefinitions/7f951dda-4ed3-4680-a7ca-43fe172d538d",
                 RoleAssignmentName = "7f95abcd-4ed3-4680-a7ca-43fe172d538d",
                 Scope = registry.Id,

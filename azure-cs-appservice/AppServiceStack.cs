@@ -100,12 +100,8 @@ class AppServiceStack : Stack
                         Value = codeBlobUrl,
                     },
                     new NameValuePairArgs{
-                        Name = "APPINSIGHTS_INSTRUMENTATIONKEY",
-                        Value = appInsights.InstrumentationKey
-                    },
-                    new NameValuePairArgs{
                         Name = "APPLICATIONINSIGHTS_CONNECTION_STRING",
-                        Value = appInsights.InstrumentationKey.Apply(key => $"InstrumentationKey={key}"),
+                        Value = appInsights.ConnectionString,
                     },
                     new NameValuePairArgs{
                         Name = "ApplicationInsightsAgent_EXTENSION_VERSION",

@@ -67,11 +67,11 @@ data, which will trigger a rollout of the nginx `Deployment`.
     `frontendIp`. Use `curl` and `grep` to retrieve the `<title>` of the site the proxy points at:
 
     ```bash
-    curl -sL $(pulumi stack output frontendIp):80 | grep -C 1 "<title>"
+    curl -sL $(pulumi stack output frontendIp):80 | grep -o -m 1 "<title>[^<]*</title>"
     ```
 
     ```
-    <title>Pulumi. Serverless // Containers // Infrastructure // Cloud // DevOps</title>
+    <title>Infrastructure as code for humans and agents | Pulumi</title>
     ```
 
 ## Updating the configuration
@@ -153,9 +153,9 @@ Update duration: 5.679919856s
 
 Now, if we `curl` the IP address once more, we see that it points at google.com!
 
-> _Note_: minikube does not support type `LoadBalancer`; if you are deploying to minikube, make sure
-> to run `kubectl port-forward svc/frontend 8080:80` to forward the cluster port to the local
-> machine and access the service via `localhost:8080`.
+> _Note_: minikube does not support type `LoadBalancer`; if you are deploying to minikube, make
+> sure to run `kubectl port-forward $(kubectl get service -l app=nginx -o name) 8080:80` to
+> forward the cluster port to the local machine and access the service via `localhost:8080`.
 
 ```bash
 curl -sL $(pulumi stack output frontendIp) | grep -o "<title>Google</title>"

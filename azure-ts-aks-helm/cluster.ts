@@ -14,7 +14,7 @@ const adApp = new azuread.Application("app", {
 });
 
 const adSp = new azuread.ServicePrincipal("service-principal", {
-    applicationId: adApp.applicationId,
+    clientId: adApp.clientId,
 });
 
 const adSpPassword = new azuread.ServicePrincipalPassword("sp-password", {
@@ -47,7 +47,7 @@ export const k8sCluster = new containerservice.ManagedCluster("cluster", {
     },
     nodeResourceGroup: "node-resource-group",
     servicePrincipalProfile: {
-        clientId: adApp.applicationId,
+        clientId: adApp.clientId,
         secret: adSpPassword.value,
     },
 });

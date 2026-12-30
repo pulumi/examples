@@ -53,7 +53,7 @@ func main() {
 						Containers: corev1.ContainerArray{
 							corev1.ContainerArgs{
 								Name:  pulumi.String("redis-leader"),
-								Image: pulumi.String("redis"),
+								Image: pulumi.String("redis:8.2"),
 								Resources: &corev1.ResourceRequirementsArgs{
 									Requests: pulumi.StringMap{
 										"cpu":    pulumi.String("100m"),
@@ -75,7 +75,7 @@ func main() {
 		}
 
 		// Redis leader Service
-		_, err = corev1.NewService(ctx, "redis-leader", &corev1.ServiceArgs{
+		redisLeaderService, err := corev1.NewService(ctx, "redis-leader", &corev1.ServiceArgs{
 			Metadata: &metav1.ObjectMetaArgs{
 				Name:   pulumi.String("redis-leader"),
 				Labels: redisLeaderLabels,
@@ -116,17 +116,17 @@ func main() {
 						Containers: corev1.ContainerArray{
 							corev1.ContainerArgs{
 								Name:  pulumi.String("redis-replica"),
-								Image: pulumi.String("pulumi/guestbook-redis-replica"),
+								Image: pulumi.String("redis:8.2"),
+								Args: pulumi.StringArray{
+									pulumi.String("redis-server"),
+									pulumi.String("--replicaof"),
+									redisLeaderService.Metadata.Name().Elem(),
+									pulumi.String("6379"),
+								},
 								Resources: &corev1.ResourceRequirementsArgs{
 									Requests: pulumi.StringMap{
 										"cpu":    pulumi.String("100m"),
 										"memory": pulumi.String("100Mi"),
-									},
-								},
-								Env: corev1.EnvVarArray{
-									corev1.EnvVarArgs{
-										Name:  pulumi.String("GET_HOSTS_FROM"),
-										Value: pulumi.String("dns"),
 									},
 								},
 								Ports: corev1.ContainerPortArray{
@@ -238,7 +238,7 @@ func main() {
 		}
 
 		if isMinikube {
-			ctx.Export("frontendIP", frontendService.Spec.ApplyT(func(spec *corev1.ServiceSpec) *string {
+			ctx.Export("frontendIP", frontendService.Spec.ApplyT(func(spec corev1.ServiceSpec) *string {
 				return spec.ClusterIP
 			}))
 		} else {

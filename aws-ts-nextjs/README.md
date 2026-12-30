@@ -3,7 +3,7 @@
 
 # Next.js on AWS
 
-This example deploys a Next.js site on AWS using [OpenNext](https://open-next.js.org/).
+This example deploys a Next.js site on AWS using [OpenNext](https://opennext.js.org/aws).
 
 ## Prerequisites
 
@@ -53,7 +53,7 @@ This example deploys a Next.js site on AWS using [OpenNext](https://open-next.js
 
     ![Screenshot of demo app](screenshot.png)
 
-1.  Make changes to the Next.js app in the `demoapp` folder, or bring your own Next.js app and point the Pulumi component at it instead.
+1.  Make changes to the Next.js app in the `demoapp` folder, or bring your own Next.js app and point the Pulumi component at it instead. Your own app needs a copy of `demoapp/open-next.config.ts`, because this example does not create the DynamoDB table that OpenNext expects by default.
 
 ## Cleaning up
 

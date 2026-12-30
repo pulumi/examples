@@ -2,7 +2,7 @@
 
 import * as azuread from "@pulumi/azuread";
 import * as config from "./config";
-import * as containerservice from "@pulumi/azure-native/containerservice/v20190601";
+import * as containerservice from "@pulumi/azure-native/containerservice";
 import * as pulumi from "@pulumi/pulumi";
 
 // Per-cluster config
@@ -11,13 +11,13 @@ const aksClusterConfig = [
         name: "east",
         location: "eastus",
         nodeCount: 2,
-        nodeSize: containerservice.ContainerServiceVMSizeTypes.Standard_D2_v2,
+        nodeSize: "Standard_D2als_v7",
     },
     {
         name: "west",
         location: "westus",
         nodeCount: 5,
-        nodeSize: containerservice.ContainerServiceVMSizeTypes.Standard_D2_v2,
+        nodeSize: "Standard_D2als_v7",
     },
 ];
 
@@ -25,10 +25,9 @@ const aksClusterConfig = [
 const adApp = new azuread.Application("aks", {
     displayName: "my-aks-multicluster",
 });
-const adSp = new azuread.ServicePrincipal("aksSp", {applicationId: adApp.applicationId});
+const adSp = new azuread.ServicePrincipal("aksSp", {clientId: adApp.clientId});
 const adSpPassword = new azuread.ServicePrincipalPassword("aksSpPassword", {
     servicePrincipalId: adSp.id,
-    value: config.password,
     endDate: "2099-01-01T00:00:00Z",
 });
 
@@ -46,18 +45,18 @@ const k8sClusters = aksClusterConfig.map((perClusterConfig, index) => {
             },
         },
         servicePrincipalProfile: {
-            clientId: adApp.applicationId,
+            clientId: adApp.clientId,
             secret: adSpPassword.value,
         },
         // Per-cluster config arguments
         location: perClusterConfig.location,
         agentPoolProfiles: [{
             name: "aksagentpool",
+            mode: "System",
             count: perClusterConfig.nodeCount,
             vmSize: perClusterConfig.nodeSize,
         }],
         dnsPrefix: `${pulumi.getStack()}-kube`,
-        kubernetesVersion: "1.26.3",
     });
     return cluster;
 });

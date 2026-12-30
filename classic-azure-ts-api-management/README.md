@@ -63,7 +63,7 @@ An example Pulumi program that deploys an instance of Azure API Management with 
 
     ```bash
     pulumi stack output endpoint
-    curl --header "Ocp-Apim-Subscription-Key: $(pulumi stack output key)" $(pulumi stack output endpoint)
+    curl --header "Ocp-Apim-Subscription-Key: $(pulumi stack output key --show-secrets)" $(pulumi stack output endpoint)
     ```
 
     ```
@@ -74,7 +74,7 @@ An example Pulumi program that deploys an instance of Azure API Management with 
 1. Verify that the API caches the response for 30 seconds -- the same time should be returned for subsequent queries:
 
     ```bash
-    curl --header "Ocp-Apim-Subscription-Key: $(pulumi stack output key)" $(pulumi stack output endpoint)
+    curl --header "Ocp-Apim-Subscription-Key: $(pulumi stack output key --show-secrets)" $(pulumi stack output endpoint)
     ```
 
     ```

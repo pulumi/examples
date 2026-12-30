@@ -18,7 +18,7 @@ class MyStack : Stack
             {
                 Repo = "https://charts.bitnami.com/bitnami"
             },
-            Version = "13.0.6",
+            Version = "34.2.16",
             Values = new InputMap<object>
             {
                 ["service"] = new Dictionary<string, object>

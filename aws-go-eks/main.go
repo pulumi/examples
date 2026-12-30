@@ -46,18 +46,12 @@ func main() {
 		if err != nil {
 			return err
 		}
-		eksPolicies := []string{
-			"arn:aws:iam::aws:policy/AmazonEKSServicePolicy",
-			"arn:aws:iam::aws:policy/AmazonEKSClusterPolicy",
-		}
-		for i, eksPolicy := range eksPolicies {
-			_, err := iam.NewRolePolicyAttachment(ctx, fmt.Sprintf("rpa-%d", i), &iam.RolePolicyAttachmentArgs{
-				PolicyArn: pulumi.String(eksPolicy),
-				Role:      eksRole.Name,
-			})
-			if err != nil {
-				return err
-			}
+		_, err = iam.NewRolePolicyAttachment(ctx, "rpa-1", &iam.RolePolicyAttachmentArgs{
+			PolicyArn: pulumi.String("arn:aws:iam::aws:policy/AmazonEKSClusterPolicy"),
+			Role:      eksRole.Name,
+		})
+		if err != nil {
+			return err
 		}
 		// Create the EC2 NodeGroup Role
 		nodeGroupRole, err := iam.NewRole(ctx, "nodegroup-iam-role", &iam.RoleArgs{
@@ -145,7 +139,7 @@ func main() {
 			return err
 		}
 
-		kubeconfig := generateKubeconfig(eksCluster.Endpoint, eksCluster.CertificateAuthority.Data().Elem(), eksCluster.Name)
+		kubeconfig := generateKubeconfig(eksCluster.Endpoint, eksCluster.CertificateAuthority.Data().Elem(), eksCluster.Name, eksCluster.Region)
 
 		ctx.Export("kubeconfig", kubeconfig)
 		k8sProvider, err := kubernetes.NewProvider(ctx, "k8sprovider", &kubernetes.ProviderArgs{
@@ -228,7 +222,7 @@ func main() {
 }
 
 // Create the KubeConfig Structure as per https://docs.aws.amazon.com/eks/latest/userguide/create-kubeconfig.html
-func generateKubeconfig(clusterEndpoint pulumi.StringOutput, certData pulumi.StringOutput, clusterName pulumi.StringOutput) pulumi.StringOutput {
+func generateKubeconfig(clusterEndpoint pulumi.StringOutput, certData pulumi.StringOutput, clusterName pulumi.StringOutput, region pulumi.StringOutput) pulumi.StringOutput {
 	return pulumi.Sprintf(`{
         "apiVersion": "v1",
         "clusters": [{
@@ -258,11 +252,15 @@ func generateKubeconfig(clusterEndpoint pulumi.StringOutput, certData pulumi.Str
                         "get-token",
                         "--cluster-name",
                         "%s",
+                        "--region",
+                        "%s",
+                        "--output",
+                        "json",
                     ],
                 },
             },
         }],
-    }`, clusterEndpoint, certData, clusterName)
+    }`, clusterEndpoint, certData, clusterName, region)
 }
 
 func toPulumiStringArray(a []string) pulumi.StringArrayInput {
