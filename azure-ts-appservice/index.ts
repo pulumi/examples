@@ -59,7 +59,7 @@ const username = "pulumi";
 
 // Get the password to use for SQL from config.
 const config = new pulumi.Config();
-const pwd = config.require("sqlPassword");
+const pwd = config.requireSecret("sqlPassword");
 
 const sqlServer = new sql.Server("sqlserver", {
     resourceGroupName: resourceGroup.name,
@@ -97,8 +97,8 @@ const app = new web.WebApp("webapp", {
         connectionStrings: [{
             name: "db",
             connectionString:
-                pulumi.all([sqlServer.name, database.name]).apply(([server, db]) =>
-                    `Server=tcp:${server}.database.windows.net;initial catalog=${db};user ID=${username};password=${pwd};Min Pool Size=0;Max Pool Size=30;Persist Security Info=true;`),
+                pulumi.all([sqlServer.name, database.name, pwd]).apply(([server, db, password]) =>
+                    `Server=tcp:${server}.database.windows.net;initial catalog=${db};user ID=${username};password=${password};Min Pool Size=0;Max Pool Size=30;Persist Security Info=true;`),
             type: web.ConnectionStringType.SQLAzure,
         }],
     },
