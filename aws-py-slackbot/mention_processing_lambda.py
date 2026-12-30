@@ -1,7 +1,10 @@
-import requests
+import urllib3
+import hashlib
+import hmac
 import json
 import os
 import re
+import time
 import boto3
 
 ###################################################
@@ -10,23 +13,29 @@ import boto3
 #
 ###################################################
 slack_token = os.environ["SLACK_TOKEN"]
-verification_token = os.environ["SLACK_VERIFICATION_CODE"]
+signing_secret = os.environ["SLACK_SIGNING_SECRET"]
 subscriptions_table_name = os.environ["SUBSCRIPTIONS_TABLE_NAME"]
 
 
 ########
 # Route slack requests
-#  - Initial verification of slack_token
-#  - Event callback with token verification
+#  - Verification of the signature
+#  - Initial verification of the endpoint
+#  - Event callback
 ########
 def webhook_handler(event, context):
     try:
         if not slack_token:
-            raise Exception("mentionbot:slack_token was not provided")
-        if not verification_token:
-            raise Exception("mentionbot:verification_token was not provided")
+            raise Exception("mentionbot:slackToken was not provided")
+        if not signing_secret:
+            raise Exception("mentionbot:signingSecret was not provided")
         if not subscriptions_table_name:
             raise Exception("mentionbot:subscriptions_table_name was not provided")
+
+        if not is_signed_by_slack(event["headers"], event["body"]):
+            print("Error: Invalid signature")
+
+            return {"statusCode": 401, "body": "Invalid signature"}
 
         request = json.loads(event["body"])
 
@@ -41,17 +50,9 @@ def webhook_handler(event, context):
             return {"statusCode": 200, "body": json.dumps({"challenge": challenge})}
 
         elif request["type"] == "event_callback":
-            if request["token"] != verification_token:
-                print("Error: Invalid verification token")
-
-                return {"statusCode": 401, "body": "Invalid verification token"}
-
-            else:
-                on_event_callback(request)
-
-                return {"statusCode": 200, "body": json.dumps({"challenge": challenge})}
+            on_event_callback(request)
         else:
-            print("Unknown event type: " + request.type)
+            print("Unknown event type: " + request["type"])
     except Exception as err:
         print("Error processing this request")
         print(err)
@@ -59,8 +60,27 @@ def webhook_handler(event, context):
         # Fall through. Even in the event of an error, we want to return '200' so that slack
         # doesn't just repeat the message, causing the same error.
 
-        # Always return success so that Slack doesn't just immediately resend this message to us.
-        return {"statusCode": 200, "body": err}
+    # Always return success so that Slack doesn't just immediately resend this message to us.
+    return {"statusCode": 200, "body": ""}
+
+
+#####
+# Slack signs each request with the signing secret of the app. Check the signature as described in
+# https://docs.slack.dev/authentication/verifying-requests-from-slack/
+#####
+def is_signed_by_slack(headers, body):
+    # The names of HTTP headers are not case-sensitive.
+    headers = {name.lower(): value for name, value in headers.items()}
+    timestamp = headers.get("x-slack-request-timestamp", "")
+    signature = headers.get("x-slack-signature", "")
+
+    # Do not accept old requests: somebody could have recorded them to send them again.
+    if not timestamp.isdecimal() or abs(time.time() - int(timestamp)) > 5 * 60:
+        return False
+
+    message = "v0:" + timestamp + ":" + body
+    digest = hmac.new(signing_secret.encode(), message.encode(), hashlib.sha256).hexdigest()
+    return hmac.compare_digest(("v0=" + digest).encode(), signature.encode())
 
 
 #####
@@ -92,7 +112,8 @@ def process_match(event, match):
     print("Get match response")
     print(resp)
 
-    if not resp:
+    if "Item" not in resp:
+        # No subscription found for this user.
         return
 
     # print('Printing item')
@@ -104,14 +125,14 @@ def process_match(event, match):
     print(perma_link)
 
     message = "New mention at " + perma_link
-    send_channel_message(resp["Item"]["channel"], message)
+    send_channel_message(resp["Item"]["channel"]["S"], message)
 
 
 ######
 # Check whether the user is mentioned. If they are mentioned, process the mention
 ######
 def on_message_event_callback(event):
-    if not event["text"]:
+    if not event.get("text"):
         print("No text in message.")
         # No text for the message, so nothing to do.
         return
@@ -142,16 +163,17 @@ def send_channel_message(channel, text):
     print("Sending channel message")
     print(message)
 
-    r = requests.post(
-        "https://slack.com/api/chat.postMessage?",
-        data=json.dumps(message),
+    r = urllib3.PoolManager().request(
+        "POST",
+        "https://slack.com/api/chat.postMessage",
+        body=json.dumps(message),
         headers={
             "Authorization": "Bearer " + slack_token,
             "Content-Type": "application/json",
         },
     )
 
-    resp = r.json()
+    resp = json.loads(r.data)
     print("Send message response")
     print(resp)
 
@@ -166,15 +188,17 @@ def get_permalink(channel, timestamp):
 
     print(url)
 
-    r = requests.get(
+    r = urllib3.PoolManager().request(
+        "GET",
         "https://slack.com/api/chat.getPermalink?channel=" + channel + "&message_ts=" + timestamp,
         headers={"Authorization": "Bearer " + slack_token},
     )
 
     print("After get permalink ")
-    print("request ", r)
-    print("permalink response", r.json())
-    return r.json()["permalink"]
+    print("request ", r.status)
+    resp = json.loads(r.data)
+    print("permalink response", resp)
+    return resp["permalink"]
 
 
 def on_app_mention_event_callback(event):

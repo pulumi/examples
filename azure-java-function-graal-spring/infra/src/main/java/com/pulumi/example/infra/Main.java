@@ -85,29 +85,27 @@ public class Main {
         var storageConnectionString = getConnectionString(resourceGroup.name(), storageAccount.name());
         var codeBlobUrl = signedBlobReadUrl(codeBlob, codeContainer, storageAccount, resourceGroup);
 
-        var app = storageConnectionString.applyValue(
-                conn -> new WebApp("function", WebAppArgs.builder()
-                        .resourceGroupName(resourceGroup.name())
-                        .serverFarmId(plan.id())
-                        .kind("functionapp,linux")
-                        .reserved(true) // required for Linux
-                        .httpsOnly(true)
-                        .siteConfig(SiteConfigArgs.builder()
-                                .numberOfWorkers(1)
-                                .minTlsVersion(SupportedTlsVersions._1_2)
-                                .ftpsState(FtpsState.Disabled)
-                                .appSettings(
-                                        NameValuePairArgs.builder().name("AzureWebJobsStorage").value(conn).build(),
-                                        NameValuePairArgs.builder().name("WEBSITE_RUN_FROM_PACKAGE").value(codeBlobUrl).build(),
-                                        NameValuePairArgs.builder().name("FUNCTIONS_EXTENSION_VERSION").value("~4").build(),
-                                        NameValuePairArgs.builder().name("FUNCTIONS_WORKER_RUNTIME").value("custom").build()
-                                ).build())
-                        .build())
-        );
-        ctx.export("functionName", app.apply(WebApp::name));
+        var app = new WebApp("function", WebAppArgs.builder()
+                .resourceGroupName(resourceGroup.name())
+                .serverFarmId(plan.id())
+                .kind("functionapp,linux")
+                .reserved(true) // required for Linux
+                .httpsOnly(true)
+                .siteConfig(SiteConfigArgs.builder()
+                        .numberOfWorkers(1)
+                        .minTlsVersion(SupportedTlsVersions._1_2)
+                        .ftpsState(FtpsState.Disabled)
+                        .appSettings(
+                                NameValuePairArgs.builder().name("AzureWebJobsStorage").value(storageConnectionString).build(),
+                                NameValuePairArgs.builder().name("WEBSITE_RUN_FROM_PACKAGE").value(codeBlobUrl).build(),
+                                NameValuePairArgs.builder().name("FUNCTIONS_EXTENSION_VERSION").value("~4").build(),
+                                NameValuePairArgs.builder().name("FUNCTIONS_WORKER_RUNTIME").value("custom").build()
+                        ).build())
+                .build());
+        ctx.export("functionName", app.name());
         ctx.export("endpoint", Output.format(
                 "https://%s/api/hello", // 'hello' corresponds to app/src/main/function/hello
-                app.apply(WebApp::defaultHostName)
+                app.defaultHostName()
         ));
     }
 
@@ -123,7 +121,7 @@ public class Main {
         return Output.format(
                 "DefaultEndpointsProtocol=https;AccountName=%s;AccountKey=%s",
                 accountName, primaryStorageKey
-        );
+        ).asSecret();
     }
 
     static Output<String> signedBlobReadUrl(
@@ -145,7 +143,7 @@ public class Main {
         return Output.format(
                 "https://%s.blob.core.windows.net/%s/%s?%s",
                 account.name(), container.name(), blob.name(), blobSASServiceSasToken
-        );
+        ).asSecret();
     }
 
     private static File findAppArchive() {

@@ -40,6 +40,10 @@ This example provisions a Scale Set of Linux web servers with nginx deployed, co
     pulumi config set adminPassword <your-password> --secret
     ```
 
+    Some subscriptions have no quota for the default size of the virtual machines, `Standard_B2ats_v2`. To use a different
+    size, run `pulumi config set vmSize <size>`. The size must support images of
+    [generation 1](https://learn.microsoft.com/en-us/azure/virtual-machines/generation-2).
+
 1. Install dependencies:
 
     ```bash
@@ -68,8 +72,8 @@ This example provisions a Scale Set of Linux web servers with nginx deployed, co
 1. Check the domain name of the PIP:
 
     ```bash
-    pulumi stack output publicAddress
-    curl http://$(pulumi stack output publicAddress)
+    pulumi stack output public_address
+    curl http://$(pulumi stack output public_address)
     ```
 
     ```
