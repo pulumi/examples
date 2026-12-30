@@ -12,10 +12,20 @@ const sqlUserName = config.require("sql-user-name");
 const sqlUserPassword = config.requireSecret("sql-user-password");
 const region = aws.config.region;
 
+// The database can only run in the availability zone of its volume, so all nodes are in this zone
+const zone = region + "a";
+const nodeSubnets = aws.ec2.getSubnetsOutput({
+    filters: [
+        { name: "default-for-az", values: ["true"] },
+        { name: "availability-zone", values: [zone] },
+    ],
+});
+
 // Creating an EKS cluster in which our project will run
 const eksCluster = new eks.Cluster("eksCluster", {
     name: "eksCluster",
-    instanceType: "t2.medium",
+    instanceType: "t3.small",
+    nodeSubnetIds: nodeSubnets.ids,
     desiredCapacity: 3,
     minSize: 2,
     maxSize: 4,
@@ -26,24 +36,71 @@ const eksCluster = new eks.Cluster("eksCluster", {
     ],
 });
 
+// Installing the EBS CSI driver, which attaches the volume to the node of the database. It gets its permissions
+// from an IAM role, through the EKS Pod Identity Agent
+const ebsDriverRole = new aws.iam.Role("ebs-driver-role", {
+    assumeRolePolicy: JSON.stringify({
+        Version: "2012-10-17",
+        Statement: [{
+            Effect: "Allow",
+            Principal: { Service: "pods.eks.amazonaws.com" },
+            Action: ["sts:AssumeRole", "sts:TagSession"],
+        }],
+    }),
+});
+const ebsDriverPolicy = new aws.iam.RolePolicyAttachment("ebs-driver-policy", {
+    role: ebsDriverRole.name,
+    policyArn: "arn:aws:iam::aws:policy/AmazonEBSCSIDriverPolicyV2",
+});
+const podIdentityAgent = new aws.eks.Addon("pod-identity-agent", {
+    clusterName: eksCluster.eksCluster.name,
+    addonName: "eks-pod-identity-agent",
+}, {
+    dependsOn: [eksCluster],
+});
+const ebsDriver = new aws.eks.Addon("ebs-driver", {
+    clusterName: eksCluster.eksCluster.name,
+    addonName: "aws-ebs-csi-driver",
+    podIdentityAssociations: [{
+        serviceAccount: "ebs-csi-controller-sa",
+        roleArn: ebsDriverRole.arn,
+    }],
+}, {
+    dependsOn: [ebsDriverPolicy, podIdentityAgent],
+});
+
 // To prevent information in the MongoDB database from being lost in the case of a shutdown or reset,
 // everything will be stored inside an Elastic Block Store volume
 const ebsVolume = new aws.ebs.Volume("storage-volume", {
     size: 1,
     type: "gp2",
-    availabilityZone: region + "a",
+    availabilityZone: zone,
     encrypted: true,
+    tags: { "ebs.csi.aws.com/cluster": "true" },  // The policy of the driver only covers volumes with this tag
     }, {
     protect: false,
+    dependsOn: [ebsDriver],  // On `pulumi destroy`, the driver must detach the volume first
 });
 
 const databaseName = "votes";
 
 const repo = new awsx.ecr.Repository("repository");
 
+// The nodes of the cluster are x86 machines, so the images are for this platform, even if an ARM machine builds them
+const platform = "linux/amd64";
+
+// The password goes into a Kubernetes Secret. Thus, the Deployments do not show it
+const passwords = new k8s.core.v1.Secret("passwords", {
+    stringData: {
+        "user-password": sqlUserPassword,
+    },
+}, {
+    provider: eksCluster.provider,
+});
+
 // Creating a Kubernetes deployment for the MongoDB database. A single pod will receive queries, and will
 // modify the data accordingly
-const dbImage = new awsx.ecr.Image("database-side-service", { repositoryUrl: repo.repository.repositoryUrl, context: "./databaseside" });
+const dbImage = new awsx.ecr.Image("database-side-service", { repositoryUrl: repo.repository.repositoryUrl, context: "./databaseside", platform });
 const databaseAppName = "database-side-service";
 const databaseAppLabels = { appClass: databaseAppName };
 const databaseDeployment = new k8s.apps.v1.Deployment(databaseAppName, {
@@ -61,7 +118,7 @@ const databaseDeployment = new k8s.apps.v1.Deployment(databaseAppName, {
                     env: [
                         { name: "DATABASE_NAME", value: databaseName },
                         { name: "USER_NAME", value: sqlUserName },
-                        { name: "USER_PASSWORD", value: sqlUserPassword },
+                        { name: "USER_PASSWORD", valueFrom: { secretKeyRef: { name: passwords.metadata.name, key: "user-password" } } },
 
                     ],
                     volumeMounts: [{  // The EBS volume is mounted to the pod, allowing the database to permanently store data
@@ -69,6 +126,9 @@ const databaseDeployment = new k8s.apps.v1.Deployment(databaseAppName, {
                         mountPath: "/persistentVolume",
                     }],
                     resources: {
+                        // Kubernetes reserves this memory on a node. Without a request, it reserves the full limit,
+                        // and not all pods fit on the small nodes
+                        requests: { memory: "256Mi" },
                         limits: {
                             memory: "1Gi",
                             cpu: "1000m",
@@ -86,7 +146,7 @@ const databaseDeployment = new k8s.apps.v1.Deployment(databaseAppName, {
                         requiredDuringSchedulingIgnoredDuringExecution: {
                             nodeSelectorTerms: [{
                                 matchExpressions: [{
-                                    key: "failure-domain.beta.kubernetes.io/zone",
+                                    key: "topology.kubernetes.io/zone",
                                     operator: "In",
                                     values: [ebsVolume.availabilityZone],
                                 }],
@@ -102,6 +162,7 @@ const databaseDeployment = new k8s.apps.v1.Deployment(databaseAppName, {
     }}, {
     deleteBeforeReplace: true,
     provider: eksCluster.provider,
+    dependsOn: [ebsDriver],
 });
 
 // A Kubernetes service is created for the database using an internal IP address. Other components within
@@ -122,7 +183,7 @@ const mongodbAddress = databasesideListener.spec.clusterIP;
 
 // Creating a deployment for the server which receives requests from the users, and translates them into
 // queries for the database. Any number of pods can be created for this deployment
-const serverImage = new awsx.ecr.Image("server-side-service", { repositoryUrl: repo.repository.repositoryUrl, context: "./serverside" });
+const serverImage = new awsx.ecr.Image("server-side-service", { repositoryUrl: repo.repository.repositoryUrl, context: "./serverside", platform });
 const serverAppName = "server";
 const serverAppLabels = { appClass: serverAppName };
 const serverDeployment = new k8s.apps.v1.Deployment("server-side-service", {
@@ -139,12 +200,13 @@ const serverDeployment = new k8s.apps.v1.Deployment("server-side-service", {
                     ports: [{ name: "http", containerPort: 5000 }],
                     env: [
                         { name: "USER_NAME", value: sqlUserName },
-                        { name: "USER_PASSWORD", value: sqlUserPassword },
+                        { name: "USER_PASSWORD", valueFrom: { secretKeyRef: { name: passwords.metadata.name, key: "user-password" } } },
                         { name: "MONGODB_ADDRESS", value: mongodbAddress },
                         { name: "MONGODB_PORT", value: String(27017) },
                         { name: "DATABASE_NAME", value: databaseName },
                     ],
                     resources: {
+                        requests: { memory: "100Mi" },
                         limits: {
                             memory: "500Mi",
                             cpu: "500m",
@@ -173,7 +235,7 @@ const serversideListener = new k8s.core.v1.Service("server-side-listener", {
 
 // The final deployment is created for the client compoment. It acts as the main web page of the
 // voting application
-const clientImage = new awsx.ecr.Image("client-side-service", { repositoryUrl: repo.repository.repositoryUrl, context: "./clientside" });
+const clientImage = new awsx.ecr.Image("client-side-service", { repositoryUrl: repo.repository.repositoryUrl, context: "./clientside", platform });
 const clientAppName = "client";
 const clientAppLabels = { appClass: clientAppName };
 const clientDeployment = new k8s.apps.v1.Deployment("client-side-service", {
@@ -192,6 +254,7 @@ const clientDeployment = new k8s.apps.v1.Deployment("client-side-service", {
                         { name: "SERVER_HOSTNAME", value: serversideListener.status.loadBalancer.ingress[0].hostname },
                     ],
                     resources: {
+                        requests: { memory: "400Mi" },
                         limits: {
                             memory: "500Mi",
                             cpu: "500m",
