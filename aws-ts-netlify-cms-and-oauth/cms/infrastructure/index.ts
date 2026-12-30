@@ -31,7 +31,7 @@ const contentBucketWebsite = new aws.s3.BucketWebsiteConfiguration("contentBucke
     errorDocument: {key: "404.html"},
 });
 
-configureACL("contentBucket", contentBucket, "public-read");
+const contentBucketAcl = configureACL("contentBucket", contentBucket, "public-read");
 
 // crawlDirectory recursive crawls the provided directory, applying the provided function
 // to every file it contains. Doesn't handle cycles from symlinks.
@@ -68,12 +68,21 @@ crawlDirectory(
             },
             {
                 parent: contentBucket,
+                dependsOn: contentBucketAcl, // S3 rejects public objects until the bucket accepts public ACLs.
             });
     });
 
 // logsBucket is an S3 bucket that will contain the CDN's request logs.
 const logsBucket = new aws.s3.Bucket("requestLogs", {
     bucket: `${config.targetDomain}-logs`,
+});
+
+// New buckets have ACLs disabled, but CloudFront only accepts a log bucket that has them enabled.
+const logsBucketOwnership = new aws.s3.BucketOwnershipControls("requestLogs", {
+    bucket: logsBucket.bucket,
+    rule: {
+        objectOwnership: "BucketOwnerPreferred",
+    },
 });
 
 const tenMinutes = 60 * 10;
@@ -201,7 +210,7 @@ const distributionArgs: aws.cloudfront.DistributionArgs = {
     },
 };
 
-const cdn = new aws.cloudfront.Distribution("cdn", distributionArgs);
+const cdn = new aws.cloudfront.Distribution("cdn", distributionArgs, { dependsOn: logsBucketOwnership });
 
 // Split a domain name into its subdomain and parent domain names.
 // e.g. "www.example.com" => "www", "example.com".

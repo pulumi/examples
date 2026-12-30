@@ -77,7 +77,7 @@ crawlDirectory(
 
 // logsBucket is an S3 bucket that will contain the CDN's request logs.
 const logsBucket = new aws.s3.Bucket(`${config.targetDomain}-logs`);
-configureACL("requestLogs", logsBucket, "private");
+const logsBucketAcl = configureACL("requestLogs", logsBucket, "private");
 
 const tenMinutes = 60 * 10;
 
@@ -152,9 +152,23 @@ if (!config.certificateArn) {
     certificateArn = certificateValidation.certificateArn;
 }
 
-// Generate Origin Access Identity to access the private s3 bucket.
-const originAccessIdentity = new aws.cloudfront.OriginAccessIdentity("originAccessIdentity", {
-    comment: "this is needed to setup s3 polices and make s3 not public.",
+// Create an origin access control, so that CloudFront can sign its requests to the private S3 bucket.
+const originAccessControl = new aws.cloudfront.OriginAccessControl("originAccessControl", {
+    originAccessControlOriginType: "s3",
+    signingBehavior: "always",
+    signingProtocol: "sigv4",
+});
+
+// cachePolicy lets the CDN keep the files for up to ten minutes. It ignores cookies, headers and query strings.
+const cachePolicy = new aws.cloudfront.CachePolicy("cachePolicy", {
+    minTtl: 0,
+    defaultTtl: tenMinutes,
+    maxTtl: tenMinutes,
+    parametersInCacheKeyAndForwardedToOrigin: {
+        cookiesConfig: { cookieBehavior: "none" },
+        headersConfig: { headerBehavior: "none" },
+        queryStringsConfig: { queryStringBehavior: "none" },
+    },
 });
 
 // if config.includeWWW include an alias for the www subdomain
@@ -174,9 +188,7 @@ const distributionArgs: aws.cloudfront.DistributionArgs = {
         {
             originId: contentBucket.arn,
             domainName: contentBucket.bucketRegionalDomainName,
-            s3OriginConfig: {
-                originAccessIdentity: originAccessIdentity.cloudfrontAccessIdentityPath,
-            },
+            originAccessControlId: originAccessControl.id,
         },
     ],
 
@@ -191,14 +203,7 @@ const distributionArgs: aws.cloudfront.DistributionArgs = {
         allowedMethods: ["GET", "HEAD", "OPTIONS"],
         cachedMethods: ["GET", "HEAD", "OPTIONS"],
 
-        forwardedValues: {
-            cookies: { forward: "none" },
-            queryString: false,
-        },
-
-        minTtl: 0,
-        defaultTtl: tenMinutes,
-        maxTtl: tenMinutes,
+        cachePolicyId: cachePolicy.id,
     },
 
     // "All" is the most broad distribution, and also the most expensive.
@@ -207,8 +212,10 @@ const distributionArgs: aws.cloudfront.DistributionArgs = {
 
     // You can customize error responses. When CloudFront receives an error from the origin (e.g. S3 or some other
     // web service) it can return a different error code, and return the response for a different resource.
+    // For a file that does not exist, S3 answers 403 and not 404, because CloudFront has no permission to list the bucket.
+    // If all pages show 404.html, examine the bucket policy: an incorrect policy also causes the error 403.
     customErrorResponses: [
-        { errorCode: 404, responseCode: 404, responsePagePath: "/404.html" },
+        { errorCode: 403, responseCode: 404, responsePagePath: "/404.html" },
     ],
 
     restrictions: {
@@ -229,7 +236,8 @@ const distributionArgs: aws.cloudfront.DistributionArgs = {
     },
 };
 
-const cdn = new aws.cloudfront.Distribution("cdn", distributionArgs);
+// CloudFront only accepts a log bucket that has ACLs enabled.
+const cdn = new aws.cloudfront.Distribution("cdn", distributionArgs, { dependsOn: logsBucketAcl });
 
 // Split a domain name into its subdomain and parent domain names.
 // e.g "example.com" => "", "example.com".
@@ -317,10 +325,15 @@ const bucketPolicy = new aws.s3.BucketPolicy("bucketPolicy", {
             {
             Effect: "Allow",
             Principal: {
-                AWS: originAccessIdentity.iamArn,
+                Service: "cloudfront.amazonaws.com",
             }, // Only allow Cloudfront read access.
             Action: ["s3:GetObject"],
             Resource: [pulumi.interpolate `${contentBucket.arn}/*`], // Give Cloudfront access to the entire bucket.
+            Condition: {
+                StringEquals: {
+                    "AWS:SourceArn": cdn.arn,
+                },
+            }, // Only for requests of this distribution.
             },
         ],
     },
