@@ -32,5 +32,5 @@ export function signedBlobReadUrl(blob: storage.Blob,
         contentDisposition: "inline",
         contentEncoding: "deflate",
     });
-    return pulumi.interpolate`https://${account.name}.blob.core.windows.net/${container.name}/${blob.name}?${blobSAS.serviceSasToken}`;
+    return pulumi.secret(pulumi.interpolate`https://${account.name}.blob.core.windows.net/${container.name}/${blob.name}?${blobSAS.serviceSasToken}`);
 }
