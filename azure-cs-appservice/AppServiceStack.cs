@@ -145,7 +145,7 @@ class AppServiceStack : Stack
             ContentEncoding = "deflate",
         }).Apply(blobSAS => blobSAS.ServiceSasToken);
 
-        return Output.Format($"https://{account.Name}.blob.core.windows.net/{container.Name}/{blob.Name}?{serviceSasToken}");
+        return Output.CreateSecret(Output.Format($"https://{account.Name}.blob.core.windows.net/{container.Name}/{blob.Name}?{serviceSasToken}"));
     }
 
     [Output] public Output<string> Endpoint { get; set; }

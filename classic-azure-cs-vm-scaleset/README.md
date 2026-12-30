@@ -45,7 +45,7 @@ This example deploys Scale Set of Linux web servers with autoscaling and starts 
     Performing changes:
     ...
 
-    7 resources created
+    12 resources created
     ```
 
 1. Get the IP address of the newly-created instance from the stack's outputs:

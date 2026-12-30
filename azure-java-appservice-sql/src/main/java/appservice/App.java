@@ -158,6 +158,6 @@ public class App {
         );
         var token = blobSAS.applyValue(ListStorageAccountServiceSASResult::serviceSasToken);
         return Output.format("https://%s.blob.core.windows.net/%s/%s?%s",
-                             storageAccount, storageContainer, blob, token);
+                             storageAccount, storageContainer, blob, token).asSecret();
     }
 }

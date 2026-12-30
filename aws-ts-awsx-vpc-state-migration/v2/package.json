@@ -6,9 +6,9 @@
     "test": "tsc --outDir bin && node --test bin/migration.spec.js"
   },
   "dependencies": {
-    "@pulumi/aws": "7.44.0",
-    "@pulumi/awsx": "3.14.0",
-    "@pulumi/pulumi": "3.264.0"
+    "@pulumi/aws": "7.58.0",
+    "@pulumi/awsx": "3.17.0",
+    "@pulumi/pulumi": "3.284.0"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

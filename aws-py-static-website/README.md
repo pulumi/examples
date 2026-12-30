@@ -60,18 +60,23 @@ Note: some values in this example will be different from run to run. These value
 
     ```
     Previewing update (example):
-        Type                              Name                                      Plan
-    +   pulumi:pulumi:Stack               static-website-example                    create
-    +   ├─ pulumi:providers:aws           east                                      create
-    +   ├─ aws:s3:Bucket                  requestLogs                               create
-    +   ├─ aws:s3:Bucket                  contentBucket                             create
-    +   │  ├─ aws:s3:BucketObject         404.html                                  create
-    +   │  └─ aws:s3:BucketObject         index.html                                create
-    +   ├─ aws:acm:Certificate            certificate                               create
-    +   ├─ aws:route53:Record             ***-validation                            create
-    +   ├─ aws:acm:CertificateValidation  certificateValidation                     create
-    +   ├─ aws:cloudfront:Distribution    cdn                                       create
-    +   └─ aws:route53:Record             ***                                       create
+        Type                                  Name                           Plan
+    +   pulumi:pulumi:Stack                   aws-py-static-website-example  create
+    +   ├─ pulumi:providers:aws               east                           create
+    +   ├─ aws:s3:Bucket                      ***-content                    create
+    +   │  ├─ aws:s3:BucketObject             404.html                       create
+    +   │  └─ aws:s3:BucketObject             index.html                     create
+    +   ├─ aws:s3:BucketWebsiteConfiguration  content-bucket                 create
+    +   ├─ aws:s3:BucketPublicAccessBlock     content-bucket                 create
+    +   ├─ aws:s3:BucketPolicy                content-bucket                 create
+    +   ├─ aws:s3:Bucket                      ***-logs                       create
+    +   ├─ aws:s3:BucketOwnershipControls     requestLogs                    create
+    +   ├─ aws:acm:Certificate                certificate                    create
+    +   ├─ aws:route53:Record                 ***-validation                 create
+    +   ├─ aws:acm:CertificateValidation      certificateValidation          create
+    +   ├─ aws:cloudfront:CachePolicy         cachePolicy                    create
+    +   ├─ aws:cloudfront:Distribution        cdn                            create
+    +   └─ aws:route53:Record                 ***                            create
     ```
 
 1. To see the resources that were created, run `pulumi stack output`:

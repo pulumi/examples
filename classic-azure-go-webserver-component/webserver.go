@@ -27,7 +27,7 @@ type WebserverArgs struct {
 	// An optional boot script that the VM will use.
 	BootScript pulumi.StringInput
 
-	// An optional VM size; if unspecified, Standard_A1_v2 (micro) will be used.
+	// An optional VM size; if unspecified, Standard_B2ats_v2 will be used.
 	VMSize pulumi.StringInput
 
 	// A required Resource Group in which to create the VM
@@ -69,12 +69,42 @@ func NewWebserver(ctx *pulumi.Context, name string, args *WebserverArgs, opts ..
 		return nil, err
 	}
 
-	vmSize := args.VMSize
-	if vmSize == nil {
-		vmSize = pulumi.String("Standard_A1_v2")
+	// A Standard public IP lets nothing in unless a security group allows it.
+	securityGroup, err := network.NewNetworkSecurityGroup(ctx, name+"-nsg", &network.NetworkSecurityGroupArgs{
+		ResourceGroupName: args.ResourceGroupName,
+		SecurityRules: network.NetworkSecurityGroupSecurityRuleArray{
+			network.NetworkSecurityGroupSecurityRuleArgs{
+				Name:                     pulumi.String("http"),
+				Priority:                 pulumi.Int(100),
+				Direction:                pulumi.String("Inbound"),
+				Access:                   pulumi.String("Allow"),
+				Protocol:                 pulumi.String("Tcp"),
+				SourceAddressPrefix:      pulumi.String("*"),
+				SourcePortRange:          pulumi.String("*"),
+				DestinationAddressPrefix: pulumi.String("*"),
+				DestinationPortRange:     pulumi.String("80"),
+			},
+		},
+	}, pulumi.Parent(webserver))
+	if err != nil {
+		return nil, err
 	}
 
-	// Now create the VM, using the resource group and NIC allocated above.
+	securityGroupAssociation, err := network.NewNetworkInterfaceSecurityGroupAssociation(ctx, name+"-nic-nsg", &network.NetworkInterfaceSecurityGroupAssociationArgs{
+		NetworkInterfaceId:     webserver.NetworkInterface.ID(),
+		NetworkSecurityGroupId: securityGroup.ID(),
+	}, pulumi.Parent(webserver))
+	if err != nil {
+		return nil, err
+	}
+
+	vmSize := args.VMSize
+	if vmSize == nil {
+		vmSize = pulumi.String("Standard_B2ats_v2")
+	}
+
+	// Now create the VM, using the resource group and NIC allocated above. Azure cannot change the NIC while it deletes the
+	// VM, so the VM depends on the association: `pulumi destroy` then deletes the VM first.
 	webserver.VM, err = compute.NewVirtualMachine(ctx, name+"-vm", &compute.VirtualMachineArgs{
 		ResourceGroupName:            args.ResourceGroupName,
 		NetworkInterfaceIds:          pulumi.StringArray{webserver.NetworkInterface.ID()},
@@ -96,11 +126,11 @@ func NewWebserver(ctx *pulumi.Context, name string, args *WebserverArgs, opts ..
 		},
 		StorageImageReference: compute.VirtualMachineStorageImageReferenceArgs{
 			Publisher: pulumi.String("canonical"),
-			Offer:     pulumi.String("UbuntuServer"),
-			Sku:       pulumi.String("16.04-LTS"),
+			Offer:     pulumi.String("ubuntu-24_04-lts"),
+			Sku:       pulumi.String("server-gen1"),
 			Version:   pulumi.String("latest"),
 		},
-	}, pulumi.Parent(webserver))
+	}, pulumi.Parent(webserver), pulumi.DependsOn([]pulumi.Resource{securityGroupAssociation}), pulumi.DeleteBeforeReplace(true))
 	if err != nil {
 		return nil, err
 	}
