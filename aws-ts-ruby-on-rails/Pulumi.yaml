@@ -6,6 +6,12 @@ template:
     aws:region:
       description: The AWS region to deploy into
       default: us-west-2
+    instanceType:
+      description: The EC2 instance type
+      default: t3.small
+    dbName:
+      description: The name of the MySQL database
+      default: MyDatabase
     dbUser:
       description: The DB user
     dbPassword:

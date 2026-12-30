@@ -1,0 +1,11 @@
+[Unit]
+Description=Ruby on Rails sample application
+After=network.target mysqld.service
+
+[Service]
+WorkingDirectory=/home/ec2-user/sample
+ExecStart=/home/ec2-user/sample/bin/rails server --binding 0.0.0.0 -p 80
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
