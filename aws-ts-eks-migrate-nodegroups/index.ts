@@ -31,7 +31,6 @@ const instanceProfiles = iam.createInstanceProfiles(projectName, roles);
 
 // Create an EKS cluster.
 const myCluster = new eks.Cluster(`${projectName}`, {
-    version: "1.13",
     vpcId: vpcId,
     subnetIds: allVpcSubnets,
     nodeAssociatePublicIpAddress: false,
@@ -43,10 +42,9 @@ const myCluster = new eks.Cluster(`${projectName}`, {
 export const kubeconfig = myCluster.kubeconfig;
 export const clusterName = myCluster.core.cluster.name;
 
-// Create a Standard node group of t2.medium workers.
+// Create a Standard node group of t3.small workers.
 const ngStandard = utils.createNodeGroup(`${projectName}-ng-standard`, {
-    ami: "ami-03a55127c613349a7", // k8s v1.13.7 in us-west-2
-    instanceType: "t2.medium",
+    instanceType: "t3.small",
     desiredCapacity: 3,
     cluster: myCluster,
     instanceProfile: instanceProfiles[0],
@@ -55,7 +53,6 @@ const ngStandard = utils.createNodeGroup(`${projectName}-ng-standard`, {
 // Create a 2xlarge node group of t3.2xlarge workers with taints on the nodes
 // dedicated for the NGINX Ingress Controller.
 const ng2xlarge = utils.createNodeGroup(`${projectName}-ng-2xlarge`, {
-    ami: "ami-0355c210cb3f58aa2", // k8s v1.12.7 in us-west-2
     instanceType: "t3.2xlarge",
     desiredCapacity: 3,
     cluster: myCluster,
@@ -68,7 +65,7 @@ const namespace = new k8s.core.v1.Namespace("apps", undefined, { provider: myClu
 export const namespaceName = namespace.metadata.name;
 
 // Deploy the NGINX Ingress Controller on the specified node group.
-const image: string = "quay.io/kubernetes-ingress-controller/nginx-ingress-controller:0.25.0";
+const image: string = "registry.k8s.io/ingress-nginx/controller:v1.15.1";
 const ingressClass: string = "my-nginx-class";
 const nginxService = nginx.create("nginx-ing-cntlr", {
     image: image,

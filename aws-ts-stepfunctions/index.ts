@@ -47,16 +47,18 @@ const sfnRolePolicy = new aws.iam.RolePolicy("sfnRolePolicy", {
 const helloFunction = new aws.lambda.CallbackFunction(
   "helloFunction", {
   role: lambdaRole,
-  callback: (event, context, callback) => {
-    callback(null, "Hello");
+  runtime: aws.lambda.Runtime.NodeJS24dX,
+  callback: async () => {
+    return "Hello";
   },
 });
 
 const worldFunction = new aws.lambda.CallbackFunction(
   "worldFunction", {
   role: lambdaRole,
-  callback: (event, context, callback) => {
-    callback(null, `${event} World!`);
+  runtime: aws.lambda.Runtime.NodeJS24dX,
+  callback: async (event) => {
+    return `${event} World!`;
   },
 });
 

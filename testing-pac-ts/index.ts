@@ -12,8 +12,7 @@ const cluster = new eks.Cluster("my-cluster", {
     minSize: 1,
     maxSize: 2,
     storageClasses: "gp2",
-    deployDashboard: false,
-    version: "1.13",
-    vpcId: vpc.id,
+    version: "1.37",
+    vpcId: vpc.vpcId,
     subnetIds: vpc.publicSubnetIds,
 });

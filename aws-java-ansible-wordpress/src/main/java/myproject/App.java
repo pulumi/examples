@@ -13,6 +13,7 @@ import com.pulumi.aws.ec2.*;
 import com.pulumi.aws.ec2.inputs.*;
 import com.pulumi.command.local.*;
 import com.pulumi.command.remote.*;
+import com.pulumi.command.remote.inputs.ConnectionArgs;
 import com.pulumi.core.*;
 import com.pulumi.resources.CustomResourceOptions;
 import com.pulumi.aws.rds.SubnetGroup;
@@ -32,7 +33,7 @@ public class App {
         // A path to the EC2 keypair's private key:
         final var privateKeyPath = config.require("privateKeyPath");
         // The WordPress database size:
-        final var dbInstanceSize = config.get("dbInstanceSize").orElse("db.t3.small");
+        final var dbInstanceSize = config.get("dbInstanceSize").orElse("db.t3.micro");
         // The WordPress database name:
         final var dbName = config.get("dbName").orElse("wordpressdb");
         // The WordPress database user's name:
@@ -44,12 +45,12 @@ public class App {
 
         // Dynamically fetch AZs so we can spread across them.
         final var availabilityZones = AwsFunctions.getAvailabilityZones(GetAvailabilityZonesArgs.builder().build());
-        // Dynamically query for the Amazon Linux 2 AMI in this region.
+        // Dynamically query for the Amazon Linux 2023 AMI in this region.
         final var awsLinuxAmi = Ec2Functions.getAmi(GetAmiArgs.builder()
             .owners("amazon")
             .filters(GetAmiFilterArgs.builder()
                 .name("name")
-                .values("amzn2-ami-hvm-*-x86_64-ebs")
+                .values("al2023-ami-2023.*-x86_64")
                 .build())
             .mostRecent(true)
             .build());
@@ -176,9 +177,9 @@ public class App {
 
         var wordpressdb = new com.pulumi.aws.rds.Instance("wordpressdb",
             com.pulumi.aws.rds.InstanceArgs.builder()
-                .allocatedStorage(10)
+                .allocatedStorage(20)
                 .engine("mysql")
-                .engineVersion("5.7")
+                .engineVersion("8.4")
                 .instanceClass(dbInstanceSize)
                 .dbSubnetGroupName(rdsSubnetGrp.id())
                 .vpcSecurityGroupIds(rdsAllowRule.id().applyValue(List::of))
@@ -228,8 +229,15 @@ public class App {
             )
             .build());
 
-        var updatePythonCmd = new com.pulumi.command.local.Command("updatePythonCmd", com.pulumi.command.local.CommandArgs.builder()
-            .create("echo 'This runs locally, not on the EC2 instance.'")
+        // Run a script to update Python on the remote machine. This command also waits until the machine accepts SSH connections.
+        var updatePythonCmd = new com.pulumi.command.remote.Command("updatePythonCmd", com.pulumi.command.remote.CommandArgs.builder()
+            .connection(ConnectionArgs.builder()
+                .host(wordpressEip.publicIp())
+                .port(22.0)
+                .user("ec2-user")
+                .privateKey(privateKey)
+                .build())
+            .create("(sudo dnf update -y || true);\n(sudo dnf install python3 -y)\n")
             .build());
 
         var playAnsiblePlaybookCmd = new com.pulumi.command.local.Command("playAnsiblePlaybookCmd", com.pulumi.command.local.CommandArgs.builder()

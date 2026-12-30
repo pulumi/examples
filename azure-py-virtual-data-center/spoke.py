@@ -48,14 +48,14 @@ class Spoke(ComponentResource):
 
         # calculate the subnets in spoke_address_space
         spoke_nw = ip_network(props.spoke_address_space)
-        if spoke_nw.prefixlen < 24:  # split evenly between subnets and hosts
+        if spoke_nw.prefixlen < 22:  # split evenly between subnets and hosts
             sub_diff = int((spoke_nw.max_prefixlen - spoke_nw.prefixlen) / 2)
         else:
-            sub_diff = 27 - spoke_nw.prefixlen  # minimum /27 subnet
+            sub_diff = 26 - spoke_nw.prefixlen  # minimum /26 subnet
         subnets = spoke_nw.subnets(prefixlen_diff=sub_diff)
         next_sn = next(subnets)  # first subnet reserved for special uses
-        first_sn = next_sn.subnets(new_prefix=27)  # subdivide if possible
-        abs_nw = next(first_sn)  # AzureBastionSubnet /27 or greater
+        first_sn = next_sn.subnets(new_prefix=26)  # subdivide if possible
+        abs_nw = next(first_sn)  # AzureBastionSubnet /26 or greater
 
         # set the separator to be used in resource names
         s = props.separator

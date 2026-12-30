@@ -3,7 +3,7 @@
 package main
 
 import (
-	crontabsv1 "kubernetes-go-crontabs/crontabs/v1"
+	crontabsv1 "crontabs/kubernetes/stable/v1"
 
 	metav1 "github.com/pulumi/pulumi-kubernetes/sdk/v4/go/kubernetes/meta/v1"
 	"github.com/pulumi/pulumi-kubernetes/sdk/v4/go/kubernetes/yaml"
@@ -13,7 +13,7 @@ import (
 func main() {
 	pulumi.Run(func(ctx *pulumi.Context) error {
 		// Register the CronTab CRD.
-		_, err := yaml.NewConfigFile(ctx, "my-crontab-definition",
+		cronTabDefinition, err := yaml.NewConfigFile(ctx, "my-crontab-definition",
 			&yaml.ConfigFileArgs{
 				File: "../crontab.yaml",
 			},
@@ -47,10 +47,11 @@ func main() {
 					Name: pulumi.StringPtr("my-new-cron-object"),
 				},
 				Spec: crontabsv1.CronTabSpecArgs{
-					CronSpec: pulumi.StringPtr("* * * * *5"),
+					CronSpec: pulumi.StringPtr("* * * * */5"),
 					Image:    pulumi.StringPtr("my-awesome-cron-image"),
 				},
 			},
+			pulumi.DependsOn([]pulumi.Resource{cronTabDefinition}),
 		)
 		if err != nil {
 			return err

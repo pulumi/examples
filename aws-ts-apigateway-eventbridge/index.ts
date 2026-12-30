@@ -88,11 +88,12 @@ const apiGatewayRole = new aws.iam.Role(
                 },
             ],
         },
-        managedPolicyArns: [
-            "arn:aws:iam::aws:policy/AmazonEventBridgeFullAccess",
-        ],
     },
 );
+const apiGatewayRolePolicy = new aws.iam.RolePolicyAttachment("api-gateway-role-policy", {
+    role: apiGatewayRole.name,
+    policyArn: "arn:aws:iam::aws:policy/AmazonEventBridgeFullAccess",
+});
 
 // Get the currently configured region from the provider.
 const currentRegion = pulumi.output(aws.getRegion());
@@ -104,7 +105,7 @@ const integration = new aws.apigateway.Integration("integration", {
     httpMethod: method.httpMethod,
     type: "AWS",
     integrationHttpMethod: "POST",
-    uri: pulumi.interpolate`arn:aws:apigateway:${currentRegion.name}:events:action/PutEvents`,
+    uri: pulumi.interpolate`arn:aws:apigateway:${currentRegion.region}:events:action/PutEvents`,
     credentials: apiGatewayRole.arn,
     passthroughBehavior: "WHEN_NO_TEMPLATES",
     requestParameters: {
@@ -123,7 +124,7 @@ const integration = new aws.apigateway.Integration("integration", {
             ],
         },
     )},
-});
+}, { dependsOn: [apiGatewayRolePolicy] });
 
 // Define a method response to return HTTP 201 (created) for successful POSTs.
 const methodResponse = new aws.apigateway.MethodResponse("method-response", {
@@ -193,6 +194,7 @@ const stage = new aws.apigateway.Stage("stage", {
 
 // Create a Lambda function handler with permission to log to CloudWatch.
 const lambda = new aws.lambda.CallbackFunction("lambda", {
+    runtime: aws.lambda.Runtime.NodeJS24dX,
     policies: [aws.iam.ManagedPolicy.CloudWatchLogsFullAccess],
     callback: async (event: any) => {
 
@@ -219,3 +221,6 @@ const lambdaPermission = new aws.lambda.Permission("lambda-permission", {
 
 // Export the API Gateway URL to give us something to POST to.
 export const url = stage.invokeUrl;
+
+// Export the name of the Lambda function, to find its logs.
+export const functionName = lambda.name;

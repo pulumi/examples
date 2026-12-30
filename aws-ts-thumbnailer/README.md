@@ -15,6 +15,8 @@ Loosely derived from the example at https://serverless.com/blog/serverless-appli
 2. [Configure AWS credentials](https://www.pulumi.com/docs/intro/cloud-providers/aws/setup/)
 3. [Install Node.js](https://www.pulumi.com/docs/intro/languages/javascript/)
 4. [Install Docker](https://docs.docker.com/get-docker/)
+5. [Install version 2 of the AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
+6. [Install `jq`](https://jqlang.org/download/)
 
 ## Deploying the example
 
@@ -92,23 +94,33 @@ Note: some values in this example will be different from run to run. These value
     upload: sample/cat.mp4 to s3://***/cat_00-01.mp4
     ```
 
-1.  View the logs from both the Lambda function and the ECS task:
+1.  View the logs from the ECS task:
 
     ```bash
-    pulumi logs -f
+    LOG_GROUP=$(pulumi stack export | jq -r '.deployment.resources[] | select(.type == "aws:cloudwatch/logGroup:LogGroup") | .outputs.name')
+    aws logs tail "$LOG_GROUP" --region $(pulumi config get aws:region) --follow
     ```
 
     ```
-    Collecting logs for stack thumbnailer-testing since ***
+    ... Starting ffmpeg task...
+    ... Copying video from S3 bucket-5ea6b28/cat_00-01.mp4 to cat_00-01.mp4...
+    ... Completed 256.0 KiB/666.5 KiB (2.5 MiB/s) with 1 fildownload: s3://bucket-5ea6b28/cat_00-01.mp4 to ./cat_00-01.mp4
+    ... Copying cat.jpg to S3 at bucket-5ea6b28/cat.jpg ...
+    ... Completed 86.6 KiB/86.6 KiB (619.7 KiB/s) with 1 filupload: ./cat.jpg to s3://bucket-5ea6b28/cat.jpg
+    ```
 
-    2018-05-25T12:57:26.326-07:00[                    onNewVideo] *** New video: file cat_00-01.mp4 was uploaded at 2018-05-25T19:57:25.507Z.
-    2018-05-25T12:57:30.705-07:00[                    onNewVideo] Running thumbnailer task.
-    2018-05-25T12:58:34.960-07:00[               ffmpegThumbTask] Starting ffmpeg task...
-    2018-05-25T12:58:34.960-07:00[               ffmpegThumbTask] Copying video from S3 bucket-5ea6b28/cat_00-01.mp4 to cat_00-01.mp4...
-    2018-05-25T12:58:37.267-07:00[               ffmpegThumbTask] Completed 256.0 KiB/666.5 KiB (2.5 MiB/s) with 1 fildownload: s3://bucket-5ea6b28/cat_00-01.mp4 to ./cat_00-01.mp4
-    2018-05-25T12:58:40.306-07:00[               ffmpegThumbTask] Copying cat.jpg to S3 at bucket-5ea6b28/cat.jpg ...
-    2018-05-25T12:58:43.034-07:00[               ffmpegThumbTask] Completed 86.6 KiB/86.6 KiB (619.7 KiB/s) with 1 filupload: ./cat.jpg to s3://bucket-5ea6b28/cat.jpg
-    2018-05-25T12:58:43.758-07:00[                onNewThumbnail] *** New thumbnail: file cat.jpg was saved at 2018-05-25T19:58:43.028Z.
+1.  Press `^C` to exit `aws logs tail`, and then view the logs from both Lambda functions:
+
+    ```bash
+    for name in $(pulumi stack export | jq -r '.deployment.resources[] | select(.type == "aws:lambda/function:Function") | .outputs.name'); do
+        aws logs tail "/aws/lambda/$name" --region $(pulumi config get aws:region)
+    done | sort
+    ```
+
+    ```
+    ... *** New video: file cat_00-01.mp4 was uploaded at 2018-05-25T19:57:25.507Z.
+    ... Running thumbnailer task.
+    ... *** New thumbnail: file cat.jpg was saved at 2018-05-25T19:58:43.028Z.
     ```
 
 1.  Download the key frame:

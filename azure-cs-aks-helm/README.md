@@ -17,7 +17,7 @@ The example showcases the [native Azure provider for Pulumi](https://www.pulumi.
 
 ## Deploying the example
 
-This example provisions a Kubernetes cluster running a public Apache web server, then
+This example provisions a Kubernetes cluster running a public NGINX web server, then
 verifies that you can access it.
 
 1.  Create a new stack, which is an isolated deployment target for this example:
@@ -34,24 +34,28 @@ verifies that you can access it.
 
 1.  Deploy everything with the `pulumi up` command. This provisions all the Azure
     resources necessary, including an Active Directory service principal, AKS cluster,
-    and then deploys the Apache Helm Chart, all in a single gesture (takes 5-10 min):
+    and then deploys the NGINX Helm Chart, all in a single gesture (takes 5-10 min):
 
     ```bash
     pulumi up
     ```
 
-1.  Now your cluster and Apache server are ready. Several output variables are printed,
+1.  Now your cluster and NGINX server are ready. Several output variables are printed,
     including your cluster name (`ClusterName`), Kubernetes config (`Kubeconfig`) and
-    server IP address (`ApacheServiceIP`).
+    server IP address (`NginxServiceIP`).
 
-    Using these output variables, you may access your Apache server:
+    Using these output variables, you may access your NGINX server:
 
     ```bash
-    curl $(pulumi stack output ApacheServiceIP)
+    curl $(pulumi stack output NginxServiceIP)
     ```
 
     ```
-    <html><body><h1>It works!</h1></body></html>
+    <!DOCTYPE html>
+    <html>
+    <head>
+    <title>Welcome to nginx!</title>
+    ...
     ```
 
     And you may also configure your `kubectl` client using the `Kubeconfig` configuration:
@@ -62,9 +66,9 @@ verifies that you can access it.
     ```
 
     ```
-    NAME           TYPE           CLUSTER-IP    EXTERNAL-IP   PORT(S)                      AGE
-    apache-chart   LoadBalancer   10.0.58.153   20.51.80.30   80:32707/TCP,443:32495/TCP   3m23s
-    kubernetes     ClusterIP      10.0.0.1      <none>        443/TCP                      21m
+    NAME          TYPE           CLUSTER-IP    EXTERNAL-IP   PORT(S)                      AGE
+    kubernetes    ClusterIP      10.0.0.1      <none>        443/TCP                      21m
+    nginx-chart   LoadBalancer   10.0.58.153   20.51.80.30   80:32707/TCP,443:32495/TCP   3m23s
     ```
 
 1.  At this point, you have a running cluster. Feel free to modify your program, and run

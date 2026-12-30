@@ -18,22 +18,23 @@ const storageAccount = new azure.storage.Account("sparksa", {
 });
 
 const storageContainer = new azure.storage.Container("spark", {
-    storageAccountName: storageAccount.name,
+    storageAccountId: storageAccount.id,
     containerAccessType: "private",
 });
 
 // Create a Spark cluster in HDInsight
 const sparkCluster = new azure.hdinsight.SparkCluster("myspark", {
     resourceGroupName: resourceGroup.name,
-    clusterVersion: "3.6",
+    clusterVersion: "5.1",
     componentVersion: {
-        spark: "2.3",
+        spark: "3.3",
     },
     tier: "Standard",
+    tlsMinVersion: "1.2",
     storageAccounts: [{
         isDefault: true,
         storageAccountKey: storageAccount.primaryAccessKey,
-        storageContainerId: storageContainer.id,
+        storageContainerId: pulumi.interpolate`${storageAccount.primaryBlobEndpoint}${storageContainer.name}`,
     }],
     gateway: {
         username,
@@ -41,18 +42,18 @@ const sparkCluster = new azure.hdinsight.SparkCluster("myspark", {
     },
     roles: {
         headNode: {
-            vmSize: "Standard_D12_V2",
+            vmSize: "Standard_D4a_V4",
             username,
             password,
         },
         workerNode: {
             targetInstanceCount: 3,
-            vmSize: "Standard_D12_V2",
+            vmSize: "Standard_E2a_V4",
             username,
             password,
         },
         zookeeperNode: {
-            vmSize: "Standard_D12_V2",
+            vmSize: "Standard_D2a_V4",
             username,
             password,
         },

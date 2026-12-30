@@ -12,7 +12,7 @@ It does this by configuring a Pulumi [Kubernetes provider](https://www.pulumi.co
 1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/)
 1. [Configure AWS credentials](https://www.pulumi.com/docs/intro/cloud-providers/aws/setup/)
 1. [Install Node.js](https://www.pulumi.com/docs/intro/languages/javascript/)
-1. [Install `aws-iam-authenticator`](https://docs.aws.amazon.com/eks/latest/userguide/install-aws-iam-authenticator.html)
+1. [Install the AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
 
 ## Deploying the example
 
@@ -182,11 +182,25 @@ After cloning this repo, from this working directory, run these commands:
                         exec: {
                             apiVersion: "client.authentication.k8s.io/v1beta1"
                             args      : [
-                                [0]: "token"
-                                [1]: "-i"
-                                [2]: "helloworld-eksCluster-e9e1711"
+                                [0]: "--region"
+                                [1]: "us-west-2"
+                                [2]: "eks"
+                                [3]: "get-token"
+                                [4]: "--cluster-name"
+                                [5]: "helloworld-eksCluster-e9e1711"
+                                [6]: "--output"
+                                [7]: "json"
                             ]
-                            command   : "aws-iam-authenticator"
+                            command   : "aws"
+                            env       : [
+                                [0]: {
+                                    name : "KUBERNETES_EXEC_INFO"
+                                    value: (json) {
+                                        apiVersion: "client.authentication.k8s.io/v1beta1"
+                                    }
+
+                                }
+                            ]
                         }
                     }
                 }
@@ -228,13 +242,12 @@ After cloning this repo, from this working directory, run these commands:
 1. Access the Kubernetes cluster using `kubectl`.
 
     To access your new Kubernetes cluster using `kubectl`, we need to set up the
-    `kubeconfig` file and download `kubectl`. We can leverage the Pulumi
+    `kubeconfig` file and [install `kubectl`](https://kubernetes.io/docs/tasks/tools/). We can leverage the Pulumi
     stack output in the CLI, as Pulumi facilitates exporting these objects for us.
 
     ```bash
     pulumi stack output kubeconfig --show-secrets > kubeconfig
     export KUBECONFIG=$PWD/kubeconfig
-    export KUBERNETES_VERSION=1.11.5 && sudo curl -s -o /usr/local/bin/kubectl https://storage.googleapis.com/kubernetes-release/release/v${KUBERNETES_VERSION}/bin/linux/amd64/kubectl && sudo chmod +x /usr/local/bin/kubectl
 
     kubectl version
     kubectl cluster-info
@@ -268,24 +281,27 @@ After cloning this repo, from this working directory, run these commands:
     `index.ts` file and run `pulumi up`.
 
     This is an example of how to create the standard Kubernetes Guestbook manifests in
-    Pulumi using the Guestbook YAML manifests. We take the additional steps of transforming
-    its properties to use the same Namespace and metadata labels that
-    the NGINX stack uses, and also make its frontend service use a
+    Pulumi using the Guestbook YAML manifests. We take the additional steps of adding
+    the label `appClass` to its resources, and also make its frontend service use a
     LoadBalancer typed Service to expose it publicly.
 
     ```typescript
     // Create resources for the Kubernetes Guestbook from its YAML manifests
     const guestbook = new k8s.yaml.ConfigFile("guestbook",
         {
-            file: "https://raw.githubusercontent.com/pulumi/pulumi-kubernetes/master/tests/sdk/nodejs/examples/yaml-guestbook/yaml/guestbook.yaml",
+            file: "https://raw.githubusercontent.com/kubernetes/examples/612e91cf97b1274983503f61e6202cb9e9fd6d17/web/guestbook/all-in-one/guestbook-all-in-one.yaml",
             transformations: [
                 (obj: any) => {
-                    // Do transformations on the YAML to use the same namespace and
-                    // labels as the NGINX stack above
+                    // Add the label 'appClass' to each resource
                     if (obj.metadata.labels) {
                         obj.metadata.labels['appClass'] = namespaceName
                     } else {
                         obj.metadata.labels = appLabels
+                    }
+
+                    // The file has version 2.8 of Redis, which gets no more updates
+                    if (obj.kind == "Deployment" && obj.metadata.name == "redis-leader") {
+                        obj.spec.template.spec.containers[0].image = "docker.io/redis:6.2"
                     }
 
                     // Make the 'frontend' Service public by setting it to be of type
@@ -299,13 +315,13 @@ After cloning this repo, from this working directory, run these commands:
             ],
         },
         {
-            providers: { "kubernetes": clusterProvider },
+            providers: { "kubernetes": cluster.provider },
         },
     );
 
     // Export the Guestbook public LoadBalancer endpoint
-    export const guestbookPublicIP =
-        guestbook.getResourceProperty("v1/Service", "frontend", "status").apply(s => s.loadBalancer.ingress[0].ip);
+    export const guestbookHostname =
+        guestbook.getResource("v1/Service", "frontend").status.loadBalancer.ingress[0].hostname;
     ```
 
 ## Cleaning up

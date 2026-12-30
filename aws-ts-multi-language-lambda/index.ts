@@ -9,9 +9,10 @@ import { lambdaSetup } from "./config";
 export = async () => {
     const role = new aws.iam.Role("lambdarole", {
         assumeRolePolicy: aws.iam.assumeRolePolicyForPrincipal(aws.iam.Principals.LambdaPrincipal),
-        managedPolicyArns: [
-            aws.iam.ManagedPolicy.AWSLambdaBasicExecutionRole,
-        ],
+    });
+    const lambdaBasicExecution = new aws.iam.RolePolicyAttachment("lambda-basic-execution", {
+        role: role.name,
+        policyArn: aws.iam.ManagedPolicy.AWSLambdaBasicExecutionRole,
     });
 
     const languages = ["dotnet", "go", "python", "typescript"];
@@ -45,13 +46,15 @@ export = async () => {
             `${lambda.language}-lambda`,
             {
                 role: role.arn,
-                code: new pulumi.asset.AssetArchive({
-                    ".": new pulumi.asset.FileArchive(`./dist/${lambda.language}`),
-                }),
+                code: lambda.zipFile
+                    ? new pulumi.asset.FileArchive(`./dist/${lambda.language}/${lambda.zipFile}`)
+                    : new pulumi.asset.AssetArchive({
+                        ".": new pulumi.asset.FileArchive(`./dist/${lambda.language}`),
+                    }),
                 runtime: lambda.runtime,
                 handler: lambda.handler,
             },
-            { dependsOn: [buildLambdaCode] },
+            { dependsOn: [buildLambdaCode, lambdaBasicExecution] },
         );
 
         lambdaNames[`lambdaNames.${lambda.language}`] = fn.name;

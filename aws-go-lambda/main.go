@@ -50,7 +50,7 @@ func main() {
 		args := &lambda.FunctionArgs{
 			Handler: pulumi.String("bootstrap"),
 			Role:    role.Arn,
-			Runtime: pulumi.String("provided.al2"),
+			Runtime: pulumi.String("provided.al2023"),
 			Code:    pulumi.NewFileArchive("./handler/handler.zip"),
 		}
 

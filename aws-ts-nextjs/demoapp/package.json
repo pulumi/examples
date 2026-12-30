@@ -3,31 +3,25 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "sst bind next dev",
+    "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "eslint ."
   },
   "dependencies": {
-    "@aws-cdk/cloud-assembly-schema": "41.2.0",
     "@opentelemetry/api": "1.9.0",
     "@tailwindcss/postcss": "^4.0.15",
     "@types/node": "22.13.14",
     "@types/react": "19.0.12",
     "@types/react-dom": "19.0.4",
     "autoprefixer": "10.4.23",
-    "eslint": "9.26.0",
-    "eslint-config-next": "15.2.4",
-    "next": "16.4.5",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.5.3",
+    "next": "16.5.3",
     "postcss": "8.5.23",
     "react": "19.0.0",
     "react-dom": "19.0.0",
     "tailwindcss": "4.0.15",
     "typescript": "5.8.2"
-  },
-  "devDependencies": {
-    "aws-cdk-lib": "2.260.0",
-    "constructs": "10.5.0",
-    "sst": "3.10.12"
   }
 }

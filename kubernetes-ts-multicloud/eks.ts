@@ -29,16 +29,15 @@ export class EksCluster extends pulumi.ComponentResource {
         // Create a VPC for our cluster.
         const vpc = new awsx.ec2.Vpc("vpc", {});
 
-        // Create the EKS cluster itself, including a "gp2"-backed StorageClass and a deployment of the Kubernetes dashboard.
+        // Create the EKS cluster itself, including a "gp2"-backed StorageClass.
         this.cluster = new eks.Cluster("cluster", {
             vpcId: vpc.vpcId,
             subnetIds: vpc.publicSubnetIds,
-            instanceType: "t2.medium",
+            instanceType: "t3.small",
             desiredCapacity: 2,
             minSize: 1,
             maxSize: 2,
             storageClasses: "gp2",
-            deployDashboard: false,
         });
 
         this.provider = this.cluster.provider;

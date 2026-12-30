@@ -36,11 +36,16 @@ def generate_kube_config(eks_cluster):
                     "user": {
                         "exec": {
                             "apiVersion": "client.authentication.k8s.io/v1beta1",
-                            "command": "aws-iam-authenticator",
+                            "command": "aws",
                             "args": [
-                                "token",
-                                "-i",
-                                eks_cluster.endpoint,
+                                "eks",
+                                "get-token",
+                                "--cluster-name",
+                                eks_cluster.name,
+                                "--region",
+                                eks_cluster.region,
+                                "--output",
+                                "json",
                             ],
                         },
                     },

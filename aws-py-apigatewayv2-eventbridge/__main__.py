@@ -37,9 +37,11 @@ api_gateway_role = aws.iam.Role(
             ],
         }
     ),
-    managed_policy_arns=[
-        "arn:aws:iam::aws:policy/AmazonEventBridgeFullAccess",
-    ],
+)
+api_gateway_role_policy = aws.iam.RolePolicyAttachment(
+    "api-gateway-role-policy",
+    role=api_gateway_role.name,
+    policy_arn="arn:aws:iam::aws:policy/AmazonEventBridgeFullAccess",
 )
 
 # Create an API Gateway integration to forward requests to EventBridge.
@@ -60,6 +62,7 @@ integration = aws.apigatewayv2.Integration(
         "DetailType": "my-detail-type",
         "Detail": "$request.body",
     },
+    opts=pulumi.ResourceOptions(depends_on=[api_gateway_role_policy]),
 )
 
 # Finally, define the route.
@@ -111,7 +114,7 @@ lambda_role_policy = aws.iam.RolePolicy(
 lambda_function = aws.lambda_.Function(
     "lambda",
     role=lambda_role.arn,
-    runtime="python3.7",
+    runtime="python3.13",
     handler="handlers.capture_order",
     code=pulumi.AssetArchive({".": pulumi.FileArchive("./api")}),
 )
@@ -135,3 +138,6 @@ lambda_permission = aws.lambda_.Permission(
 
 # Export the API Gateway URL to give us something to POST to.
 pulumi.export("url", pulumi.Output.concat(api.api_endpoint, "/", stage.name))
+
+# Export the name of the Lambda function, to find its logs.
+pulumi.export("function_name", lambda_function.name)

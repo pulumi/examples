@@ -14,7 +14,7 @@ from pulumi_kubernetes.meta.v1 import LabelSelectorArgs, ObjectMetaArgs
 
 config = Config()
 node_count = config.get_float("nodeCount") or 2
-app_replica_count = config.get_float("appReplicaCount") or 5
+app_replica_count = config.get_int("appReplicaCount") or 5
 domain_name = config.get("domainName")
 
 cluster = do.KubernetesCluster(
@@ -26,14 +26,15 @@ cluster = do.KubernetesCluster(
     ),
 )
 
-k8s_provider = Provider("do-k8s", kubeconfig=cluster.kube_configs.apply(lambda c: c[0].raw_config))
+kubeconfig = cluster.kube_configs.apply(lambda c: c[0].raw_config)
+k8s_provider = Provider("do-k8s", kubeconfig=kubeconfig)
 
 app_labels = {"app": "app-nginx"}
 app = Deployment(
     "do-app-dep",
     spec=DeploymentSpecArgs(
         selector=LabelSelectorArgs(match_labels=app_labels),
-        replicas=1,
+        replicas=app_replica_count,
         template=PodTemplateSpecArgs(
             metadata=ObjectMetaArgs(labels=app_labels),
             spec=PodSpecArgs(containers=[ContainerArgs(name="nginx", image="nginx")]),
@@ -58,6 +59,7 @@ ingress = Service(
 ingress_ip = ingress.status.apply(lambda s: s.load_balancer.ingress[0].ip)
 
 export("ingress_ip", ingress_ip)
+export("kubeconfig", kubeconfig)
 
 if domain_name:
     domain = do.Domain("do-domain", name=domain_name, ip_address=ingress_ip)

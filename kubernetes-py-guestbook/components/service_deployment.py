@@ -39,6 +39,7 @@ class ServiceDeployment(ComponentResource):
         self,
         name: str,
         image: str,
+        args: Sequence[pulumi.Input[str]] = None,
         resources: ResourceRequirementsArgs = None,
         replicas: int = None,
         ports: Sequence[int] = None,
@@ -52,6 +53,7 @@ class ServiceDeployment(ComponentResource):
         container = ContainerArgs(
             name=name,
             image=image,
+            args=args,
             resources=resources
             or ResourceRequirementsArgs(
                 requests={"cpu": "100m", "memory": "100Mi"},

@@ -62,7 +62,7 @@ This example deploys a Google Cloud Platform (GCP) [Google Kubernetes Engine (GK
 1.  After 3-5 minutes, your cluster will be ready, and the kubeconfig JSON you'll use to connect to the cluster will be available as an output. To access your new Kubernetes cluster using `kubectl`, set up the `kubeconfig` file and use `kubectl`:
 
     ```bash
-    pulumi stack output kubeconfig --show-secrets > kubeconfig
+    pulumi stack output KubeConfig --show-secrets > kubeconfig
     export KUBECONFIG=$PWD/kubeconfig
 
     kubectl version

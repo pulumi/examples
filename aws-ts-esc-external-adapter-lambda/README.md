@@ -13,6 +13,7 @@ For complete documentation on ESC Connect, see the [external provider documentat
 1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/)
 2. [Configure AWS credentials](https://www.pulumi.com/docs/intro/cloud-providers/aws/setup/)
 3. [Install Node.js](https://www.pulumi.com/docs/intro/languages/javascript/)
+4. [Install version 2 of the AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
 
 ## Deploying the example
 
@@ -112,13 +113,7 @@ See the [external provider documentation](https://www.pulumi.com/docs/esc/integr
 View Lambda logs:
 
 ```bash
-pulumi logs --follow
-```
-
-Or use the AWS CLI:
-
-```bash
-aws logs tail /aws/lambda/$(pulumi stack output functionName) --follow
+aws logs tail "/aws/lambda/$(pulumi stack output functionName)" --region $(pulumi config get aws:region) --follow
 ```
 
 The handler logs JWT claims to CloudWatch for debugging.

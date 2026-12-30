@@ -11,13 +11,13 @@ class MyStack : Stack
         var network = new Docker.Network("network");
 
         var redisImage = new Docker.RemoteImage("RedisImage", new Docker.RemoteImageArgs{
-            Name = "redis:6.2",
+            Name = "redis:8.2",
             KeepLocally = true
         });
 
         var redisContainer = new Docker.Container("RedisContainer", new Docker.ContainerArgs
         {
-            Image = redisImage.Latest,
+            Image = redisImage.ImageId,
             Ports = new InputList<Docker.Inputs.ContainerPortArgs> {
                 new Docker.Inputs.ContainerPortArgs
                 {
@@ -38,7 +38,7 @@ class MyStack : Stack
 
         var appImage = new Docker.Image("AppImage", new Docker.ImageArgs
         {
-            Build = new Docker.DockerBuild 
+            Build = new Docker.Inputs.DockerBuildArgs
             {
                 Context = "../App"
             },
@@ -52,7 +52,7 @@ class MyStack : Stack
             Ports = new InputList<Docker.Inputs.ContainerPortArgs> {
                 new Docker.Inputs.ContainerPortArgs
                 {
-                    Internal = 80,
+                    Internal = 8080,
                     External = 8080
                 }
             },

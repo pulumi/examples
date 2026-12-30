@@ -10,6 +10,7 @@ This example creates an API Gateway V2 proxy integration with EventBridge and La
 1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/)
 2. [Configure AWS credentials](https://www.pulumi.com/docs/intro/cloud-providers/aws/setup/)
 3. [Install Node.js](https://www.pulumi.com/docs/intro/languages/javascript/)
+4. [Install version 2 of the AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
 
 ## Deploying the example
 
@@ -42,10 +43,11 @@ This example creates an API Gateway V2 proxy integration with EventBridge and La
     ```bash
     ...
     Outputs:
-        url: "https://andchh8hg8.execute-api.us-west-2.amazonaws.com/dev"
+        functionName: "lambda-5c0e2f1"
+        url         : "https://andchh8hg8.execute-api.us-west-2.amazonaws.com/dev"
     ```
 
-1. Verify the deployment with `curl` and `pulumi logs`:
+1. Verify the deployment with `curl` and `aws logs tail`:
 
     ```bash
     curl --data '{"some-key": "some-value"}' --header "Content-Type: application/json" "$(pulumi stack output url)/uploads"
@@ -54,9 +56,8 @@ This example creates an API Gateway V2 proxy integration with EventBridge and La
     ```
 
     ```bash
-    pulumi logs --follow
+    aws logs tail "/aws/lambda/$(pulumi stack output functionName)" --region $(pulumi config get aws:region) --follow
 
-    Collecting logs for stack dev since 2022-01-06T16:18:48.000-08:00.
     ...
 
     {

@@ -8,7 +8,7 @@ A minimal example that provisions a Fedora instance and its security group rules
 ## Prerequisites
 
 1. [Install Pulumi](https://www.pulumi.com/docs/get-started/install/)
-2. [Configure Pulumi for OpenStack](https://www.pulumi.com/docs/intro/cloud-providers/openstack/setup/)
+2. [Configure Pulumi for OpenStack](https://www.pulumi.com/registry/packages/openstack/)
 3. [Install Python](https://www.pulumi.com/docs/intro/languages/python/)
 
 ## Deploying the example

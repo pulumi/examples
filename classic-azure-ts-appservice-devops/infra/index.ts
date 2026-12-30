@@ -26,30 +26,25 @@ const storageAccount = new azure.storage.Account(storageAccountName, {
 });
 
 
-const appServicePlan = new azure.appservice.Plan(`${prefix}-asp`, {
+const appServicePlan = new azure.appservice.ServicePlan(`${prefix}-asp`, {
     ...resourceGroupArgs,
 
-    kind: "App",
-
-    sku: {
-        tier: "Basic",
-        size: "B1",
-    },
+    osType: "Windows",
+    skuName: "B1",
 });
 
 
 
 const storageContainer = new azure.storage.Container(`${prefix}-c`, {
-    storageAccountName: storageAccount.name,
+    storageAccountId: storageAccount.id,
     containerAccessType: "private",
 });
 
 const blob = new azure.storage.Blob(`${prefix}-b`, {
-    storageAccountName: storageAccount.name,
-    storageContainerName: storageContainer.name,
+    storageContainerId: storageContainer.id,
     type: "Block",
 
-    source: new pulumi.asset.FileArchive("../src/bin/Debug/net8.0/publish"),
+    source: new pulumi.asset.FileArchive("../src/bin/Release/net10.0/publish"),
 });
 
 const codeBlobUrl = azure.storage.signedBlobReadUrl(blob, storageAccount);
@@ -66,7 +61,7 @@ const config = new pulumi.Config();
 const username = config.require("sqlUsername");
 const pwd = config.require("sqlPassword");
 
-const sqlServer = new azure.sql.SqlServer(`${prefix}-sql`, {
+const sqlServer = new azure.mssql.Server(`${prefix}-sql`, {
     ...resourceGroupArgs,
 
     administratorLogin: username,
@@ -74,21 +69,29 @@ const sqlServer = new azure.sql.SqlServer(`${prefix}-sql`, {
     version: "12.0",
 });
 
-const database = new azure.sql.Database(`${prefix}-db`, {
-    ...resourceGroupArgs,
-    serverName: sqlServer.name,
-    requestedServiceObjectiveName: "S0",
+const database = new azure.mssql.Database(`${prefix}-db`, {
+    serverId: sqlServer.id,
+    skuName: "Basic",
+    // The most that Basic allows. Without it, the update of an existing database keeps the old maximum, which can be higher.
+    maxSizeGb: 2,
 });
 
-const app = new azure.appservice.AppService(`${prefix}-as`, {
+const app = new azure.appservice.WindowsWebApp(`${prefix}-as`, {
     ...resourceGroupArgs,
 
-    appServicePlanId: appServicePlan.id,
+    servicePlanId: appServicePlan.id,
 
+    siteConfig: {
+        // The app opens the database when it starts. Always On could start it before the firewall rules below exist.
+        alwaysOn: false,
+        applicationStack: {
+            currentStack: "dotnet",
+            dotnetVersion: "v10.0",
+        },
+    },
 
     appSettings: {
-        APPINSIGHTS_INSTRUMENTATIONKEY: appInsights.instrumentationKey,
-        APPLICATIONINSIGHTS_CONNECTION_STRING: pulumi.interpolate`InstrumentationKey=${appInsights.instrumentationKey}`,
+        APPLICATIONINSIGHTS_CONNECTION_STRING: appInsights.connectionString,
         ApplicationInsightsAgent_EXTENSION_VERSION: "~2",
         ASPNETCORE_ENVIRONMENT: "Development",
         WEBSITE_RUN_FROM_PACKAGE: codeBlobUrl,
@@ -105,12 +108,11 @@ const app = new azure.appservice.AppService(`${prefix}-as`, {
 
 const firewallRules = app.outboundIpAddresses.apply(
     ips => ips.split(",").map(
-        ip => new azure.sql.FirewallRule(`FR${ip}`, {
+        ip => new azure.mssql.FirewallRule(`FR${ip}`, {
             endIpAddress: ip,
-            resourceGroupName: resourceGroup.name,
-            serverName: sqlServer.name,
+            serverId: sqlServer.id,
             startIpAddress: ip,
         }),
     ));
 
-export const endpoint = pulumi.interpolate `https://${app.defaultSiteHostname}`;
+export const endpoint = pulumi.interpolate `https://${app.defaultHostname}`;

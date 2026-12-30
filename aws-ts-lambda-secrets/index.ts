@@ -79,7 +79,7 @@ const lambda = new aws.lambda.Function("lambdaWithSecrets", {
     }),
     role: role.arn,
     handler: "index.handler",
-    runtime: aws.lambda.Runtime.NodeJS16dX,
+    runtime: aws.lambda.Runtime.NodeJS24dX,
     environment: {
         variables: lambdaEnvVars,
     },

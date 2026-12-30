@@ -1,5 +1,6 @@
 """Deploys ECS with EC2 container instances (as opposed to using Fargate)."""
 
+import base64
 import json
 import pulumi
 import pulumi_aws as aws
@@ -66,7 +67,7 @@ task_execution_role_policy_attach = aws.iam.RolePolicyAttachment(
 
 # IAM role and profile for:
 # - Instance IAM profile: to allow the EC2 instances permission to join the ECS cluster.
-#   Used in the Launch Configuration declaration below.
+#   Used in the Launch Template declaration below.
 ecs_instance_role = aws.iam.Role(
     "ecs-instance-role",
     assume_role_policy=json.dumps(
@@ -96,7 +97,7 @@ ecs_instance_profile = aws.iam.InstanceProfile(
 ecs_instance_ami = aws.ec2.get_ami(
     most_recent="true",
     owners=["amazon"],
-    filters=[{"name": "name", "values": ["amzn2-ami-ecs-hvm-*-x86_64-*"]}],
+    filters=[{"name": "name", "values": ["al2023-ami-ecs-hvm-*-x86_64"]}],
 )
 
 # User-data so the EC2 container instance will connect to the created cluster.
@@ -104,20 +105,27 @@ cluster_name = "my-fancy-new-ecs-cluster"
 user_data = """#!/bin/bash
 echo ECS_CLUSTER={cluster_nm} >> /etc/ecs/ecs.config""".format(cluster_nm=cluster_name)
 
-# create launch configuration
-launch_config = aws.ec2.LaunchConfiguration(
-    "launch-config",
+# create launch template
+launch_template = aws.ec2.LaunchTemplate(
+    "launch-template",
     image_id=ecs_instance_ami.id,
-    instance_type="t2.micro",
-    iam_instance_profile=ecs_instance_profile.name,  # needed to give instance authority to join the ECS cluster.
-    user_data=user_data,  # Required so instance knows to connect to the cluster created below.
+    instance_type="t3.micro",
+    iam_instance_profile=aws.ec2.LaunchTemplateIamInstanceProfileArgs(
+        name=ecs_instance_profile.name,  # needed to give instance authority to join the ECS cluster.
+    ),
+    # Required so instance knows to connect to the cluster created below.
+    # A launch template takes it in base64.
+    user_data=base64.b64encode(user_data.encode()).decode(),
 )
 
 # Create cluster and related bits (i.e. autoscaling group and CapacityProvider)
 auto_scaling = aws.autoscaling.Group(
     "auto-scaling",
     availability_zones=[avail_zone],
-    launch_configuration=launch_config.name,
+    launch_template=aws.autoscaling.GroupLaunchTemplateArgs(
+        id=launch_template.id,
+        version="$Latest",
+    ),
     min_size=asg_size,
     max_size=asg_size,
     protect_from_scale_in=False,
