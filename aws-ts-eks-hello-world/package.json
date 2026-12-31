@@ -3,7 +3,7 @@
     "dependencies": {
         "@pulumi/aws": "7.58.0",
         "@pulumi/awsx": "3.17.0",
-        "@pulumi/eks": "4.6.0",
+        "@pulumi/eks": "4.7.0",
         "@pulumi/kubernetes": "4.28.0",
         "@pulumi/pulumi": "3.284.0"
     },
