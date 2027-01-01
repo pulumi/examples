@@ -25,8 +25,8 @@ func main() {
 		}
 
 		mentionBotConfig := config.New(ctx, "mentionbot")
-		slackToken := mentionBotConfig.Require("slackToken")
-		verificationToken := mentionBotConfig.Require("verificationToken")
+		slackToken := mentionBotConfig.RequireSecret("slackToken")
+		signingSecret := mentionBotConfig.RequireSecret("signingSecret")
 
 		// Create dynamo table to hold subscription information
 		table, err := dynamodb.NewTable(ctx, "subscriptions", &dynamodb.TableArgs{
@@ -98,17 +98,15 @@ func main() {
 
 		// Set arguments for constructing the function resource.
 		args := &lambda.FunctionArgs{
-			Handler: pulumi.String("handler"),
+			Handler: pulumi.String("bootstrap"),
 			Role:    role.Arn,
-			Runtime: pulumi.String("go1.x"),
+			Runtime: pulumi.String("provided.al2023"),
 			Code:    pulumi.NewFileArchive("./handler/handler.zip"),
 			Environment: lambda.FunctionEnvironmentArgs{
 				Variables: pulumi.StringMap{
-					"SLACK_TOKEN":              pulumi.String(slackToken),
-					"SLACK_VERIFICATION_TOKEN": pulumi.String(verificationToken),
-					// "SUBSCRIPTIONS_TABLE_NAME": table.Name
-					// TODO: Was receiving error that table.Name is pulumi.OutputString
-					"SUBSCRIPTIONS_TABLE_NAME": pulumi.String("subscriptions-ff5bb2a"),
+					"SLACK_TOKEN":              slackToken,
+					"SLACK_SIGNING_SECRET":     signingSecret,
+					"SUBSCRIPTIONS_TABLE_NAME": table.Name,
 				},
 			},
 		}
@@ -195,7 +193,7 @@ func main() {
 			Action:    pulumi.String("lambda:InvokeFunction"),
 			Function:  function.Name,
 			Principal: pulumi.String("apigateway.amazonaws.com"),
-			SourceArn: pulumi.Sprintf("arn:aws:execute-api:%s:%s:%s/*/*/*", region.Name, account.AccountId, gateway.ID()),
+			SourceArn: pulumi.Sprintf("arn:aws:execute-api:%s:%s:%s/*/*/*", region.Region, account.AccountId, gateway.ID()),
 		}, pulumi.DependsOn([]pulumi.Resource{gateway, apiresource, function}))
 		if err != nil {
 			return err
