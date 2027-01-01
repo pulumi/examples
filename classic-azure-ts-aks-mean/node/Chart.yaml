@@ -1,0 +1,4 @@
+apiVersion: v2
+name: node
+description: A Node.js TODO app that stores its data in an external MongoDB
+version: 0.1.0

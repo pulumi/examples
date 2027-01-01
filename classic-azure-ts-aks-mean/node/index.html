@@ -1,0 +1,60 @@
+<!doctype html>
+
+<!-- ASSIGN OUR ANGULAR MODULE -->
+<html ng-app="scotchTodo">
+<head>
+    <!-- META -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1"><!-- Optimize mobile viewport -->
+
+    <title>Node/Angular Todo App</title>
+
+    <!-- Made from https://github.com/scotch-io/node-todo. Copyright (c) Scotch, MIT License: see LICENSE -->
+    <style>
+        body { max-width: 40em; margin: 3em auto; font-family: sans-serif; text-align: center; }
+        h1 { padding: 1em; background: #eee; }
+        h1 span { padding: 0 0.4em; background: #5bc0de; color: white; }
+        ul { display: inline-block; padding: 0; list-style: none; text-align: left; line-height: 2; }
+        input[type=text] { width: 70%; padding: 0.5em; font-size: large; }
+        button { padding: 0.5em 1em; font-size: large; }
+    </style>
+
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js"
+        integrity="sha384-quGekMf1ic6tIOn1GgLl0Pzra4ZkFyTcaDW3hZRjORqPQe3HnTKGl+lNPpuh7Lwv" crossorigin="anonymous"></script>
+    <script>
+        angular.module("scotchTodo", []).controller("mainController", ["$scope", "$http", function ($scope, $http) {
+            // The API answers each request with the list of all todos.
+            const show = response => { $scope.todos = response.data; };
+
+            $scope.formData = {};
+            $http.get("/api/todos").then(show);
+
+            $scope.createTodo = () => {
+                if ($scope.formData.text) {
+                    $http.post("/api/todos", $scope.formData).then(show);
+                    $scope.formData = {};
+                }
+            };
+
+            $scope.deleteTodo = id => $http.delete("/api/todos/" + id).then(show);
+        }]);
+    </script>
+</head>
+<body ng-controller="mainController">
+    <h1>I'm a Todo-aholic <span>{{ todos.length }}</span></h1>
+
+    <!-- A click on the checkbox deletes the todo. -->
+    <ul>
+        <li ng-repeat="todo in todos">
+            <label><input type="checkbox" ng-click="deleteTodo(todo._id)"> {{ todo.text }}</label>
+        </li>
+    </ul>
+
+    <form ng-submit="createTodo()">
+        <input type="text" placeholder="I want to buy a puppy that will love me forever" ng-model="formData.text">
+        <button type="submit">Add</button>
+    </form>
+
+    <p>A demo by <a href="https://github.com/scotch-io/node-todo">Scotch</a>.</p>
+</body>
+</html>

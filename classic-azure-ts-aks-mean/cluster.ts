@@ -8,7 +8,7 @@ import * as pulumi from "@pulumi/pulumi";
 
 // Create the AD service principal for the K8s cluster.
 const adApp = new azuread.Application("aks", {displayName: "aks"});
-const adSp = new azuread.ServicePrincipal("aksSp", { applicationId: adApp.applicationId });
+const adSp = new azuread.ServicePrincipal("aksSp", { clientId: adApp.clientId });
 const adSpPassword = new azuread.ServicePrincipalPassword("aksSpPassword", {
     servicePrincipalId: adSp.id,
 });
@@ -30,7 +30,7 @@ export const k8sCluster = new azure.containerservice.KubernetesCluster("aksClust
         },
     },
     servicePrincipal: {
-        clientId: adApp.applicationId,
+        clientId: adApp.clientId,
         clientSecret: adSpPassword.value,
     },
 });
