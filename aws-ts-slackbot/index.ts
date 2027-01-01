@@ -8,8 +8,15 @@ import * as pulumi from "@pulumi/pulumi";
 // the channel you contacted the bot from.
 
 const config = new pulumi.Config("mentionbot");
-const slackToken = config.get("slackToken");
-const verificationToken = config.get("verificationToken");
+
+// The functions read the secrets from their environment. Thus, the secrets are not in the code of the functions, and
+// Pulumi encrypts them in the state.
+const environment = {
+    variables: {
+        SLACK_TOKEN: config.requireSecret("slackToken"),
+        SLACK_SIGNING_SECRET: config.requireSecret("signingSecret"),
+    },
+};
 
 // Make a simple table that keeps track of which users have requested to be notified when their name
 // is mentioned, and which channel they'll be notified in.
@@ -31,7 +38,6 @@ const messageTopic = new aws.sns.Topic("messages");
 
 interface SlackRequest {
     type: "url_verification" | "event_callback";
-    token: string;
 }
 
 interface UrlVerificationRequest extends SlackRequest {
@@ -46,7 +52,6 @@ interface EventCallbackRequest extends SlackRequest {
     event: Event;
     event_id: string;
     event_time: number;
-    authed_users: string[];
 }
 
 interface Event {
@@ -61,14 +66,17 @@ interface Event {
 }
 
 const handler = new aws.lambda.CallbackFunction("handler", {
+    runtime: aws.lambda.Runtime.NodeJS24dX,
+    environment,
     callback: async (ev) => {
         try {
-            if (!slackToken) {
+            if (!process.env.SLACK_TOKEN) {
                 throw new Error("mentionbot:slackToken was not provided");
             }
 
-            if (!verificationToken) {
-                throw new Error("mentionbot:verificationToken was not provided");
+            const signingSecret = process.env.SLACK_SIGNING_SECRET;
+            if (!signingSecret) {
+                throw new Error("mentionbot:signingSecret was not provided");
             }
 
             const event = <any>ev;
@@ -76,7 +84,14 @@ const handler = new aws.lambda.CallbackFunction("handler", {
                 console.log("Unexpected content received");
                 console.log(JSON.stringify(event));
             } else {
-                const parsed = JSON.parse(Buffer.from(event.body, "base64").toString());
+                const body = Buffer.from(event.body, "base64");
+
+                if (!isSignedBySlack(event.headers, body, signingSecret)) {
+                    console.log("Error: Invalid signature");
+                    return { statusCode: 401, body: "Invalid signature" };
+                }
+
+                const parsed = JSON.parse(body.toString());
 
                 switch (parsed.type) {
                     case "url_verification":
@@ -89,12 +104,6 @@ const handler = new aws.lambda.CallbackFunction("handler", {
 
                     case "event_callback":
                         const eventRequest = <EventCallbackRequest>parsed;
-
-                        if (eventRequest.token !== verificationToken) {
-                            console.log("Error: Invalid verification token");
-                            return { statusCode: 401, body: "Invalid verification token" };
-                        }
-
                         await onEventCallback(eventRequest);
                         break;
 
@@ -114,6 +123,19 @@ const handler = new aws.lambda.CallbackFunction("handler", {
     },
 });
 
+// The default policies of a callback function do not let it publish to a topic.
+const publishPolicy = new aws.iam.RolePolicy("publishMessages", {
+    role: handler.roleInstance!,
+    policy: {
+        Version: "2012-10-17",
+        Statement: [{
+            Effect: "Allow",
+            Action: "sns:Publish",
+            Resource: messageTopic.arn,
+        }],
+    },
+});
+
 // Create an API endpoint that slack will use to push events to us with.
 const endpoint = new apig.RestAPI("mentionbot", {
     routes: [{
@@ -122,6 +144,34 @@ const endpoint = new apig.RestAPI("mentionbot", {
         eventHandler: handler,
     }],
 });
+
+// Slack signs each request with the signing secret of the app.  Check the signature as described in
+// https://docs.slack.dev/authentication/verifying-requests-from-slack/
+function isSignedBySlack(headers: Record<string, string>, body: Buffer, secret: string) {
+    const crypto = require("crypto");
+
+    // The names of HTTP headers are not case-sensitive.
+    const lowerCaseHeaders: Record<string, string> = {};
+    for (const name of Object.keys(headers)) {
+        lowerCaseHeaders[name.toLowerCase()] = headers[name];
+    }
+
+    const timestamp = lowerCaseHeaders["x-slack-request-timestamp"];
+    const signature = lowerCaseHeaders["x-slack-signature"];
+    if (!timestamp || !signature) {
+        return false;
+    }
+
+    // Do not accept old requests: somebody could have recorded them to send them again.
+    if (Math.abs(Date.now() / 1000 - Number(timestamp)) > 5 * 60) {
+        return false;
+    }
+
+    const digest = crypto.createHmac("sha256", secret).update(`v0:${timestamp}:`).update(body).digest("hex");
+    const expected = Buffer.from(`v0=${digest}`);
+    const actual = Buffer.from(signature);
+    return actual.length === expected.length && crypto.timingSafeEqual(actual, expected);
+}
 
 async function onEventCallback(request: EventCallbackRequest) {
     const event = request.event;
@@ -141,24 +191,28 @@ async function onEventCallback(request: EventCallbackRequest) {
 }
 
 // Hook up a lambda that will then process the topic when possible.
-messageTopic.onEvent("processTopicMessage", async ev => {
-    for (const record of ev.Records) {
-        try {
-            const request = <EventCallbackRequest>JSON.parse(record.Sns.Message);
+messageTopic.onEvent("processTopicMessage", new aws.lambda.CallbackFunction<aws.sns.TopicEvent, void>("processTopicMessage", {
+    runtime: aws.lambda.Runtime.NodeJS24dX,
+    environment,
+    callback: async ev => {
+        for (const record of ev.Records) {
+            try {
+                const request = <EventCallbackRequest>JSON.parse(record.Sns.Message);
 
-            switch (request.event.type) {
-                case "message":
-                    return await onMessageEventCallback(request);
-                case "app_mention":
-                    return await onAppMentionEventCallback(request);
-                default:
-                    console.log("Unknown event type: " + request.event.type);
+                switch (request.event.type) {
+                    case "message":
+                        return await onMessageEventCallback(request);
+                    case "app_mention":
+                        return await onAppMentionEventCallback(request);
+                    default:
+                        console.log("Unknown event type: " + request.event.type);
+                }
+            } catch (err) {
+                console.log("Error: " + (err.stack || err.message));
             }
-        } catch (err) {
-            console.log("Error: " + (err.stack || err.message));
         }
-    }
-});
+    },
+}));
 
 // Called when we hear about a message posted to slack.
 async function onMessageEventCallback(request: EventCallbackRequest) {
@@ -208,17 +262,17 @@ async function onMessageEventCallback(request: EventCallbackRequest) {
 }
 
 async function sendChannelMessage(channel: string, text: string) {
-    const qs = require("qs");
     const superagent = require("superagent");
-    const message = { token: slackToken, channel, text };
-    await superagent.get(`https://slack.com/api/chat.postMessage?${qs.stringify(message)}`);
+    await superagent.post("https://slack.com/api/chat.postMessage")
+        .set("Authorization", `Bearer ${process.env.SLACK_TOKEN}`)
+        .send({ channel, text });
 }
 
 async function getPermalink(channel: string, timestamp: string) {
-    const qs = require("qs");
     const superagent = require("superagent");
-    const message = { token: slackToken, channel, message_ts: timestamp };
-    const result = await superagent.get(`https://slack.com/api/chat.getPermalink?${qs.stringify(message)}`);
+    const result = await superagent.get("https://slack.com/api/chat.getPermalink")
+        .set("Authorization", `Bearer ${process.env.SLACK_TOKEN}`)
+        .query({ channel, message_ts: timestamp });
     return JSON.parse(result.text).permalink;
 }
 
